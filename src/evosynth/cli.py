@@ -8,6 +8,7 @@
     evosynth nas
     evosynth speedup    [--dataset covertype] [--configurations N] [--workers N]
     evosynth summary    [--results-dir PATH]      tables (mean ± std over seeds) -> results/summary/
+    evosynth compare    [--before results] [--after results_v3] [--out PATH]   before/after tables
     evosynth serve      [--host H] [--port P]
     evosynth settings   [show [SECTION] | check] [--preset NAME]
     evosynth datasets   list | download [NAME ...]
@@ -33,6 +34,7 @@ import json
 import sys
 
 from evosynth.config import ConfigError, load_config, set_settings
+from evosynth.paths import FrozenResultsError
 from evosynth.telemetry.run_logger import make_safe
 
 
@@ -146,6 +148,11 @@ def cmd_summary(args):
     build_summary(args.results_dir)
 
 
+def cmd_compare(args):
+    from evosynth.experiments.compare import build_comparison
+    build_comparison(args.before, args.after, args.out)
+
+
 def cmd_speedup(args):
     from evosynth.experiments.speedup import run_speedup
     _per_seed(args, lambda: run_speedup(dataset=args.dataset, configurations=args.configurations,
@@ -248,6 +255,12 @@ def build_parser():
     sm.add_argument("--results-dir", "--results_dir", dest="results_dir", help="results folder (default: results/)")
     sm.set_defaults(func=cmd_summary)
 
+    cp = sub.add_parser("compare", help="before/after tables of two results folders (default results/ vs results_v3/)")
+    cp.add_argument("--before", help="results folder before the changes (default: results/)")
+    cp.add_argument("--after", help="results folder after the changes (default: results_v3/)")
+    cp.add_argument("--out", help="output folder (default: <after>/comparison/)")
+    cp.set_defaults(func=cmd_compare)
+
     su = sub.add_parser("speedup", help="measure the parallel-workers + early-stopping speed-up")
     su.add_argument("--dataset", default="covertype")
     su.add_argument("--configurations", type=int, help="configurations per condition (default: experiments.speedup)")
@@ -293,6 +306,9 @@ def main(argv=None):
         args.func(args)
     except ConfigError as exc:
         print(f"evosynth: settings error: {exc}", file=sys.stderr)
+        return 2
+    except FrozenResultsError as exc:
+        print(f"evosynth: {exc}", file=sys.stderr)
         return 2
     return 0
 

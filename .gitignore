@@ -56,6 +56,17 @@ results/**
 !results/archive/**
 results/archive/**/checkpoints/
 results/archive/**/csv/
+# results/ is frozen (v2, Zenodo v2.1.0); the marker file explains it
+!results/FROZEN.md
+
+# v3 runs (after the to-do implementation): same policy, plus the before/after comparison
+results_v3/**
+!results_v3/**/
+!results_v3/README.md
+!results_v3/**/manifest.json
+!results_v3/**/result.json
+!results_v3/**/summary/**
+!results_v3/comparison/**
 
 # diagram source (rendered to arch.png)
 !paper/figures/arch_source.html

@@ -17,10 +17,13 @@ Main comparison, per dataset and seed (equal budgets):
   EvoSynth (preset search_full, 500 evaluations) -> Random Search (500) -> Optuna TPE (500)
   -> untuned defaults -> FLAML with the same wall time as that EvoSynth search.
 
+Output folder: --results-dir (default results_v3/). results/ holds the v2 runs published on
+Zenodo v2.1.0 and is frozen (results/FROZEN.md), so the runner can no longer write there.
+
 A job whose run folder already says status "completed" is skipped, so the runner can be stopped
 (Ctrl+C) and started again; an interrupted ablation or Optuna study resumes from its checkpoint,
-any other interrupted run starts over. Progress is appended to results/runner.log. When the plan
-is finished, `evosynth summary` builds results/summary/.
+any other interrupted run starts over. Progress is appended to <results-dir>/runner.log. When the
+plan is finished, `evosynth summary` builds <results-dir>/summary/.
 """
 import argparse
 import json
@@ -33,7 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 from evosynth.experiments.run_context import run_path   # noqa: E402
-from evosynth.paths import RESULTS_DIR                   # noqa: E402
+from evosynth.paths import RESULTS_V3_DIR, assert_writable   # noqa: E402
 
 SUBSAMPLE = 10000          # search rows for every method (user choice for Phase 5)
 BUDGET = 500               # EvoSynth search_full; Random Search / Optuna get the same number of evaluations
@@ -48,16 +51,17 @@ PLANS = {
 }
 
 
-def _evosynth_seconds(dataset, seed):
+def _evosynth_seconds(dataset, seed, root):
     """Wall time of the EvoSynth search for (dataset, seed), for FLAML's time budget."""
-    path = Path(run_path("search", dataset, "search_full", seed)) / "result.json"
+    path = Path(run_path("search", dataset, "search_full", seed, root)) / "result.json"
     try:
         return max(60, int(json.loads(path.read_text(encoding="utf-8"))["search_seconds"]))
     except (OSError, KeyError, ValueError):
         return None
 
 
-def jobs(plan):
+def jobs(plan, root=RESULTS_V3_DIR):
+    """(label, (experiment, dataset, variant, seed), args) for every job of a plan, writing under root."""
     p = PLANS[plan]
     out = []
     for seed in p["seeds"]:
@@ -74,19 +78,21 @@ def jobs(plan):
                         ["baselines", "--test", "defaults", "--dataset", ds] + s))
             out.append((f"FLAML {ds} s{seed}", ("baselines", ds, "flaml", seed),
                         lambda ds=ds, seed=seed, s=s: ["baselines", "--test", "flaml", "--dataset", ds, "--time-budget",
-                                                       str(_evosynth_seconds(ds, seed) or 600)] + s))
+                                                       str(_evosynth_seconds(ds, seed, root) or 600)] + s))
         out.append((f"Ablation CVGS-500 covertype s{seed}", ("ablation", "covertype", "CVGS-500", seed),
                     ["ablation", "--setup", "CVGS-500", "--dataset", "covertype", "--subsample", str(SUBSAMPLE),
                      "--max-workers", str(WORKERS), "--splits", p["splits"]] + s))
         out.append((f"Speed-up covertype s{seed}", ("speedup", "covertype", "default", seed),
                     ["speedup", "--dataset", "covertype", "--subsample", str(SUBSAMPLE)] + s))
         out.append((f"NAS fashion_mnist s{seed}", ("nas", "fashion_mnist", "default", seed), ["nas"] + s))
-    return out
+    out_dir = ["--results-dir", str(root)]
+    return [(label, where, (lambda a=args: a() + out_dir) if callable(args) else args + out_dir)
+            for label, where, args in out]
 
 
-def _done(where):
+def _done(where, root):
     experiment, dataset, variant, seed = where
-    manifest = Path(run_path(experiment, dataset, variant, seed)) / "manifest.json"
+    manifest = Path(run_path(experiment, dataset, variant, seed, root)) / "manifest.json"
     try:
         return json.loads(manifest.read_text(encoding="utf-8")).get("status") == "completed"
     except (OSError, ValueError):
@@ -97,10 +103,14 @@ def main():
     ap = argparse.ArgumentParser(description="Run a plan of EvoSynth experiments (Phase 5).")
     ap.add_argument("plan", choices=sorted(PLANS))
     ap.add_argument("--dry-run", action="store_true", help="list the jobs and their status, run nothing")
+    ap.add_argument("--results-dir", default=str(RESULTS_V3_DIR),
+                    help="output folder for every job and the summary (default: results_v3/)")
     a = ap.parse_args()
 
-    todo = jobs(a.plan)
-    log = Path(RESULTS_DIR) / "runner.log"
+    root = Path(a.results_dir).resolve()
+    assert_writable(root)
+    todo = jobs(a.plan, root)
+    log = root / "runner.log"
     log.parent.mkdir(parents=True, exist_ok=True)
 
     def note(msg):
@@ -112,7 +122,7 @@ def main():
 
     note(f"plan '{a.plan}': {len(todo)} jobs")
     for i, (label, where, args) in enumerate(todo, 1):
-        if _done(where):
+        if _done(where, root):
             note(f"[{i}/{len(todo)}] done already: {label}")
             continue
         if a.dry_run:
@@ -127,9 +137,9 @@ def main():
         note(f"[{i}/{len(todo)}] {'OK  ' if code == 0 else f'FAILED (exit {code})'} {label} "
              f"in {(time.time() - t) / 60:.1f} min")
     if not a.dry_run:
-        code = subprocess.call([sys.executable, "-m", "evosynth", "summary"], cwd=ROOT,
+        code = subprocess.call([sys.executable, "-m", "evosynth", "summary", "--results-dir", str(root)], cwd=ROOT,
                                env={**os.environ, "PYTHONIOENCODING": "utf-8"})
-        note(f"summary {'built' if code == 0 else f'FAILED (exit {code})'}: results/summary/")
+        note(f"summary {'built' if code == 0 else f'FAILED (exit {code})'}: {root / 'summary'}")
 
 
 if __name__ == "__main__":
