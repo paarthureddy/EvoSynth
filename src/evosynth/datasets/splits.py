@@ -18,6 +18,18 @@ def _stratify(y):
     return y if np.unique(y, return_counts=True)[1].min() >= 2 else None
 
 
+def drop_unseen_classes(X_es, y_es, y_train):
+    """Drop early-stopping rows whose class is absent from the training rows.
+
+    With very rare classes (Poker Hand: 3 rows of class 7 in 10,000 search rows) the early-stopping
+    split can take every row of a class, and XGBoost then refuses to train ("label must be in
+    [0, num_class)"); in the search that fold used to be scored 0. The early-stopping set only
+    decides when boosting stops, and a class the model never saw cannot be predicted anyway.
+    """
+    keep = np.isin(y_es, np.unique(y_train))
+    return (X_es, y_es) if keep.all() else (X_es[keep], y_es[keep])
+
+
 def sample(X, y, n_rows, random_state):
     """Stratified sample of n_rows rows (all rows, shuffled, if n_rows >= len(y))."""
     if n_rows >= len(y):

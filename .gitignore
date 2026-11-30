@@ -67,6 +67,7 @@ results_v3/**
 !results_v3/**/result.json
 !results_v3/**/summary/**
 !results_v3/comparison/**
+!results_v3/calibration/**
 
 # diagram source (rendered to arch.png)
 !paper/figures/arch_source.html

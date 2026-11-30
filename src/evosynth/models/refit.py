@@ -11,7 +11,7 @@ from sklearn.model_selection import train_test_split
 
 from evosynth.config import get_settings
 from evosynth import datasets
-from evosynth.datasets.splits import _stratify
+from evosynth.datasets.splits import _stratify, drop_unseen_classes
 from evosynth.features.generic import GenericFeatureEngineer
 from evosynth.models.factory import build_model, fit_model
 from evosynth.models.inference import measure
@@ -49,6 +49,7 @@ def refit_and_score(params, dataset="covertype", verbose=True, settings=None, mo
     if model_type in ("XGBoost", "LightGBM") and s.evaluation.early_stopping:
         X_tr, X_es, y_tr, y_es = train_test_split(X_tr, y_tr, test_size=s.evaluation.early_stopping_fraction,
                                                   stratify=_stratify(y_tr), random_state=s.run.data_seed)
+        X_es, y_es = drop_unseen_classes(X_es, y_es, y_tr)
     if verbose:
         print(f"  [MODEL] Training '{model_type}' on {n_train:,} rows"
               + (f" ({len(y_es):,} of them held back for early stopping)" if y_es is not None else "") + "...")

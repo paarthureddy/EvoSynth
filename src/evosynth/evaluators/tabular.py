@@ -17,7 +17,7 @@ import numpy as np
 from evosynth import datasets
 from evosynth.config import get_settings
 from evosynth.core.decoding import decode_vector_to_dict
-from evosynth.datasets.splits import _stratify
+from evosynth.datasets.splits import _stratify, drop_unseen_classes
 from evosynth.features.generic import GenericFeatureEngineer
 from evosynth.models.factory import build_model, fit_model
 from evosynth.models.metrics import score
@@ -99,6 +99,7 @@ class TabularEvaluator:
             X_tr, X_es, y_tr, y_es = train_test_split(
                 X_tr, y_tr, test_size=s.evaluation.early_stopping_fraction, stratify=_stratify(y_tr),
                 random_state=s.run.data_seed + fold_seed)
+            X_es, y_es = drop_unseen_classes(X_es, y_es, y_tr)
 
         model = build_model(params, phase="search", xgb_eval_metric=self.spec.xgb_eval_metric, settings=s)
         model = fit_model(model, model_type, X_tr, y_tr, X_es, y_es, phase="search", settings=s)

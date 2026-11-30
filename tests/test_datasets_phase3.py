@@ -168,3 +168,14 @@ def test_confirm_best_picks_the_best_confirmed_distinct_config():
     set_settings(load_config(overrides=["selection.enabled=false"]))
     chosen, _, report = confirm_best(fake, pop, space)
     assert chosen.fitness == 90.0 and report is None
+
+
+def test_early_stopping_rows_of_unseen_classes_are_dropped():
+    """Poker Hand bug: a class present only in the early-stopping rows made XGBoost refuse to train."""
+    import numpy as np
+    from evosynth.datasets.splits import drop_unseen_classes
+    X_es, y_es = np.arange(10).reshape(5, 2), np.array([0, 1, 7, 1, 0])
+    X_k, y_k = drop_unseen_classes(X_es, y_es, y_train=np.array([0, 1, 2, 1]))
+    assert y_k.tolist() == [0, 1, 1, 0] and X_k.shape == (4, 2)
+    same_X, same_y = drop_unseen_classes(X_es, y_es, y_train=np.array([0, 1, 7]))
+    assert same_X is X_es and same_y is y_es
