@@ -1,0 +1,121 @@
+{
+  "experiment": "bench",
+  "dataset": "super_40975",
+  "variant": "default",
+  "seed": 2,
+  "task": "super_40975",
+  "scenario": "rbv2_super",
+  "instance": "40975",
+  "method": "ng_ngopt",
+  "overrides": [],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 13.43,
+  "evals_used": 500,
+  "selected_score": 99.6801,
+  "selected_test": 98.5582,
+  "best_test_evaluated": 98.5708,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 679.34,
+  "incumbents": [
+    [
+      1,
+      86.9093,
+      86.8537,
+      1.85
+    ],
+    [
+      2,
+      91.6797,
+      91.6995,
+      3.67
+    ],
+    [
+      22,
+      93.4251,
+      93.8546,
+      39.57
+    ],
+    [
+      24,
+      93.7216,
+      93.6545,
+      47.69
+    ],
+    [
+      42,
+      94.6866,
+      94.3351,
+      69.78
+    ],
+    [
+      43,
+      95.5649,
+      96.0624,
+      70.92
+    ],
+    [
+      46,
+      96.2029,
+      95.6453,
+      75.96
+    ],
+    [
+      54,
+      97.169,
+      96.9205,
+      85.33
+    ],
+    [
+      56,
+      97.3146,
+      96.9241,
+      87.98
+    ],
+    [
+      65,
+      97.5161,
+      96.9113,
+      99.54
+    ],
+    [
+      80,
+      97.8203,
+      96.861,
+      119.17
+    ],
+    [
+      268,
+      97.9292,
+      96.8609,
+      365.74
+    ],
+    [
+      437,
+      99.2598,
+      98.5552,
+      590.76
+    ],
+    [
+      470,
+      99.285,
+      98.5575,
+      638.41
+    ],
+    [
+      482,
+      99.6801,
+      98.5605,
+      654.91
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 98.5605,
+  "confirm_cost": 17.39,
+  "selected_search_rank": 4,
+  "nevergrad_optimizer": "NGOpt",
+  "ngopt_choice": "Cobyla"
+}

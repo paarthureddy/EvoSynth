@@ -1,0 +1,95 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_1493",
+  "variant": "default",
+  "seed": 1,
+  "task": "xgboost_1493",
+  "scenario": "rbv2_xgboost",
+  "instance": "1493",
+  "method": "de",
+  "overrides": [],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 3.48,
+  "evals_used": 500,
+  "selected_score": 100.7979,
+  "selected_test": 100.0,
+  "best_test_evaluated": 100.0,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 108510.34,
+  "incumbents": [
+    [
+      1,
+      -0.3072,
+      0.0315,
+      24.01
+    ],
+    [
+      2,
+      -0.0447,
+      0.0262,
+      539.27
+    ],
+    [
+      3,
+      0.0456,
+      0.2397,
+      559.52
+    ],
+    [
+      7,
+      0.563,
+      0.0078,
+      591.99
+    ],
+    [
+      8,
+      84.0839,
+      83.8824,
+      779.22
+    ],
+    [
+      22,
+      99.9682,
+      100.0,
+      6782.98
+    ],
+    [
+      103,
+      100.4369,
+      100.0,
+      26531.82
+    ],
+    [
+      169,
+      100.5019,
+      100.0,
+      43625.64
+    ],
+    [
+      259,
+      100.682,
+      100.0,
+      65593.02
+    ],
+    [
+      341,
+      100.7018,
+      100.0,
+      75981.2
+    ],
+    [
+      342,
+      100.7979,
+      100.0,
+      75981.32
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 100.0,
+  "confirm_cost": 1.54,
+  "selected_search_rank": 2
+}

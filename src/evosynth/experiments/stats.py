@@ -22,6 +22,8 @@ Definitions
   evals / cost to target   first evaluation at which the incumbent's test score reaches the target,
                      and the summed evaluation cost (YAHPO: predicted training seconds) up to then;
                      runs that never reach it are counted as "not reached"
+  confirm gain       mean over runs of (test score of the configuration the selection strategy picked −
+                     test score of the raw best search score): > 0 means confirming helped
   gap closed         (EvoSynth − single best) / (virtual best − single best) on mean normalised scores,
                      portfolio = the isolated ga, pso, de, cmaes runs; 0 = no better than the one best
                      fixed algorithm, 1 = as good as picking the best algorithm per task (an oracle)
@@ -202,6 +204,9 @@ def build_bench_stats(root, out):
                "mean_test": round(float(M[:, j].mean()), 3), "runs": len(rs),
                "overtuning_mean": round(float(np.mean([r["overtuning"] for r in rs])), 4),
                "overtuned_share": round(float(np.mean([r["overtuning"] > 0 for r in rs])), 3),
+               "confirm_gain_mean": (round(float(np.mean([r["selected_test"] - r["raw_selected_test"] for r in rs
+                                                         if "raw_selected_test" in r])), 4)
+                                     if any("raw_selected_test" in r for r in rs) else "-"),
                "target_reached": f"{len(ev)}/{len(reached)}",
                "evals_to_target_median": int(np.median(ev)) if ev else "-",
                "cost_to_target_median": round(float(np.median(cost)), 1) if cost else "-",
@@ -226,6 +231,7 @@ def build_bench_stats(root, out):
     rows.sort(key=lambda r: r["mean_rank"])
 
     header = ["method", "mean_rank", "mean_normalised", "mean_test", "runs", "overtuning_mean", "overtuned_share",
+              "confirm_gain_mean",
               "target_reached", "evals_to_target_median", "cost_to_target_median", "total_cost_mean"]
     for ref in refs:
         header += [f"{ref}_wtl", f"{ref}_p", f"{ref}_p_holm"]

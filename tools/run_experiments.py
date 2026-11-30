@@ -17,6 +17,14 @@ Main comparison, per dataset and seed (equal budgets):
   EvoSynth (preset search_full, 500 evaluations) -> Random Search (500) -> Optuna TPE (500)
   -> untuned defaults -> FLAML with the same wall time as that EvoSynth search.
 
+Surrogate benchmark plans (to-do plan Phases 5-6; run with the project's .venv python, which has
+yahpo-gym and nevergrad):
+
+  v3-pilot   5 tasks x 3 seeds: EvoSynth (islands, shared, rank, per-cost), each EA alone, Nevergrad
+             (NGOpt, DE, PSO, CMA), Random Search, Optuna TPE      (use --results-dir results_v3/pilot)
+
+    .venv/Scripts/python tools/run_experiments.py v3-pilot --results-dir results_v3/pilot
+
 Output folder: --results-dir (default results_v3/). results/ holds the v2 runs published on
 Zenodo v2.1.0 and is frozen (results/FROZEN.md), so the runner can no longer write there.
 
@@ -49,6 +57,33 @@ PLANS = {
     "core": {"seeds": [42, 43, 44], "datasets": ["covertype", "higgs", "adult", "airlines", "poker_hand",
                                                   "miniboone", "jannis"], "splits": "stratified,random,elite"},
 }
+
+
+# Surrogate benchmark plans: one `evosynth bench` call per EvoSynth variant (the bench command skips
+# completed runs itself). Variant name -> --set overrides.
+BENCH_VARIANTS = {
+    "default": [],
+    "shared": ["engine.population_mode=shared"],
+    "rank": ["composite.normalisation=rank"],
+    "cost": ["bandit.reward=composite_per_cost"],
+}
+BENCH_BASELINES = ["ga", "pso", "de", "cmaes", "ng_ngopt", "ng_de", "ng_pso", "ng_cma", "random", "optuna_tpe"]
+BENCH_PLANS = {
+    "v3-pilot": {"tasks": ["super_14", "super_375", "super_40975", "xgboost_1493", "ranger_334"],
+                 "seeds": [0, 1, 2], "variants": ["default", "shared", "rank", "cost"]},
+}
+
+
+def bench_jobs(plan, root):
+    p = BENCH_PLANS[plan]
+    common = ["--tasks", ",".join(p["tasks"]), "--seeds", ",".join(map(str, p["seeds"])), "--results-dir", str(root)]
+    out = [(f"bench baselines ({len(BENCH_BASELINES)} methods)", None,
+            ["bench", "--methods", ",".join(BENCH_BASELINES)] + common)]
+    for v in p["variants"]:
+        sets = [x for o in BENCH_VARIANTS[v] for x in ("--set", o)]
+        out.append((f"bench evosynth [{v}]", None,
+                    ["bench", "--methods", "evosynth"] + ([] if v == "default" else ["--variant", v]) + sets + common))
+    return out
 
 
 def _evosynth_seconds(dataset, seed, root):
@@ -91,6 +126,8 @@ def jobs(plan, root=RESULTS_V3_DIR):
 
 
 def _done(where, root):
+    if where is None:                      # bench jobs: the bench command skips completed runs itself
+        return False
     experiment, dataset, variant, seed = where
     manifest = Path(run_path(experiment, dataset, variant, seed, root)) / "manifest.json"
     try:
@@ -101,7 +138,7 @@ def _done(where, root):
 
 def main():
     ap = argparse.ArgumentParser(description="Run a plan of EvoSynth experiments (Phase 5).")
-    ap.add_argument("plan", choices=sorted(PLANS))
+    ap.add_argument("plan", choices=sorted(PLANS) + sorted(BENCH_PLANS))
     ap.add_argument("--dry-run", action="store_true", help="list the jobs and their status, run nothing")
     ap.add_argument("--results-dir", default=str(RESULTS_V3_DIR),
                     help="output folder for every job and the summary (default: results_v3/)")
@@ -109,7 +146,7 @@ def main():
 
     root = Path(a.results_dir).resolve()
     assert_writable(root)
-    todo = jobs(a.plan, root)
+    todo = bench_jobs(a.plan, root) if a.plan in BENCH_PLANS else jobs(a.plan, root)
     log = root / "runner.log"
     log.parent.mkdir(parents=True, exist_ok=True)
 

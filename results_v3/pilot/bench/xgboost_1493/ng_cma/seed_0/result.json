@@ -1,0 +1,85 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_1493",
+  "variant": "default",
+  "seed": 0,
+  "task": "xgboost_1493",
+  "scenario": "rbv2_xgboost",
+  "instance": "1493",
+  "method": "ng_cma",
+  "overrides": [],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 8.45,
+  "evals_used": 500,
+  "selected_score": 1.7103,
+  "selected_test": 0.7372,
+  "best_test_evaluated": 0.8545,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 22932.92,
+  "incumbents": [
+    [
+      1,
+      -0.1586,
+      0.4641,
+      19.44
+    ],
+    [
+      3,
+      0.5983,
+      0.4243,
+      57.07
+    ],
+    [
+      4,
+      0.6542,
+      0.4859,
+      523.16
+    ],
+    [
+      5,
+      0.9317,
+      0.4384,
+      528.56
+    ],
+    [
+      8,
+      1.0453,
+      0.643,
+      563.9
+    ],
+    [
+      27,
+      1.1301,
+      0.5595,
+      3294.2
+    ],
+    [
+      43,
+      1.2577,
+      0.7525,
+      7032.21
+    ],
+    [
+      50,
+      1.5759,
+      0.7372,
+      9534.5
+    ],
+    [
+      111,
+      1.7103,
+      0.7602,
+      11763.43
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 0.7602,
+  "confirm_cost": 357.85,
+  "selected_search_rank": 2,
+  "nevergrad_optimizer": "CMA",
+  "ngopt_choice": "CMAbounded"
+}
