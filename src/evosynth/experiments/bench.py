@@ -19,6 +19,8 @@ Methods:
   ga, pso, de, cmaes  one EvoSynth optimizer alone (the ablation's isolated runs)
   random              uniform random vectors in the latent space
   optuna_tpe          Optuna's TPE sampler over the latent space
+  ng_ngopt            Nevergrad's NGOpt optimizer selector (records the algorithm it chose)
+  ng_de, ng_pso, ng_cma   Nevergrad's TwoPointsDE, PSO and CMA (checks our own GA/PSO/DE/CMA-ES, Phase 3)
 
 Runs are spread over worker processes ([benchmarks] workers); each run is single-threaded.
 """
@@ -67,6 +69,14 @@ def _random(problem, budget, s):
     return {}
 
 
+def _nevergrad(method):
+    def run(problem, budget, s):
+        from evosynth.optimizers.external import run_nevergrad
+        _, info = run_nevergrad(method, problem, problem.space, budget, seed_names=("bench",))
+        return info
+    return run
+
+
 def _optuna(problem, budget, s):
     import optuna
     optuna.logging.set_verbosity(optuna.logging.WARNING)
@@ -82,6 +92,8 @@ METHODS = {
     "ga": _isolated("GA"), "pso": _isolated("PSO"), "de": _isolated("DE"), "cmaes": _isolated("CMAES"),
     "random": _random,
     "optuna_tpe": _optuna,
+    "ng_ngopt": _nevergrad("ng_ngopt"), "ng_de": _nevergrad("ng_de"),
+    "ng_pso": _nevergrad("ng_pso"), "ng_cma": _nevergrad("ng_cma"),
 }
 
 

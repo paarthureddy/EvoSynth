@@ -95,7 +95,8 @@ def _main_table(root):
                 add(d, f"Default {m}", seed, r["metric"], mr["test_score"], mr.get("inference"))
         elif "test_score" in r:
             inf = r.get("inference") if isinstance(r.get("inference"), dict) and "error" not in r.get("inference", {}) else None
-            add(d, {"random_search": "Random Search", "optuna_tpe": "Optuna TPE", "flaml": "FLAML"}.get(v, v),
+            add(d, {"random_search": "Random Search", "optuna_tpe": "Optuna TPE", "flaml": "FLAML",
+                  "ng_ngopt": "Nevergrad NGOpt"}.get(v, v),
                 seed, r["metric"], r["test_score"], inf, r.get("search_seconds"))
 
     rows = []

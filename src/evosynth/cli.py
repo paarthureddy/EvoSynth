@@ -260,7 +260,8 @@ def build_parser():
     a.set_defaults(func=cmd_ablation)
 
     b = sub.add_parser("baselines", help="untuned defaults, Random Search, Optuna TPE, FLAML")
-    b.add_argument("--test", default="all", choices=["all", "defaults", "random", "optuna", "flaml"])
+    b.add_argument("--test", default="all", choices=["all", "defaults", "random", "optuna", "flaml", "ngopt"],
+                   help="'all' = defaults, random, optuna, flaml; ngopt (needs .venv) runs only when named")
     b.add_argument("--trials", type=int, help="Random Search / Optuna trials")
     b.add_argument("--time-budget", "--time_budget", dest="time_budget", type=int, help="FLAML seconds")
     b.add_argument("--dataset", default="covertype")
