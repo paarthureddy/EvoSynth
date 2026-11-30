@@ -89,6 +89,8 @@ class DynamicOptimizer:
         self.cooldown_multiplier = sg.cooldown_multiplier
 
         self.composite_engine = CompositeScoringEngine()
+        # To-do plan 4.2: bandit reward = composite (default) or composite divided by relative cost
+        self.reward_mode = cfg.bandit.reward
         # Phase 1.1: the bandit makes promotion and SWAP decisions (c from [bandit] c)
         self.bandit = UCB1Bandit()
 
@@ -112,7 +114,10 @@ class DynamicOptimizer:
         self.reporter = get_reporter()
         # Per family: best so far, best at the last scoring call, evaluation seconds since the
         # last scoring call (efficiency), and island bests at past scoring calls (trend).
-        self._algo_stats = {k: {'best': 0.0, 'prev_best': 0.0, 'eval_seconds': 0.0, 'best_history': []}
+        # cost / n_cost: summed cost and number of evaluations since the last scoring call. Cost = the
+        # evaluator's reported cost (benchmarks: predicted training seconds) or else measured seconds.
+        self._algo_stats = {k: {'best': 0.0, 'prev_best': 0.0, 'eval_seconds': 0.0, 'best_history': [],
+                                'cost': 0.0, 'n_cost': 0, 'reported_cost': False}
                             for k in ('GA', 'PSO', 'DE', 'CMAES')}
 
         island = int(self.pop_size * self.t1_fraction) // 4
@@ -128,7 +133,7 @@ class DynamicOptimizer:
                                rng=stream("engine", "optimizer", algo_key, self._n_optimizers))
 
     def _evaluate_batch(self, vectors, algo_name):
-        algo_key = algo_name.replace("T2_", "").replace("T1_", "")
+        algo_key = algo_name.replace("T2_", "").replace("T1_", "").replace("S_", "")   # S_ = shared population
         inds = []
         rem = self.budget - self.evals_used
         if rem <= 0:
@@ -139,7 +144,9 @@ class DynamicOptimizer:
 
         def _eval_single(vec):
             ind = Individual(vec)
+            t0 = time.perf_counter()
             fitness = self.eval.evaluate(ind)
+            ind.eval_seconds = time.perf_counter() - t0
             ind.set_fitness(fitness)
             ind.source_algorithm = algo_name
             return ind
@@ -161,6 +168,12 @@ class DynamicOptimizer:
             self.evals_used += 1
             if algo_key in self.algo_evals:
                 self.algo_evals[algo_key] += 1
+            if algo_key in self._algo_stats:
+                st = self._algo_stats[algo_key]
+                reported = getattr(ind, "cost", None)
+                st['reported_cost'] = reported is not None
+                st['cost'] += reported if reported is not None else ind.eval_seconds
+                st['n_cost'] += 1
             
             # Log individual to CSV
             if self.pop_logger is not None:
@@ -219,7 +232,10 @@ class DynamicOptimizer:
             algo_key = name.replace("T1_", "").replace("T2_", "")
             st = self._algo_stats[algo_key]
             improvement = max(best - st['prev_best'], 0.0)
-            efficiency = improvement / max(st['eval_seconds'], 1e-6)
+            # per second of evaluation: the evaluator's reported cost if it has one (surrogates report
+            # the real training time; their own wall time is ~ms of noise), else measured batch seconds
+            spent = st['cost'] if st['reported_cost'] else st['eval_seconds']
+            efficiency = improvement / max(spent, 1e-6)
             st['best_history'].append(best)
             algo_data[name] = {
                 'fitness': best,
@@ -228,11 +244,15 @@ class DynamicOptimizer:
                 'diversity': self._latent_diversity(pop, dims),
                 'trend': self._trend(st['best_history']),
                 'improvement': improvement,
+                'cost_per_eval': st['cost'] / st['n_cost'] if st['n_cost'] else 0.0,
             }
             st['prev_best'] = best
             st['eval_seconds'] = 0.0
+            st['cost'], st['n_cost'] = 0.0, 0
 
         composite_scores = self.composite_engine.calculate_scores(algo_data)
+        if self.reward_mode == "composite_per_cost":
+            composite_scores = self._per_cost(composite_scores, algo_data)
 
         ucb_scores = {}
         for name, comp in composite_scores.items():
@@ -246,10 +266,27 @@ class DynamicOptimizer:
             "evals": self.evals_used,
             "islands": {name: {"fitness": d["fitness"], "speed": d["speed"], "efficiency": d["efficiency"],
                                "diversity": d["diversity"], "trend": d["trend"],
-                               "composite": d["raw_composite"], "ucb": ucb_scores[name]}
+                               "composite": d["raw_composite"], "ucb": ucb_scores[name],
+                               "cost_per_eval": d["cost_per_eval"]}
                         for name, d in algo_data.items()},
         })
         return ucb_scores, algo_data
+
+    @staticmethod
+    def _per_cost(composite_scores, algo_data):
+        """
+        Cost-aware reward (to-do plan 4.2): composite / relative cost, where relative cost = the island's
+        mean cost per evaluation since the last scoring call divided by the mean of that over the islands
+        scored together, clipped to [0.25, 4]. Equal costs leave the composite unchanged; an island whose
+        evaluations cost twice the average needs twice the composite to rank the same.
+        """
+        costs = {n: algo_data[n]['cost_per_eval'] for n in composite_scores}
+        positive = [c for c in costs.values() if c > 0]
+        if not positive:
+            return composite_scores
+        mean = sum(positive) / len(positive)
+        return {n: comp / min(4.0, max(0.25, (costs[n] / mean) if costs[n] > 0 else 1.0))
+                for n, comp in composite_scores.items()}
 
     def _switch(self, details):
         """Emit a 'switch' event to the dashboard and record it in self.decisions."""

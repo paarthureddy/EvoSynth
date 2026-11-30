@@ -30,7 +30,7 @@ from evosynth.config import get_settings
 from evosynth.core.individual import Individual
 from evosynth.datasets import get_spec
 from evosynth.experiments.run_context import RunContext
-from evosynth.experiments.selection import confirm_best
+from evosynth.experiments.selection import confirm_best, raw_best_report, search_budget
 from evosynth.models.factory import build_default_model, fit_model
 from evosynth.models.inference import measure
 from evosynth.models.metrics import score
@@ -84,9 +84,11 @@ def run_defaults(out_dir, dataset="covertype"):
 
 # ------------------------------------------------------------------------------ tuned baselines
 def _select_and_refit(out_dir, evaluator, individuals, space, dataset):
-    """Confirm-before-select + shared refit, exactly as EvoSynth does after its search."""
+    """Confirm-before-select + shared refit (+ the raw-best refit), exactly as EvoSynth does after its search."""
     selected, cfg, confirmation = confirm_best(evaluator, individuals, space)
     refit = refit_and_score(cfg, dataset=dataset, verbose=False, model_path=os.path.join(out_dir, "model.pkl"))
+    refit["selection"] = raw_best_report(individuals, space, cfg, refit["test_score"],
+                                         lambda c: refit_and_score(c, dataset=dataset, verbose=False)["test_score"])
     return selected, cfg, confirmation, refit
 
 
@@ -95,11 +97,13 @@ def _tuned_result(name, best_cv, selected, cfg, confirmation, refit, evaluator, 
             "best_cv_score": float(best_cv), "selected_cv_score": float(selected.fitness),
             "model_type": refit["model_type"], "fe_strategy": refit["fe_strategy"],
             "selected_config": cfg, "confirmation": confirmation, "inference": refit["inference"],
-            "trials": n_trials, "failed_folds": evaluator.failed_folds, "search_seconds": round(seconds, 2)}
+            "trials": n_trials, "failed_folds": evaluator.failed_folds, "search_seconds": round(seconds, 2),
+            "selection": refit.get("selection")}
 
 
 def run_random_search(out_dir, n_trials=None, dataset="covertype", subsample=None):
     n_trials = get_settings().experiments.baselines.random_search_trials if n_trials is None else n_trials
+    n_trials = search_budget(n_trials)             # minus the confirmation reserve under confirm_in_budget
     _banner(f"BASELINE: RANDOM SEARCH ({n_trials} EVALUATIONS)")
     from evosynth.evaluators.tabular import TabularEvaluator
 
@@ -131,6 +135,7 @@ def run_random_search(out_dir, n_trials=None, dataset="covertype", subsample=Non
 
 def run_optuna_baseline(out_dir, n_trials=None, dataset="covertype", subsample=None):
     n_trials = get_settings().experiments.baselines.optuna_trials if n_trials is None else n_trials
+    n_trials = search_budget(n_trials)
     _banner(f"BASELINE: OPTUNA TPE SAMPLER ({n_trials} TRIALS)")
     try:
         import optuna
@@ -180,6 +185,7 @@ def run_optuna_baseline(out_dir, n_trials=None, dataset="covertype", subsample=N
 def run_ngopt_baseline(out_dir, n_trials=None, dataset="covertype", subsample=None):
     """NGOpt (Nevergrad's optimizer selector) with the same evaluator, confirm-before-select and refit."""
     n_trials = get_settings().experiments.baselines.random_search_trials if n_trials is None else n_trials
+    n_trials = search_budget(n_trials)
     _banner(f"BASELINE: NEVERGRAD NGOpt ({n_trials} EVALUATIONS)")
     from evosynth.evaluators.tabular import TabularEvaluator
     from evosynth.optimizers.external import run_nevergrad

@@ -70,11 +70,37 @@ min_island_size = 4
 # Range: "stratified" | "random" | "elite"
 tier_split = "stratified"
 
+# Population model (to-do plan 4.4).
+#   "islands"  the two-tier island model (Tier 1 competition, promotion, Tier 2, SWAP; original)
+#   "shared"   one population shared by GA, PSO, DE and CMA-ES (AMALGAM-style): every generation the
+#              bandit splits the offspring among them, all four breed from the same population, the
+#              best pop_size of parents + offspring survive, and credit = share of an algorithm's
+#              offspring that survived. See src/evosynth/engine/shared.py and [shared] below.
+# Used in: src/evosynth/engine/shared.py → make_controller (called from experiments/search.py →
+#          _run_search and experiments/bench.py → _evosynth)
+# Range: "islands", "shared"
+population_mode = "islands"
+
 # How many Tier 1 optimizers are promoted to Tier 2 after the tournament.
 # Used in: src/evosynth/engine/controller.py → DynamicOptimizer.__init__ (self.n_promoted) →
 #          DynamicOptimizer.run (Step 4: top/bottom slices). Reserve split in halves → only 2 supported.
 # Range: 2 (fixed until the tier logic is generalised)
 n_promoted = 2
+
+# -------------------------------------------------------------------------------------
+[shared]
+# Shared-population mode only ([engine] population_mode = "shared"; src/evosynth/engine/shared.py).
+# -------------------------------------------------------------------------------------
+
+# Minimum share of each generation's offspring every algorithm gets (so none is starved and its
+# credit stays measurable). 4 algorithms × 0.1 = 40% fixed, 60% allocated by the bandit.
+# Used in: src/evosynth/engine/shared.py → SharedPopulationController._shares   Range: 0–0.25
+min_share = 0.1
+
+# Memory of the reward (exponentially weighted mean of an algorithm's survival rates):
+# reward = memory · reward + (1 − memory) · this generation's survival rate. 0 = last generation only.
+# Used in: src/evosynth/engine/shared.py → SharedPopulationController.run   Range: 0–0.95
+reward_memory = 0.5
 
 # -------------------------------------------------------------------------------------
 [bandit]
@@ -89,9 +115,21 @@ n_promoted = 2
 # Range: 0.0 (no exploration) – 2.0; typical 0.05–0.5
 c = 0.1
 
+# Bandit reward (to-do plan 4.2).
+#   "composite"           the composite score (original behaviour)
+#   "composite_per_cost"  composite / relative cost per evaluation of the island since the last
+#                         scoring call (its mean cost / the mean over the islands scored, clipped to
+#                         [0.25, 4]): families whose evaluations are cheaper (e.g. smaller models)
+#                         are favoured at equal composite. Cost = the evaluator's reported cost
+#                         (surrogates: predicted training seconds), else measured seconds.
+# Used in: src/evosynth/engine/controller.py → DynamicOptimizer._compute_composite / _per_cost
+# Range: "composite", "composite_per_cost"
+reward = "composite"
+
 # -------------------------------------------------------------------------------------
 [composite]
-# Composite score = Σ weight · (min-max normalised metric across the islands being compared).
+# Composite score = Σ weight · (normalised metric across the islands being compared; min-max
+# by default, ranks with normalisation = "rank").
 # The five weights must sum to 1.0.
 # Used in: src/evosynth/engine/scoring.py → CompositeScoringEngine.__init__ (self.weights),
 #          CompositeScoringEngine.calculate_scores (weighted sum);
@@ -115,6 +153,14 @@ trend = 0.15
 # Used in: src/evosynth/engine/controller.py → DynamicOptimizer._trend
 # Range: ≥ 2
 trend_window = 3
+
+# How each metric is normalised across the islands scored together (to-do plan N5).
+#   "minmax"  (value − min) / (max − min)            the original behaviour
+#   "rank"    (rank − 1) / (n_islands − 1), average ranks for ties: robust to one island's
+#             outlier jump (the "Ranking Trick", AutoML 2025). Replaces min-max; never summed with it.
+# Used in: src/evosynth/engine/scoring.py → CompositeScoringEngine.calculate_scores / _rank_scores
+# Range: "minmax", "rank"
+normalisation = "minmax"
 
 # Value given to a metric when every island has the same value (no spread to normalise).
 # Used in: src/evosynth/engine/scoring.py → CompositeScoringEngine.calculate_scores

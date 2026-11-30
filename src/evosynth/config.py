@@ -298,6 +298,18 @@ def validate(data: Mapping) -> None:
                  f"composite weights must sum to 1.0 (got {total:.4f})", e)
     frac("composite.tie_value")
 
+    # to-do plan Phase 4 choices
+    def choice(key, options):
+        v = _get(data, key, e)
+        _require(v in options, f"{key} must be one of {list(options)} (got {v!r})", e)
+
+    choice("composite.normalisation", ("minmax", "rank"))
+    choice("bandit.reward", ("composite", "composite_per_cost"))
+    choice("selection.strategy", ("raw", "confirm_topk", "confirm_in_budget"))
+    choice("engine.population_mode", ("islands", "shared"))
+    frac("shared.min_share", 0.0, 0.25)
+    frac("shared.reward_memory", 0.0, 0.95)
+
     # safeguards
     frac("safeguards.swap_margin", 0.0, 1.0)
     pos_int("safeguards.grace_iters")

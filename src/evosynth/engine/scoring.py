@@ -20,6 +20,7 @@ class CompositeScoringEngine:
             'trend': c.trend,
         }
         self.tie_value = c.tie_value
+        self.normalisation = c.normalisation          # "minmax" (default) or "rank" (to-do N5)
 
     def calculate_scores(self, algo_stats):
         """
@@ -34,6 +35,8 @@ class CompositeScoringEngine:
             return {}
 
         metrics = ['fitness', 'speed', 'efficiency', 'diversity', 'trend']
+        if self.normalisation == "rank":
+            return self._rank_scores(algo_stats, metrics)
         min_vals = {m: float('inf') for m in metrics}
         max_vals = {m: -float('inf') for m in metrics}
 
@@ -58,4 +61,26 @@ class CompositeScoringEngine:
                 score += self.weights[m] * norm_val
             final_scores[algo_name] = score
 
+        return final_scores
+
+    def _rank_scores(self, algo_stats, metrics):
+        """
+        Rank normalisation (to-do plan N5; the "Ranking Trick", AutoML 2025): each metric becomes
+        (rank − 1) / (n − 1) among the n islands scored together (higher value -> higher rank;
+        ties share their average rank), then the same weighted sum. Unlike min-max, one island with
+        a large lucky jump does not squash the others towards 0. If every island has the same value
+        (or there is one island) the metric gets tie_value, as in min-max mode.
+        """
+        from scipy.stats import rankdata
+        names = list(algo_stats)
+        n = len(names)
+        final_scores = {name: 0.0 for name in names}
+        for m in metrics:
+            vals = np.array([algo_stats[name][m] for name in names], dtype=float)
+            if n < 2 or np.ptp(vals) <= 1e-9:
+                norm = np.full(n, self.tie_value)
+            else:
+                norm = (rankdata(vals) - 1.0) / (n - 1.0)
+            for name, v in zip(names, norm):
+                final_scores[name] += self.weights[m] * float(v)
         return final_scores

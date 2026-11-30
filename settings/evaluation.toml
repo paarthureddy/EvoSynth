@@ -71,6 +71,23 @@ enabled = true
 top_k = 5            # Range: ≥ 1
 confirm_folds = 5    # Range: 2–10
 
+# Selection strategy (to-do plan 4.3, N6). enabled = false is the same as "raw".
+#   "raw"                select the best search score (no confirmation)
+#   "confirm_topk"       confirmation as above, its fits not counted in the budget (default)
+#   "confirm_in_budget"  the same confirmation, with its fits taken from the search budget: the search
+#                        gets budget − ceil(top_k · confirm_folds / evaluation.cv_folds) evaluations
+# Used in: src/evosynth/experiments/selection.py → strategy, search_budget, confirm_best; called from
+#          experiments/search.py → _run_search, baselines.py, bench.py → _job
+# Range: "raw", "confirm_topk", "confirm_in_budget"
+strategy = "confirm_topk"
+
+# Also refit the configuration with the best raw search score and record its held-out test score
+# next to the selected one (result.json → selection.raw_best_test_score), so every run shows whether
+# confirming helped. One extra refit when the two differ (real data); free on benchmarks.
+# Used in: src/evosynth/experiments/search.py → _run_search, baselines.py → _select_and_refit
+# Range: true / false
+refit_raw_best = true
+
 # -------------------------------------------------------------------------------------
 [features]
 # Dataset-agnostic feature engineering (`fe_strategy` gene).

@@ -22,6 +22,11 @@ Methods:
   ng_ngopt            Nevergrad's NGOpt optimizer selector (records the algorithm it chose)
   ng_de, ng_pso, ng_cma   Nevergrad's TwoPointsDE, PSO and CMA (checks our own GA/PSO/DE/CMA-ES, Phase 3)
 
+After the search, [selection] strategy picks the final configuration exactly as on real data
+(confirm_topk by default: top 5 distinct configurations re-scored with 5-fold noise); the search
+gets fewer evaluations under confirm_in_budget. result.json: selected_test (by the strategy),
+raw_selected_test (best search score), and the overtuning of the raw incumbent trajectory.
+
 Runs are spread over worker processes ([benchmarks] workers); each run is single-threaded.
 """
 import contextlib
@@ -44,11 +49,14 @@ from evosynth.seeding import stream
 
 # ------------------------------------------------------------------------------ methods
 def _evosynth(problem, budget, s):
-    from evosynth.engine.controller import DynamicOptimizer
-    opt = DynamicOptimizer(problem.space, problem, budget=budget, max_workers=1)
+    from evosynth.engine.shared import make_controller          # islands or shared ([engine] population_mode)
+    opt = make_controller(problem.space, problem, budget=budget, max_workers=1)
     best = opt.run()
-    return {"winning_algorithm": best.source_algorithm,
-            "decisions": [d.get("action") for d in opt.decisions]}
+    out = {"winning_algorithm": best.source_algorithm, "population_mode": s.engine.population_mode,
+           "decisions": [d.get("action") for d in opt.decisions if d.get("action") != "Shares"]}
+    if getattr(opt, "shares_history", None):
+        out["evals_by_algorithm"] = dict(opt.algo_evals)
+    return out
 
 
 def _isolated(algo_key):
@@ -125,6 +133,37 @@ def summarize(trace, budget):
     }
 
 
+def select(problem, settings):
+    """
+    Apply [selection] strategy to a finished run (to-do plan 4.3): raw = the last incumbent; confirm_* =
+    re-score the top_k distinct configurations (by search score) with confirm_folds-fold noise and take
+    the best confirmed one. Returns the fields for result.json.
+    """
+    from evosynth.benchmarks.base import config_key
+    from evosynth.experiments.selection import reserved_evals, strategy
+    strat = strategy(settings)
+    best = max(problem.trace, key=lambda r: r["score"])
+    out = {"selection_strategy": strat, "reserved_evals": reserved_evals(settings),
+           "raw_selected_test": round(best["test"], 4), "confirm_cost": 0.0}
+    if strat == "raw":
+        out["selected_test"] = out["raw_selected_test"]
+        return out
+    sel = settings.selection
+    seen, cands = set(), []
+    for r in sorted(problem.trace, key=lambda r: r["score"], reverse=True):
+        key = config_key(r["params"])
+        if key not in seen:
+            seen.add(key)
+            cands.append(r)
+            if len(cands) == sel.top_k:
+                break
+    confirmed = [problem.evaluate_config(r["params"], sel.confirm_folds) for r in cands]
+    pick = int(np.argmax(confirmed))
+    out.update(selected_test=round(cands[pick]["test"], 4), selected_search_rank=pick + 1,
+               confirm_cost=round(sum(c["cost"] for c in problem.confirm_trace), 2))
+    return out
+
+
 def run_folder_name(method, variant):
     return method if variant in (None, "", "default") else f"{method}__{variant}"
 
@@ -145,15 +184,17 @@ def _job(task, method, variant, seed, budget, overrides, results_dir):
     set_settings(s)
     with contextlib.redirect_stdout(io.StringIO()):
         with RunContext("bench", task, folder, seed=seed, results_dir=results_dir) as run:
+            from evosynth.experiments.selection import search_budget
             problem = make_problem(task, seed, s)
             t = time.time()
-            extra = METHODS[method](problem, budget, s) or {}
+            extra = METHODS[method](problem, search_budget(budget, s), s) or {}
             seconds = time.time() - t
+            selection = select(problem, s)
             res = {"task": task, "scenario": getattr(problem, "scenario", None),
                    "instance": getattr(problem, "instance", None), "method": method,
                    "variant": variant or "default", "overrides": list(overrides), "budget": budget,
                    "metric": problem.metric, "sigma": problem.sigma, "wall_seconds": round(seconds, 2),
-                   **summarize(problem.trace, budget), **extra}
+                   **summarize(problem.trace, budget), **selection, **extra}
             with open(run.file("trajectory.csv"), "w", encoding="utf-8") as f:
                 f.write("eval,score,test,cost\n")
                 for r in problem.trace:

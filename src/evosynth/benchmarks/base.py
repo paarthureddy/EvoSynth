@@ -69,7 +69,8 @@ class BenchmarkProblem:
         score = test + self._noise(params, self.search_folds)
         individual.test_score, individual.cost = test, cost
         with self._lock:
-            self.trace.append({"eval": len(self.trace) + 1, "score": score, "test": test, "cost": cost})
+            self.trace.append({"eval": len(self.trace) + 1, "score": score, "test": test, "cost": cost,
+                               "params": params})
         return score
 
     def evaluate_config(self, params, folds):
