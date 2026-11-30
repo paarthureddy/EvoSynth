@@ -19,14 +19,21 @@ comparison ("method" = run-folder name, e.g. evosynth, evosynth__rank, random). 
 Definitions
   normalised score   per task: (score − lo) / (hi − lo), lo / hi = the worst / best method's seed mean
   target             per task: Random Search's mean final test score (if it ran; else the median method)
+  hard target        per task: the median over all methods of their mean final test score (a level
+                     half of the methods do not reach on average)
   evals / cost to target   first evaluation at which the incumbent's test score reaches the target,
                      and the summed evaluation cost (YAHPO: predicted training seconds) up to then;
-                     runs that never reach it are counted as "not reached"
+                     medians over the runs that reach it; runs that never reach it are counted as
+                     "not reached" (the reached column)
   confirm gain       mean over runs of (test score of the configuration the selection strategy picked −
                      test score of the raw best search score): > 0 means confirming helped
   gap closed         (EvoSynth − single best) / (virtual best − single best) on mean normalised scores,
                      portfolio = the isolated ga, pso, de, cmaes runs; 0 = no better than the one best
-                     fixed algorithm, 1 = as good as picking the best algorithm per task (an oracle)
+                     fixed algorithm, 1 = as good as picking the best algorithm per task (an oracle).
+                     Reported only when virtual best − single best >= MIN_GAP (0.05): below that the
+                     portfolio has too little complementarity and the ratio divides by ~0
+  vs best isolated   per task, win/tie/loss of a method against the best of the four isolated
+                     algorithms on that task (the per-task oracle), in score points
 """
 import csv
 import json
@@ -37,6 +44,7 @@ import numpy as np
 
 PORTFOLIO = ("ga", "pso", "de", "cmaes")
 TIE = 0.05            # score points: seed means closer than this count as a tie in win/tie/loss
+MIN_GAP = 0.05        # normalised units: smallest virtual-best − single-best gap for which gap closed is reported
 
 
 def load_bench(root):
@@ -81,6 +89,27 @@ def _target(runs, task, methods_on_task):
     if (task, "random") in runs:
         return float(np.mean([r["selected_test"] for r in runs[(task, "random")]]))
     return float(np.median([np.mean([r["selected_test"] for r in runs[(task, m)]]) for m in methods_on_task]))
+
+
+def _hard_target(runs, task, methods_on_task):
+    return float(np.median([np.mean([r["selected_test"] for r in runs[(task, m)]]) for m in methods_on_task]))
+
+
+def _style(methods):
+    """A distinct colour (tab20) and line style per method; EvoSynth variants solid and thick."""
+    import matplotlib
+    cmap = matplotlib.colormaps["tab20"]
+    out, others = {}, 0
+    evo = [m for m in methods if m.startswith("evosynth")]
+    for m in methods:
+        if m in evo:
+            out[m] = {"color": cmap(2 * evo.index(m)), "ls": "-", "lw": 2.4}
+        else:
+            dark_first = [i for i in range(2 * len(evo), 20, 2)] + [i for i in range(1, 20, 2)]
+            out[m] = {"color": cmap(dark_first[others % len(dark_first)]), "ls": ("--", ":", "-.")[others % 3],
+                      "lw": 1.5}
+            others += 1
+    return out
 
 
 def _to_target(run, target):
@@ -153,12 +182,15 @@ def _anytime(out, runs, tasks, methods):
     for m in methods:
         rows = [(_incumbent_curve(r, budget) - lo[t]) / max(hi[t] - lo[t], 1e-9) for t in tasks for r in runs[(t, m)]]
         curves[m] = np.percentile(np.array(rows), [25, 50, 75], axis=0)
-    fig, ax = plt.subplots(figsize=(8, 5))
+    fig, ax = plt.subplots(figsize=(9, 5.5))
+    style = _style(methods)
     for m in methods:
         q25, q50, q75 = curves[m]
         x = np.arange(1, budget + 1)
-        ax.plot(x, q50, label=m, lw=2.2 if m.startswith("evosynth") else 1.2)
-        ax.fill_between(x, q25, q75, alpha=0.08)
+        st = style[m]
+        ax.plot(x, q50, label=m, color=st["color"], ls=st["ls"], lw=st["lw"])
+        if m.startswith("evosynth"):
+            ax.fill_between(x, q25, q75, color=st["color"], alpha=0.08)
     ax.set_xlabel("evaluations")
     ax.set_ylabel("normalised incumbent test score (median, IQR)")
     ax.set_ylim(-0.2, 1.05)
@@ -191,7 +223,10 @@ def build_bench_stats(root, out):
     norm = (M - M.min(axis=1, keepdims=True)) / np.where(span > 0, span, 1.0)
 
     targets = {t: _target(runs, t, methods) for t in tasks}
+    hard = {t: _hard_target(runs, t, methods) for t in tasks}
     refs = [m for m in methods if m.startswith("evosynth")]
+    port = [m for m in PORTFOLIO if m in methods]
+    oracle = M[:, [methods.index(m) for m in port]].max(axis=1) if port else None
 
     rows = []
     for j, m in enumerate(methods):
@@ -199,6 +234,9 @@ def build_bench_stats(root, out):
         reached = [_to_target(r, targets[t]) for t in tasks for r in runs[(t, m)]]
         ev = [e for e, _ in reached if e is not None]
         cost = [c for e, c in reached if e is not None]
+        reached_h = [_to_target(r, hard[t]) for t in tasks for r in runs[(t, m)]]
+        ev_h = [e for e, _ in reached_h if e is not None]
+        cost_h = [c for e, c in reached_h if e is not None]
         row = {"method": m, "mean_rank": round(float(avg_rank[j]), 3),
                "mean_normalised": round(float(norm[:, j].mean()), 4),
                "mean_test": round(float(M[:, j].mean()), 3), "runs": len(rs),
@@ -210,7 +248,14 @@ def build_bench_stats(root, out):
                "target_reached": f"{len(ev)}/{len(reached)}",
                "evals_to_target_median": int(np.median(ev)) if ev else "-",
                "cost_to_target_median": round(float(np.median(cost)), 1) if cost else "-",
+               "hard_reached": f"{len(ev_h)}/{len(reached_h)}",
+               "evals_to_hard_median": int(np.median(ev_h)) if ev_h else "-",
+               "cost_to_hard_median": round(float(np.median(cost_h)), 1) if cost_h else "-",
                "total_cost_mean": round(float(np.mean([r["total_cost"] for r in rs])), 1)}
+        if oracle is not None:
+            d = M[:, j] - oracle
+            row["vs_best_isolated_wtl"] = (f"{int((d > TIE).sum())}/{int((abs(d) <= TIE).sum())}/"
+                                           f"{int((d < -TIE).sum())}")
         for ref in refs:
             if ref == m:
                 continue
@@ -232,7 +277,10 @@ def build_bench_stats(root, out):
 
     header = ["method", "mean_rank", "mean_normalised", "mean_test", "runs", "overtuning_mean", "overtuned_share",
               "confirm_gain_mean",
-              "target_reached", "evals_to_target_median", "cost_to_target_median", "total_cost_mean"]
+              "target_reached", "evals_to_target_median", "cost_to_target_median",
+              "hard_reached", "evals_to_hard_median", "cost_to_hard_median", "total_cost_mean"]
+    if oracle is not None:
+        header.append("vs_best_isolated_wtl")
     for ref in refs:
         header += [f"{ref}_wtl", f"{ref}_p", f"{ref}_p_holm"]
     with open(out / "bench_table.csv", "w", newline="", encoding="utf-8") as f:
@@ -252,17 +300,19 @@ def build_bench_stats(root, out):
     with open(out / "bench_per_task.csv", "w", newline="", encoding="utf-8") as f, \
             open(out / "bench_per_task.md", "w", encoding="utf-8") as fm:
         w = csv.writer(f)
-        w.writerow(["task"] + [x for m in methods for x in (f"{m}_mean", f"{m}_std")] + ["target"])
+        w.writerow(["task"] + [x for m in methods for x in (f"{m}_mean", f"{m}_std")] + ["target", "hard_target"])
         fm.write("# Selected test score per task (seed mean ± std; best per task in bold)\n\n")
-        fm.write("| task | " + " | ".join(methods) + " | target |\n|" + "|".join(" --- " for _ in range(k + 2)) + "|\n")
+        fm.write("| task | " + " | ".join(methods) + " | target | hard target |\n|"
+                 + "|".join(" --- " for _ in range(k + 3)) + "|\n")
         for ti, t in enumerate(tasks):
             vals = [[r["selected_test"] for r in runs[(t, m)]] for m in methods]
             w.writerow([t] + [x for v in vals for x in (round(np.mean(v), 3), round(np.std(v, ddof=1), 3)
-                                                         if len(v) > 1 else 0.0)] + [round(targets[t], 3)])
+                                                         if len(v) > 1 else 0.0)]
+                      + [round(targets[t], 3), round(hard[t], 3)])
             best = int(np.argmax(M[ti]))
             cells = [(f"**{np.mean(v):.2f}**" if j == best else f"{np.mean(v):.2f}")
                      + (f" ± {np.std(v, ddof=1):.2f}" if len(v) > 1 else "") for j, v in enumerate(vals)]
-            fm.write(f"| {t} | " + " | ".join(cells) + f" | {targets[t]:.2f} |\n")
+            fm.write(f"| {t} | " + " | ".join(cells) + f" | {targets[t]:.2f} | {hard[t]:.2f} |\n")
 
     lines = [f"# Tests over {n} tasks and {k} methods\n"]
     if k >= 3 and n >= 2:
@@ -272,21 +322,27 @@ def build_bench_stats(root, out):
     cd = q * np.sqrt(k * (k + 1) / (6.0 * n))
     lines.append(f"Nemenyi critical difference (alpha 0.05): CD = {cd:.3f} average-rank units "
                  f"(q = {q:.3f}); see bench_cd.png.\n")
-    port = [m for m in PORTFOLIO if m in methods]
     if len(port) >= 2:
         P = norm[:, [methods.index(m) for m in port]]
         sbs = port[int(np.argmax(P.mean(axis=0)))]
         sbs_score, vbs_score = float(P.mean(axis=0).max()), float(P.max(axis=1).mean())
         lines.append(f"Portfolio {port}: single best = **{sbs}** (mean normalised {sbs_score:.3f}); "
                      f"virtual best (best of them per task) = {vbs_score:.3f}.\n")
-        for m in methods:
-            if m.startswith("evosynth") or m.startswith("ng_"):
-                s_m = float(norm[:, methods.index(m)].mean())
-                gap = (s_m - sbs_score) / (vbs_score - sbs_score) if vbs_score > sbs_score else float("nan")
-                lines.append(f"- gap closed by {m}: **{gap:.3f}** (mean normalised {s_m:.3f})")
+        if vbs_score - sbs_score >= MIN_GAP:
+            for m in methods:
+                if m.startswith("evosynth") or m.startswith("ng_"):
+                    s_m = float(norm[:, methods.index(m)].mean())
+                    gap = (s_m - sbs_score) / (vbs_score - sbs_score)
+                    lines.append(f"- gap closed by {m}: **{gap:.3f}** (mean normalised {s_m:.3f})")
+        else:
+            lines.append(f"Gap closed is not reported: virtual best − single best = {vbs_score - sbs_score:.3f} "
+                         f"< {MIN_GAP} (the portfolio's algorithms are not complementary enough on these tasks for "
+                         "the ratio to be meaningful). See vs_best_isolated_wtl in bench_table.md instead.")
         lines.append("")
     lines.append("Targets per task (Random Search's mean final test score): "
                  + ", ".join(f"{t} {targets[t]:.2f}" for t in tasks) + "\n")
+    lines.append("Hard targets per task (median over methods of the mean final test score): "
+                 + ", ".join(f"{t} {hard[t]:.2f}" for t in tasks) + "\n")
     lines.append(__doc__[__doc__.index("Definitions"):])
     (out / "bench_tests.md").write_text("\n".join(lines), encoding="utf-8")
 

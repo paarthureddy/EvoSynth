@@ -2,8 +2,11 @@
 Nevergrad optimizers as baselines (to-do plan Phase 3, N2).
 
 Nevergrad (Meta's gradient-free optimization library) runs over exactly the same search space as
-EvoSynth: a bounded array in [0, 1]^d, decoded by the same decode_vector_to_dict. So every method
-is compared on the identical space, decoder and budget.
+EvoSynth. By default ([optimizers.nevergrad] parametrization = "typed") Nevergrad sees each
+hyperparameter with its real type (categorical choice, log-scale or linear range, integer), and each
+candidate is encoded back to the latent vector in [0, 1]^d that decodes to it, so the evaluator,
+decoder and budget are identical for every method. With "array" Nevergrad sees the plain [0, 1]^d
+array that EvoSynth sees (the pilot's setting; NGOpt then picks COBYLA on the 39-D space).
 
     NGOpt        Nevergrad's own optimizer selector: it picks an algorithm from the dimension, budget
                  and variable types. The closest existing method to EvoSynth's idea, hence the
@@ -60,13 +63,65 @@ def _nevergrad():
 NEVERGRAD = {"ng_ngopt": "NGOpt", "ng_de": "TwoPointsDE", "ng_pso": "PSO", "ng_cma": "CMA"}
 
 
+def typed_parametrization(search_space):
+    """One Nevergrad parameter per hyperparameter, with its real type.
+
+    Categorical -> Choice over the category indices; float -> Scalar, or Log when the range is
+    log-scaled; integer -> the same with integer casting. Constants get no parameter. Inactive
+    (conditional) hyperparameters still get a parameter; the decoder ignores them, as it ignores
+    their latent coordinates.
+    """
+    import ConfigSpace.hyperparameters as CSH
+    ng = _nevergrad()
+    params = {}
+    for name in search_space.keys():
+        hp = search_space[name]
+        if isinstance(hp, CSH.CategoricalHyperparameter):
+            params[name] = ng.p.Choice(list(range(len(hp.choices))))
+        elif isinstance(hp, (CSH.UniformFloatHyperparameter, CSH.UniformIntegerHyperparameter)):
+            lo, hi = float(hp.lower), float(hp.upper)
+            p = ng.p.Log(lower=lo, upper=hi) if hp.log else ng.p.Scalar(lower=lo, upper=hi)
+            if isinstance(hp, CSH.UniformIntegerHyperparameter):
+                p = p.set_integer_casting()
+            params[name] = p
+        elif not isinstance(hp, CSH.Constant):
+            raise TypeError(f"typed Nevergrad parametrization: unsupported hyperparameter {type(hp).__name__}")
+    return ng.p.Dict(**params)
+
+
+def encode_typed(value, search_space):
+    """Typed Nevergrad value {name: value} -> the latent vector in [0,1]^d that decodes to it."""
+    import ConfigSpace.hyperparameters as CSH
+    vec = []
+    for name in search_space.keys():
+        hp = search_space[name]
+        if isinstance(hp, CSH.CategoricalHyperparameter):
+            k = len(hp.choices)
+            vec.append((int(value[name]) + 0.5) / k)              # centre of the category's bin
+        elif isinstance(hp, CSH.Constant):
+            vec.append(0.5)                                       # ignored by the decoder
+        else:
+            v = value[name]
+            v = int(round(v)) if isinstance(hp, CSH.UniformIntegerHyperparameter) else float(v)
+            v = min(max(v, hp.lower), hp.upper)
+            vec.append(float(np.asarray(hp.to_vector(v)).ravel()[0]))
+    return np.clip(np.array(vec, dtype=float), 0.0, 1.0)
+
+
 class NevergradOptimizer:
-    def __init__(self, ng_name, search_space, budget, seed_names=("nevergrad",)):
+    def __init__(self, ng_name, search_space, budget, seed_names=("nevergrad",), parametrization=None):
         ng = _nevergrad()
         self.ng_name = ng_name
         self.search_space = search_space
         self.dimensions = len(list(search_space.keys()))
-        param = ng.p.Array(shape=(self.dimensions,), lower=0.0, upper=1.0)
+        if parametrization is None:
+            from evosynth.config import get_settings
+            parametrization = get_settings().optimizers.nevergrad.parametrization
+        self.parametrization = parametrization
+        if parametrization == "typed":
+            param = typed_parametrization(search_space)
+        else:
+            param = ng.p.Array(shape=(self.dimensions,), lower=0.0, upper=1.0)
         param.random_state = np.random.RandomState(derive_int(*seed_names, ng_name))
         self.opt = ng.optimizers.registry[ng_name](parametrization=param, budget=budget, num_workers=1)
         self._pending = []                       # asked candidates, in order, awaiting tell()
@@ -76,7 +131,10 @@ class NevergradOptimizer:
         for _ in range(num_samples):
             c = self.opt.ask()
             self._pending.append(c)
-            out.append(np.clip(np.array(c.value, dtype=float), 0.0, 1.0))
+            if self.parametrization == "typed":
+                out.append(encode_typed(c.value, self.search_space))
+            else:
+                out.append(np.clip(np.array(c.value, dtype=float), 0.0, 1.0))
         return out
 
     def tell(self, evaluated_individuals):
@@ -127,6 +185,7 @@ def run_nevergrad(method, evaluator, space, budget, seed_names=("baseline",)):
         ind.source_algorithm = method
         opt.tell([ind])
         individuals.append(ind)
-    info = {"nevergrad_optimizer": NEVERGRAD[method], "ngopt_choice": opt.selected_algorithm()}
+    info = {"nevergrad_optimizer": NEVERGRAD[method], "ngopt_choice": opt.selected_algorithm(),
+            "nevergrad_parametrization": opt.parametrization}
     opt.close()
     return individuals, info

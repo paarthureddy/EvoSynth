@@ -307,6 +307,7 @@ def validate(data: Mapping) -> None:
     choice("bandit.reward", ("composite", "composite_per_cost"))
     choice("selection.strategy", ("raw", "confirm_topk", "confirm_in_budget"))
     choice("engine.population_mode", ("islands", "shared"))
+    choice("optimizers.nevergrad.parametrization", ("typed", "array"))
     frac("shared.min_share", 0.0, 0.25)
     frac("shared.reward_memory", 0.0, 0.95)
 

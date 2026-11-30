@@ -57,9 +57,14 @@ search_folds = 2         # Range: ≥ 2
 
 # -------------------------------------------------------------------------------------
 [benchmarks.tasks]
-# The benchmark suite: task name → [scenario, OpenML task id]. 12 distinct OpenML datasets,
-# drawn with numpy default_rng(i) from each scenario's instance list (i = 0, 1, 2 in the order
-# below), excluding ids already drawn. rbv2_super chooses among 6 learners (39-D space with
+# The benchmark suite: task name → [scenario, OpenML task id]. 12 distinct OpenML datasets.
+# Drawn per scenario s (super 0, xgboost 1, ranger 2) with numpy
+# default_rng(s).choice(sorted ids, n, replace=False), ids already drawn excluded.
+# Screened for saturation (tools/screen_tasks.py, results_v3/calibration/task_screen.json): a task
+# is dropped if >= 1 % of 5000 random configurations score within 0.1 points of the sample's best
+# (Random Search would then solve it). Dropped: xgboost_1493 (3.6 %); replacement drawn with
+# default_rng(100 + s).permutation(the remaining sorted ids): xgboost_40982.
+# rbv2_super chooses among 6 learners (39-D space with
 # conditional hyperparameters, like EvoSynth's model_type gene); rbv2_xgboost (15-D) and
 # rbv2_ranger (9-D) tune one learner.
 # Used in: src/evosynth/benchmarks/registry.py → tasks
@@ -71,8 +76,8 @@ super_1475 = ["rbv2_super", "1475"]
 super_1501 = ["rbv2_super", "1501"]
 super_40975 = ["rbv2_super", "40975"]
 xgboost_1480 = ["rbv2_xgboost", "1480"]
-xgboost_1493 = ["rbv2_xgboost", "1493"]
 xgboost_40978 = ["rbv2_xgboost", "40978"]
+xgboost_40982 = ["rbv2_xgboost", "40982"]
 ranger_31 = ["rbv2_ranger", "31"]
 ranger_334 = ["rbv2_ranger", "334"]
 ranger_41027 = ["rbv2_ranger", "41027"]

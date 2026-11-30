@@ -68,9 +68,21 @@ BENCH_VARIANTS = {
     "cost": ["bandit.reward=composite_per_cost"],
 }
 BENCH_BASELINES = ["ga", "pso", "de", "cmaes", "ng_ngopt", "ng_de", "ng_pso", "ng_cma", "random", "optuna_tpe"]
+# Extra runs of baseline methods under a variant: name -> (methods, overrides). ng_array: the Nevergrad
+# baselines on the plain [0,1]^d array (the default is the typed parametrization; neither is uniformly
+# better in the pilot check, so both run and the paper reports each method's better one).
+BENCH_EXTRAS = {
+    "ng_array": (["ng_ngopt", "ng_de", "ng_pso", "ng_cma"], ["optimizers.nevergrad.parametrization=array"]),
+}
+ALL_TASKS = ["super_14", "super_300", "super_375", "super_1475", "super_1501", "super_40975",
+             "xgboost_1480", "xgboost_40978", "xgboost_40982", "ranger_31", "ranger_334", "ranger_41027"]
 BENCH_PLANS = {
+    # v3-pilot ran before task screening; xgboost_1493 has since been dropped from [benchmarks.tasks]
     "v3-pilot": {"tasks": ["super_14", "super_375", "super_40975", "xgboost_1493", "ranger_334"],
                  "seeds": [0, 1, 2], "variants": ["default", "shared", "rank", "cost"]},
+    # Phase 6 main surrogate study: every task in [benchmarks.tasks], 5 seeds
+    "v3-main": {"tasks": ALL_TASKS, "seeds": [0, 1, 2, 3, 4], "variants": ["default", "shared", "rank", "cost"],
+                "extras": ["ng_array"]},
 }
 
 
@@ -83,6 +95,12 @@ def bench_jobs(plan, root):
         sets = [x for o in BENCH_VARIANTS[v] for x in ("--set", o)]
         out.append((f"bench evosynth [{v}]", None,
                     ["bench", "--methods", "evosynth"] + ([] if v == "default" else ["--variant", v]) + sets + common))
+    for name in p.get("extras", []):
+        methods, overrides = BENCH_EXTRAS[name]
+        sets = [x for o in overrides for x in ("--set", o)]
+        variant = name.split("_", 1)[1]
+        out.append((f"bench {','.join(methods)} [{variant}]", None,
+                    ["bench", "--methods", ",".join(methods), "--variant", variant] + sets + common))
     return out
 
 
