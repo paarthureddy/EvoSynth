@@ -9,6 +9,8 @@
     evosynth speedup    [--dataset covertype] [--configurations N] [--workers N]
     evosynth summary    [--results-dir PATH]      tables (mean ± std over seeds) -> results/summary/
     evosynth compare    [--before results] [--after results_v3] [--out PATH]   before/after tables
+    evosynth bench      [--tasks A,B] [--methods M,N] [--seeds 0,1] [--budget N] [--variant NAME] [--workers N]
+                        surrogate benchmark runs (needs .venv: .venv/Scripts/python -m evosynth bench)
     evosynth serve      [--host H] [--port P]
     evosynth settings   [show [SECTION] | check] [--preset NAME]
     evosynth datasets   list | download [NAME ...]
@@ -148,6 +150,22 @@ def cmd_summary(args):
     build_summary(args.results_dir)
 
 
+def _csv(text):
+    return [p.strip() for p in text.split(",") if p.strip()] if text else None
+
+
+def cmd_bench(args):
+    _activate(args)
+    from evosynth.experiments.bench import run_bench
+    try:
+        seeds = [int(x) for x in _csv(args.seeds)] if args.seeds else None
+    except ValueError:
+        raise ConfigError(f"--seeds must be a comma-separated list of integers (got {args.seeds!r})")
+    run_bench(tasks=_csv(args.tasks), methods=_csv(args.methods),
+              seeds=seeds, budget=args.budget, variant=args.variant, overrides=args.overrides,
+              workers=args.workers, results_dir=args.results_dir)
+
+
 def cmd_compare(args):
     from evosynth.experiments.compare import build_comparison
     build_comparison(args.before, args.after, args.out)
@@ -254,6 +272,18 @@ def build_parser():
     sm = sub.add_parser("summary", help="build results/summary/ tables (mean ± std over seeds) from the run folders")
     sm.add_argument("--results-dir", "--results_dir", dest="results_dir", help="results folder (default: results/)")
     sm.set_defaults(func=cmd_summary)
+
+    bn = sub.add_parser("bench", help="surrogate benchmark runs: tasks × methods × seeds (results_v3/bench/)")
+    bn.add_argument("--tasks", help="comma-separated task names (default: all in [benchmarks.tasks])")
+    bn.add_argument("--methods", help="comma-separated methods (default: all)")
+    bn.add_argument("--seeds", metavar="LIST", help="comma-separated seeds (default: [benchmarks] seeds)")
+    bn.add_argument("--budget", type=int, help="evaluations per run (default: [benchmarks] budget)")
+    bn.add_argument("--variant", help="run-folder suffix for runs with --set overrides (method__variant)")
+    bn.add_argument("--workers", type=int, help="worker processes (default: [benchmarks] workers; 0 = CPUs − 1)")
+    bn.add_argument("--results-dir", "--results_dir", dest="results_dir", metavar="PATH",
+                    help="output folder (default: results_v3/)")
+    _common(bn)
+    bn.set_defaults(func=cmd_bench)
 
     cp = sub.add_parser("compare", help="before/after tables of two results folders (default results/ vs results_v3/)")
     cp.add_argument("--before", help="results folder before the changes (default: results/)")

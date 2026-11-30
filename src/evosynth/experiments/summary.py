@@ -13,6 +13,7 @@ results/<experiment>/<dataset>/<variant>/seed_<k>/ and writes results/summary/:
   convergence/<experiment>_<dataset>_<variant>.csv   best-so-far score after each evaluation,
                            mean and std over seeds (from population.csv), and the ablation curves
                            at their scoring marks
+  bench_*                  surrogate benchmark statistics, if <root>/bench/ exists (experiments/stats.py)
 
 Nothing is typed in by hand: re-running this after new runs regenerates every table.
 """
@@ -201,6 +202,10 @@ def build_summary(results_dir=None):
             ("n_seeds", "Seeds")], nas_rows)
 
     conv = _convergence(root, out / "convergence")
+    bench_rows = 0
+    if (root / "bench").exists():                      # surrogate benchmark statistics (to-do Phase 2)
+        from evosynth.experiments.stats import build_bench_stats
+        bench_rows = build_bench_stats(root, out)
     print(f"  [SUMMARY] {len(main)} method rows, {len(abl)} ablation rows, {len(nas_rows)} NAS rows, "
-          f"{len(conv)} convergence curves -> {out}")
+          f"{len(conv)} convergence curves, {bench_rows} bench method rows -> {out}")
     return out
