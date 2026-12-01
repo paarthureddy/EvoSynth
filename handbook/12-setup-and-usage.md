@@ -42,6 +42,27 @@ evosynth settings check        # validates settings/ (13 sections)
 evosynth datasets list         # registered datasets
 ```
 
+### 2.1 The benchmark environment (`.venv/`, v3)
+
+The surrogate benchmark and the Nevergrad baselines need three more packages. `yahpo-gym` pins old versions of numpy and ConfigSpace, so they live in a separate environment that reuses the main installation (`--system-site-packages`) and adds them without their dependency pins:
+
+```bash
+py -3.14 -m venv --system-site-packages .venv
+.venv\Scripts\python -m pip install nevergrad==1.0.12 onnxruntime==1.32.0
+.venv\Scripts\python -m pip install --no-deps yahpo-gym==1.0.2
+```
+
+One compatibility shim in `benchmarks/yahpo.py` makes yahpo-gym work with numpy 2.4 and ConfigSpace 1.2, and two in `optimizers/external.py` fix Nevergrad ([05](05-search-space-and-evaluators.md) §3.3, [04](04-optimizers.md) §8).
+
+**YAHPO's surrogate data** (32 MB: only the three rbv2 scenarios used) goes into `.data/yahpo`, as a sparse clone of YAHPO's data repository:
+
+```bash
+git clone --filter=blob:none --sparse https://github.com/slds-lmu/yahpo_data.git .data/yahpo
+git -C .data/yahpo sparse-checkout set rbv2_super rbv2_xgboost rbv2_ranger
+```
+
+YAHPO's own settings file is written once to `.data/yahpo_config.yaml`. Run every benchmark command, the Nevergrad baseline and the v3 real-data plans with `.venv\Scripts\python`; the other commands work with either environment.
+
 **Datasets.** Each dataset in `settings/datasets.toml` is downloaded on first use into `<repo>/.data/` (git-ignored), or all at once with `evosynth datasets download` (about 230 MB for all eight). Covertype comes from `sklearn.datasets.fetch_covtype`, Fashion-MNIST from torchvision, the others from OpenML.
 
 ## 3. Running EvoSynth
@@ -107,12 +128,26 @@ evosynth speedup               # parallel threads and early stopping, measured o
 ### 3.6 Experiment plans and summary tables
 
 ```bash
-py -3.14 tools/run_experiments.py smoke              # the v2 run plan; restartable
+py -3.14 tools/run_experiments.py smoke              # the v2 run plan (results/ is frozen: use --results-dir for a re-run)
 py -3.14 tools/run_experiments.py core --dry-run     # list a larger plan's jobs
-evosynth summary                                     # results/summary/: tables over seeds, convergence curves
+evosynth summary                                     # results_v3/summary/: tables over seeds, convergence curves
 ```
 
-See [07-experiments.md](07-experiments.md) §8.
+**The v3 studies** (in the `.venv`; results in `results_v3/`):
+
+```bash
+.venv\Scripts\python tools/run_experiments.py v3-main                                   # 1,080 benchmark runs
+.venv\Scripts\python tools/run_experiments.py v3-ablation --results-dir results_v3/ablation
+.venv\Scripts\python tools/run_experiments.py v3-confirm  --results-dir results_v3/confirm
+.venv\Scripts\python tools/run_experiments.py v3-confirm-iso --results-dir results_v3/confirm
+.venv\Scripts\python tools/run_experiments.py v3-real-after                             # real data, hours
+.venv\Scripts\python -m evosynth bench --tasks super_14 --methods evosynth,de --seeds 0   # one quick benchmark run
+evosynth summary --results-dir results_v3            # benchmark tables incl. bench_compute.md
+evosynth compare                                     # v2 vs v3 tables (results_v3/comparison/)
+.venv\Scripts\python tools/make_results_v3_chapter.py # regenerate handbook chapter 08b
+```
+
+See [07-experiments.md](07-experiments.md) for every plan and output.
 
 ### 3.7 Inspecting settings
 
@@ -200,7 +235,7 @@ Used this way, nothing is written to disk. Wrap the code in `evosynth.experiment
 
 ## 8. Tests
 
-`python -m pytest` (needs the `dev` extra) runs the 88 tests in `tests/` in about 20 seconds, on the toy objective and small synthetic data: settings and validation; search spaces and decoding; seeding and reproducibility; the engine (bandit, metrics, tier split, auto k, inject, CMA-ES updates); PSO and DE behaviour; datasets, splits, metrics, early stopping, failed folds and confirm-before-select; the ablation (resume, passive scoring, generated conclusion), refit, baselines and summary tables; run folders and the `evosynth` command.
+`python -m pytest` (needs the `dev` extra) runs the 145 tests in `tests/` in under a minute; 9 of them need YAHPO and are skipped outside the `.venv` (run them with `.venv\Scripts\python -m pytest`). They run on the toy objective and small synthetic data: settings and validation; search spaces and decoding; seeding and reproducibility; the engine (bandit, metrics, tier split, auto k, inject, CMA-ES updates); PSO and DE behaviour; datasets, splits, metrics, early stopping, failed folds and confirm-before-select; the ablation (resume, passive scoring, generated conclusion), refit, baselines and summary tables; run folders and the `evosynth` command.
 
 ## 9. Troubleshooting
 
@@ -212,6 +247,8 @@ Used this way, nothing is written to disk. Wrap the code in `evosynth.experiment
 | `[EVAL] fold … failed` lines | A configuration could not be trained (it scores 0 for that fold). Occasional failures are normal; many suggest a data or settings problem. The count is in `result.json` (`failed_folds`). |
 | `matplotlib is not a writable directory` warning (Windows) | Harmless. Set `MPLCONFIGDIR` to a writable folder to silence it. |
 | Optuna or FLAML not found | `pip install -e ".[baselines]"`. |
+| `yahpo-gym is not installed` or `No module named 'nevergrad'` | Benchmark and Nevergrad commands need the `.venv` (§2.1): use `.venv\Scripts\python -m evosynth ...`. |
+| `FrozenResultsError: results is frozen (see FROZEN.md)` | `results/` holds the frozen v2 runs. Write to `results_v3/` (the default) or another `--results-dir`. |
 | A run interrupted midway | `evosynth scale` and `evosynth ablation` checkpoint; the ablation and Optuna resume automatically when re-run. The manifest status says `interrupted`. |
 | Out of memory on long ablations | Lower `--max-workers` (the ablation preset uses 2). |
 | `budget … leaves about N Tier 2 iteration(s)` warning | Too little budget after Tier 1. Raise `budget` or lower `t1_iters` / `pop_size`. |

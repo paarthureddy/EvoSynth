@@ -16,7 +16,16 @@ Definitions
   evals / cost to target   first evaluation at which the incumbent's test score reaches the target,
                      and the summed evaluation cost (YAHPO: predicted training seconds) up to then;
                      medians over the runs that reach it; runs that never reach it are counted as
-                     "not reached" (the reached column)
+                     "not reached" (the reached column). These medians pool all tasks and leave out
+                     failed runs, so tasks with expensive models dominate them: descriptive only.
+                     Compare methods with the per-task ERT in bench_compute.md
+  ERT                expected running time (COCO's aRT), per task and method: (compute, or evaluations,
+                     spent by all seeds until the target, counting a run that never reaches it with
+                     its whole budget) / (number of seeds that reached it); infinite if none did
+  ratio (compute)    per task, EvoSynth variant ÷ other method (< 1 = EvoSynth needs less), aggregated
+                     as the geometric mean over the tasks where both are finite; better / worse count
+                     all tasks (a finite ERT beats an infinite one); p: Wilcoxon signed-rank on the
+                     log ratios, Holm-corrected per EvoSynth variant and measure
   confirm gain       mean over runs of (test score of the configuration the selection strategy picked −
                      test score of the raw best search score): > 0 means confirming helped
   gap closed         (EvoSynth − single best) / (virtual best − single best) on mean normalised scores,

@@ -28,6 +28,8 @@ yahpo-gym and nevergrad):
   v3-ablation  12 tasks x 3 seeds: EvoSynth with one setting changed (weights x1.5 / x0.5, bandit c,
                swap margin, tier split, selection strategy) and Random Search's selection strategies,
                each paired with its default                            (--results-dir results_v3/ablation)
+  v3-confirm-iso  12 tasks x seeds 5-9: DE and PSO alone, to compare with v3-confirm's EvoSynth
+               runs on fresh seeds                                     (--results-dir results_v3/confirm)
 
     .venv/Scripts/python tools/run_experiments.py v3-pilot --results-dir results_v3/pilot
 
@@ -126,6 +128,7 @@ BENCH_BASELINES = ["ga", "pso", "de", "cmaes", "ng_ngopt", "ng_de", "ng_pso", "n
 BENCH_EXTRAS = {
     "ng_array": (["ng_ngopt", "ng_de", "ng_pso", "ng_cma"], ["optimizers.nevergrad.parametrization=array"]),
     "random_default": (["random"], []),
+    "iso_default": (["de", "pso"], []),
     "random_sel_raw": (["random"], ["selection.strategy=raw"]),
     "random_sel_confirm_in_budget": (["random"], ["selection.strategy=confirm_in_budget"]),
 }
@@ -142,6 +145,10 @@ BENCH_PLANS = {
     # seeds 0-2), on FRESH seeds 5-9, fixed before running (plans/paper-notes.md, "Confirmation run").
     "v3-confirm": {"tasks": ALL_TASKS, "seeds": [5, 6, 7, 8, 9],
                    "variants": ["default", "tier_random", "cost", "cost_tier_random"], "baselines": False},
+    # Phase 8 replication (fixed in plans/paper-notes.md before running): DE and PSO alone on the fresh
+    # seeds 5-9, so the cost-aware EvoSynth runs of v3-confirm can be compared with them.
+    "v3-confirm-iso": {"tasks": ALL_TASKS, "seeds": [5, 6, 7, 8, 9], "variants": [],
+                       "extras": ["iso_default"], "baselines": False},
     # Phase 6.2 ablations, run into their own folder (--results-dir results_v3/ablation) so they do not
     # enter the main ranking: EvoSynth with one setting changed, paired with the default EvoSynth and
     # Random Search runs (identical to v3-main's seeds 0-2). Islands vs shared and our EAs vs Nevergrad

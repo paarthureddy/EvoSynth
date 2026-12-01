@@ -270,8 +270,8 @@ def build_parser():
     n = sub.add_parser("nas", help="CNN architecture search demo")
     n.set_defaults(func=cmd_nas)
 
-    sm = sub.add_parser("summary", help="build results/summary/ tables (mean ± std over seeds) from the run folders")
-    sm.add_argument("--results-dir", "--results_dir", dest="results_dir", help="results folder (default: results/)")
+    sm = sub.add_parser("summary", help="build <results-dir>/summary/ tables (mean ± std over seeds) from the run folders")
+    sm.add_argument("--results-dir", "--results_dir", dest="results_dir", help="results folder (default: results_v3/; results/ is frozen)")
     sm.set_defaults(func=cmd_summary)
 
     bn = sub.add_parser("bench", help="surrogate benchmark runs: tasks × methods × seeds (results_v3/bench/)")

@@ -40,6 +40,18 @@ Without the two flags the space is 6-dimensional. XGBoost always uses the `gbtre
 | `optimizer` | categorical | Adam, SGD, RMSprop |
 | `activation` | categorical | relu, leaky_relu |
 
+### 1.4 YAHPO Gym `rbv2` spaces (`src/evosynth/benchmarks/`): the surrogate benchmark (v3)
+
+The v3 benchmark uses three search spaces from YAHPO Gym, each with the ranges of the original rbv2 experiments. They are much larger than EvoSynth's own space and **conditional**: a hyperparameter is active only when the learner it belongs to is chosen.
+
+| Scenario | Dimensions | Learners | Tasks used (OpenML instance ids) |
+|---|---|---|---|
+| `rbv2_super` | 39 | aknn, glmnet, ranger, rpart, svm, xgboost (a CASH space: the learner is a choice) | 14, 300, 375, 1475, 1501, 40975 |
+| `rbv2_xgboost` | 15 | XGBoost only | 1480, 40978, 40982 |
+| `rbv2_ranger` | 9 | random forest (ranger) only | 31, 334, 41027 |
+
+The 12 tasks are listed in `settings/benchmarks.toml` (`[benchmarks.tasks]`). They were screened before the main study: task `xgboost_1493` was replaced by `xgboost_40982` because every method reached the maximum on it (`tools/screen_tasks.py`).
+
 ---
 
 ## 2. Decoding the universal latent space
@@ -65,6 +77,7 @@ config = Configuration(space, vector=valid_vec)
   - log scale: `x = exp(ln L + z·(ln U − ln L))`;
   - integers are rounded from the scaled value.
 - **Dimension order is `list(space.keys())`.** In the ConfigSpace version used, that order is **alphabetical**, as every log's hyperparameter listing shows: `colsample_bytree, fe_strategy, learning_rate, max_depth, model_type, n_estimators, reg_alpha, subsample` (a unit test checks this order). The vector index of a hyperparameter is its alphabetical position, not its declaration order.
+- **Conditional spaces (v3).** In the YAHPO spaces, each learner's hyperparameters are active only when that learner is chosen. The latent vector still has one dimension per hyperparameter; the dimensions of inactive hyperparameters are ignored, and the decoded dictionary holds only the active ones. EvoSynth's own 8-dimensional space has no conditions and decodes exactly as before.
 - **Inactive dimensions.** For RF/ET, `learning_rate`, `subsample` and `reg_alpha` have no effect. They drift neutrally through the search, which the project lists as a known limitation.
 
 Why the latent space is needed: PSO velocities, DE differences, GA blending and CMA-ES covariance all need continuous vectors. Binning lets those continuous operators move between model families and other categorical choices without special rules.
@@ -100,7 +113,7 @@ The evaluator is generic over the datasets registered in `settings/datasets.toml
 | HIGGS (98k version) | OpenML 23512 | 98,050 | 28 | 2 | ROC AUC |
 | Adult | OpenML 1590 | 48,842 | 14 (8 categorical) | 2 | ROC AUC |
 | Airlines | OpenML 1169 | 539,383 | 7 (4 categorical) | 2 | ROC AUC |
-| Poker Hand (v2) | OpenML 1569 | 1,025,000 | 10 | 9 | accuracy |
+| Poker Hand (v2) | OpenML 1569 | 1,025,000 | 10 | 9 (the rarest has 17 rows in the whole set) | accuracy |
 | MiniBooNE | OpenML 41150 | 130,064 | 50 | 2 | ROC AUC |
 | Jannis | OpenML 41168 | 83,733 | 54 | 4 | accuracy |
 
@@ -114,15 +127,39 @@ Binary datasets use ROC AUC because several are imbalanced (Adult is 76/24), whe
 | Choice | Construction during search (`build_model(phase="search")`) |
 |---|---|
 | XGBoost | `XGBClassifier(lr, n_est, depth, subsample, colsample, reg_alpha, booster="gbtree", early_stopping_rounds=10, eval_metric=logloss or mlogloss, n_jobs=1)` fit with `eval_set` = the early-stopping slice. When a training fold lacks a class (rare Poker Hand hands), labels are re-coded for training and mapped back for prediction. |
-| LightGBM | `LGBMClassifier(lr, n_est, depth, subsample, colsample, reg_alpha, n_jobs=1)` with `early_stopping(10)` on the early-stopping slice |
+| LightGBM | `LGBMClassifier(lr, n_est, depth, subsample, colsample, reg_alpha, min_child_weight=0.1, n_jobs=1)` with `early_stopping(10)` on the early-stopping slice. `min_child_weight` (`evaluation.lgbm_min_child_weight`) was raised from LightGBM's default 0.001 in v3, see below |
 | ExtraTrees | `ExtraTreesClassifier(n_estimators=min(n,150), max_depth = depth·3 if depth<10 else None, max_features=colsample, n_jobs=1)` on the whole training fold |
 | RandomForest | Same rules as ExtraTrees, using `RandomForestClassifier` |
 
+- **LightGBM and ultra-rare classes (v3 fix).** On Poker Hand, the rarest classes have 1 and 14 rows in a training fold. With LightGBM's default `min_child_weight` of 0.001, those few rows could drive multiclass leaf values to extremes: the validation loss rose for 100+ rounds, early stopping halted at 12–35 trees, and near-identical configurations scored anywhere from 69 to 99% on test. Longer early-stopping patience did not help; `min_child_weight = 0.1` did, giving every LightGBM configuration 99.2–99.3%. It applies to the search and the refit; untuned default models keep the library default. The affected Poker Hand runs were redone, and the Adult and HIGGS results did not change ([08b](08b-results-v3.md), step 11).
+- **Classes missing from the early-stopping slice.** When the 15% early-stopping slice contains a class that the rest of the training fold lacks, those rows are dropped from the slice (`datasets.splits.drop_unseen_classes`), so the model never has to score a class it was not trained on.
 - **Failure handling:** a fold whose model raises an exception scores `evaluation.failed_fold_score` = 0; the error is printed and counted (`evaluator.failed_folds`, reported in `result.json`).
 - **Score:** mean of the fold scores in the dataset's metric, × 100.
 - **`evaluate_config(params, folds)`:** scores decoded hyperparameters with any number of folds; used by confirm-before-select (5 folds).
 
-### 3.3 `ImageCNNEvaluator(space=None, epochs=None, batch_size=None, device=None)` (`image.py`), NAS
+### 3.3 `BenchmarkProblem` (`src/evosynth/benchmarks/`): the surrogate benchmark (v3)
+
+A benchmark problem stands in for `TabularEvaluator`. It has the same two methods, `evaluate(individual)` for the search and `evaluate_config(params, folds)` for confirm-before-select, so the engine, the isolated optimizers and every baseline run on it unchanged. `registry.py` builds one problem per task from `settings/benchmarks.toml`; `yahpo.py` wraps a YAHPO `rbv2` surrogate.
+
+**What a surrogate is.** YAHPO trained a neural network on the rbv2 collection of real training runs. Given a configuration, it predicts the accuracy that real 10-fold cross-validation would give and the training time, in 1.6–3 milliseconds instead of minutes.
+
+**The noise model** (`benchmarks/base.py`, `[benchmarks.noise]`).
+- The surrogate's prediction is noise-free. It is used as the configuration's **test score**.
+- What a method sees during the search is the **search score**: test score + e, with e drawn from a normal distribution with standard deviation σ_k.
+- `σ_k = σ · sqrt(search_folds / k)` for a k-fold evaluation. σ = 0.36 points for the 2-fold search; 5-fold confirmation sees σ · sqrt(2/5) ≈ 0.23.
+- e is fixed per run seed, task, decoded configuration and k, like the fixed folds of a real search: evaluating the same configuration twice gives the same score.
+
+So a method can be fooled by noise exactly as on real data, and the overtuning of its final pick can be measured, because the true test score of every configuration is known.
+
+**Where σ = 0.36 comes from** (`tools/calibrate_noise.py`, `results_v3/calibration/noise_sigma.json`). On each real dataset, 20 random configurations were scored with 2-fold CV on 10,000 search rows over 5 different splits. The mean standard deviation of a configuration's score across splits was 0.45 (Covertype), 0.14 (Adult), 0.62 (Poker Hand) and 0.24 (HIGGS) points; σ = 0.36 is their mean.
+
+**Cost.** Each evaluation also reports a cost: the surrogate's predicted training time in seconds (`timetrain`). The cost-aware reward and the compute measures (total compute, ERT) use it ([03](03-engine-internals.md) §9, [07](07-experiments.md)).
+
+**Recording.** Every evaluation is appended to a trace (evaluation number, search score, test score, cost), and confirmation evaluations to a separate one. From the trace, `bench.py` computes each run's incumbents, overtuning and compute to targets.
+
+**Installation.** `yahpo-gym` and `onnxruntime` are installed only in the project's `.venv/`. yahpo-gym 1.0.2 pins old versions of numpy and ConfigSpace, so it is installed without dependencies, and one compatibility shim makes it work with numpy 2 and ConfigSpace 1.x. YAHPO's data (`rbv2_super`, `rbv2_xgboost`, `rbv2_ranger`, 32 MB) is in `.data/yahpo`, and its settings file is kept in `.data/yahpo_config.yaml`, so parallel workers never rewrite a file in your home folder. Setup steps: [12](12-setup-and-usage.md).
+
+### 3.4 `ImageCNNEvaluator(space=None, epochs=None, batch_size=None, device=None)` (`image.py`), NAS
 
 Defaults come from `[experiments.nas]`: 2 epochs, batch size 64, CPU.
 
@@ -253,3 +290,18 @@ best = DynamicOptimizer(search_space=MyEvaluator().space, evaluator=MyEvaluator(
 
 **12.** Which function should a custom evaluator use to decode vectors, and why?
 <details><summary>Answer</summary>`decode_vector_to_dict`, so categoricals, integers and log scales are decoded exactly as in EvoSynth's own evaluators.</details>
+
+**13.** What is the difference between a benchmark configuration's search score and its test score?
+<details><summary>Answer</summary>The test score is the surrogate's noise-free prediction; the search score is the test score plus Gaussian noise (σ = 0.36 points for a 2-fold search), fixed per run seed and configuration. Methods see only the search score; they are judged by the test score of what they select.</details>
+
+**14.** What noise does a 5-fold confirmation see on the benchmark?
+<details><summary>Answer</summary>σ · sqrt(2/5) = 0.36 · 0.63 ≈ 0.23 points.</details>
+
+**15.** How was σ = 0.36 chosen?
+<details><summary>Answer</summary>On each real dataset, 20 random configurations were scored with 2-fold CV over 5 different splits; the mean standard deviation across splits was 0.45, 0.14, 0.62 and 0.24 points (Covertype, Adult, Poker Hand, HIGGS), and σ is their mean.</details>
+
+**16.** How does decoding handle a conditional space such as `rbv2_super`?
+<details><summary>Answer</summary>The vector keeps one dimension per hyperparameter; the dimensions of hyperparameters that are inactive for the chosen learner are ignored, and only the active ones are returned.</details>
+
+**17.** Why was LightGBM's `min_child_weight` raised to 0.1?
+<details><summary>Answer</summary>With the default 0.001, Poker Hand's ultra-rare classes (1 and 14 training rows) pushed multiclass leaf values to extremes, early stopping halted after 12–35 trees, and near-identical configurations scored 69–99% on test. With 0.1 every LightGBM configuration scored 99.2–99.3%.</details>

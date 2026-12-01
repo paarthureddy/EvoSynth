@@ -61,3 +61,17 @@ A newly swapped-in family has 5 iterations to improve the global best. If it doe
 A Tier 2 island without improvement for 3 consecutive checkpoints has its bottom 20% replaced by fresh random vectors; a Tier 1 island without improvement at a checkpoint has its bottom 50% replaced. The optimizer is told through `inject`, so its internal state stays consistent.
 
 All percentages, limits and margins are settings in `settings/engine.toml` (`[engine]`, `[safeguards]`).
+
+## The shared-population mode
+
+The island model keeps the optimizers apart and connects them through promotion, swaps and elite exchange. The **shared-population mode** (`[engine] population_mode = "shared"`) makes them work on the same individuals, in the style of AMALGAM (Vrugt & Robinson, 2007):
+
+1. **Initial population.** N random vectors are evaluated: the shared population P.
+2. **Shares.** Each generation creates N offspring. Every optimizer gets at least 10% of them; the rest is split in proportion to its bandit score (reward plus the UCB1 bonus).
+3. **Offspring from the same P.** GA by tournament selection, crossover and mutation; DE by rand/1/bin with vectors drawn from P; PSO by moving individuals that carry velocities and personal bests; CMA-ES by sampling a distribution re-estimated from the best half of P.
+4. **Survival.** Parents and offspring are merged and the best N survive.
+5. **Credit.** An optimizer's reward is the share of its offspring that survived, averaged over generations (memory 0.5), and divided by its relative cost with the cost-aware reward.
+
+**Example.** With N = 40 each optimizer gets at least 4 offspring and 24 are free; bandit scores of 0.25 / 0.50 / 0.35 / 0.10 (GA / PSO / DE / CMA-ES) split them 5 / 10 / 7 / 2, so the shares are 9 / 14 / 11 / 6.
+
+On the benchmark the shared mode was statistically level with the island mode; it had the lowest overtuning and the best anytime curve from about 150 to 450 evaluations, but neither difference is significant.

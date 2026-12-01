@@ -91,7 +91,7 @@ evosynth scale --budget 1000 --dataset higgs
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--test` | `all` | `all`, `defaults` (untuned XGBoost / LightGBM / RandomForest / ExtraTrees), `random`, `optuna`, `flaml` |
+| `--test` | `all` | `all`, `defaults` (untuned XGBoost / LightGBM / RandomForest / ExtraTrees), `random`, `optuna`, `flaml`; `ngopt` (Nevergrad NGOpt, needs the `.venv`, runs only when named) |
 | `--trials N` | 120 | Random Search / Optuna evaluations (match the EvoSynth budget) |
 | `--time-budget S` | 585 | FLAML seconds (match the EvoSynth wall time) |
 | `--dataset NAME` | `covertype` | |
@@ -102,6 +102,7 @@ evosynth baselines --test random --trials 500 --subsample 10000
 evosynth baselines --test optuna --trials 500        # resumes from its SQLite study
 evosynth baselines --test flaml --time-budget 900
 evosynth baselines --test defaults --dataset adult
+.venv\Scripts\python -m evosynth baselines --test ngopt --trials 500 --subsample 10000
 ```
 
 ### `evosynth ablation`: each optimizer alone vs EvoSynth
@@ -148,10 +149,40 @@ evosynth speedup --subsample 10000 --workers 8
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--results-dir PATH` | `results/` | Folder to read; writes `PATH/summary/` |
+| `--results-dir PATH` | `results_v3/` | Folder to read; writes `PATH/summary/`. `results/` (v2) is frozen and cannot be written |
 
 ```bash
-evosynth summary
+evosynth summary                                     # results_v3/summary/, including the benchmark tables
+evosynth summary --results-dir results_v3/ablation
+```
+
+### `evosynth bench`: surrogate benchmark runs (v3; needs the `.venv`)
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--tasks` | all 12 in `[benchmarks.tasks]` | Comma-separated task names, e.g. `super_14,ranger_31` |
+| `--methods` | all | `evosynth`, `ga`, `pso`, `de`, `cmaes`, `random`, `optuna_tpe`, `ng_ngopt`, `ng_de`, `ng_pso`, `ng_cma` |
+| `--seeds` | `[benchmarks] seeds` (0–4) | Comma-separated seeds |
+| `--budget` | 500 | Evaluations per run |
+| `--variant` | — | Run-folder suffix (`method__variant`) for runs with `--set` overrides |
+| `--workers` | `[benchmarks] workers` (0 = CPUs − 1) | Worker processes |
+| `--results-dir` | `results_v3/` | Output folder |
+
+```bash
+.venv\Scripts\python -m evosynth bench --tasks super_14 --methods evosynth,de --seeds 0,1
+.venv\Scripts\python -m evosynth bench --methods evosynth --variant shared --set engine.population_mode=shared
+```
+
+### `evosynth compare`: before / after tables (v3)
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--before` | `results/` | Results folder before the changes |
+| `--after` | `results_v3/` | Results folder after the changes |
+| `--out` | `<after>/comparison/` | Output folder |
+
+```bash
+evosynth compare
 ```
 
 ---
@@ -183,7 +214,19 @@ py -3.14 tools/run_experiments.py core             # seeds 42-44; all 7 tabular 
 py -3.14 tools/run_experiments.py core --dry-run   # list jobs and which are done
 ```
 
-Restart the same command to continue after an interruption; progress is in `results/runner.log`.
+**v3 plans** (in the `.venv`; results in `results_v3/` unless `--results-dir` says otherwise):
+
+```bash
+.venv\Scripts\python tools/run_experiments.py v3-main                                  # 12 tasks x 5 seeds x 18 methods
+.venv\Scripts\python tools/run_experiments.py v3-ablation --results-dir results_v3/ablation
+.venv\Scripts\python tools/run_experiments.py v3-confirm --results-dir results_v3/confirm
+.venv\Scripts\python tools/run_experiments.py v3-confirm-iso --results-dir results_v3/confirm
+.venv\Scripts\python tools/run_experiments.py v3-real-before
+.venv\Scripts\python tools/run_experiments.py v3-real-after
+.venv\Scripts\python tools/make_results_v3_chapter.py                                  # regenerate handbook chapter 08b
+```
+
+Restart the same command to continue after an interruption; progress is in `<results-dir>/runner.log`. The v2 plans (`smoke`, `lean`, `core`) would write into `results/`, which is frozen, so give them another `--results-dir`.
 
 ```bash
 py -3.14 tools/export_splits.py OUT_DIR            # export the exact dataset splits (EvoSynth-Bench)
@@ -210,7 +253,7 @@ npm run docs:build                     # static build
 
 ```bash
 pip install -e ".[dev]"
-python -m pytest                       # 88 tests, about 20 seconds
+python -m pytest                       # 145 tests, under a minute (9 need YAHPO and are skipped outside the .venv)
 python -m pytest tests/test_engine_phase1.py -q
 ```
 

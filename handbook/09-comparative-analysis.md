@@ -1,6 +1,34 @@
 # 09 — Comparative Analysis
 
-This file positions EvoSynth against existing AutoML/HPO tools and against ensembling, and lists the related research. It condenses `docs/research/comparative_analysis.md` and the README and slide comparisons, and adds the measured comparisons from [08](08-results.md) (the v2 run, seed 42, Covertype and Adult; the v3 results are in [08b](08b-results-v3.md)).
+This file positions EvoSynth against existing approaches and lists the related research. Section 0 gives the v3 positioning and the measured comparison; sections 1–5 keep the v2 comparison with AutoML tools and ensembling. It condenses `docs/research/comparative_analysis.md` and the README and slide comparisons, and adds the measured comparisons from [08](08-results.md) (the v2 run, seed 42, Covertype and Adult; the v3 results are in [08b](08b-results-v3.md)).
+
+---
+
+## 0. The v3 positioning (read this first)
+
+The v2 project presented EvoSynth as an AutoML system and compared it with AutoML tools and with ensembling; sections 1–5 below keep that comparison, and their "limitations claimed by the project" are qualitative arguments from that time. **v3 repositions EvoSynth** as online algorithm selection among evolutionary optimizers for HPO, and it **measures** the comparison instead of arguing it ([08b](08b-results-v3.md), [10](10-paper.md)).
+
+**The closest prior work** (the paper's related work):
+
+| Work | What it does | How EvoSynth differs |
+|---|---|---|
+| Population-based algorithm portfolios (Peng et al. 2010) | Splits a budget among EAs on separate subpopulations that exchange individuals | The prior design of EvoSynth's island mode; EvoSynth adds a UCB1 bandit, tiers, swaps with rollback, a cost-aware reward and applies it to HPO |
+| AMALGAM (Vrugt & Robinson 2007) | Several methods create offspring from one population; shares follow offspring survival | The prior design of EvoSynth's shared mode, with the survival credit fed to UCB1 |
+| NGOpt (Meunier et al. 2022) | Chooses one optimizer up front with rules learned from large benchmarks | Measured: EvoSynth is significantly more accurate (mean rank 5.17 vs 14.92, Holm p = 0.008) |
+| RL-DAS (Guo et al. 2024) | A reinforcement-learning agent trained offline switches DE variants within a run | EvoSynth needs no offline training and switches between optimizer families |
+| MaxUCB (Rezaei Balef et al. 2025) | A bandit over model classes, each with one tuner | EvoSynth's arms are optimizers searching one joint space; not compared yet (future work) |
+
+So **combining optimizers is not new**; the contribution is the evaluation of whether it pays off in HPO, and in what.
+
+**What the measurements say** (12 surrogate tasks × 5 seeds, plus four real datasets):
+
+| Compared with | Accuracy | Compute | Time |
+|---|---|---|---|
+| DE alone (best single optimizer) | Level (not significantly different) | **About a quarter less**, replicated on fresh seeds | — |
+| PSO alone | Level | No consistent difference | — |
+| GA alone, Optuna TPE, random search, NGOpt | **Significantly better** (Holm p 0.008–0.029) | About the same as Optuna and random search; 1.3–1.5× GA's and NGOpt's, not significant after correction | Real data, one thread each: EvoSynth 125 min in total, Optuna 113, NGOpt 126, random 142 |
+| FLAML (real data only) | Better on Covertype and Poker Hand; FLAML best on Adult and HIGGS | — | — |
+| Per-task oracle (best of the four optimizers on each task) | Worse: EvoSynth does not pick the best optimizer per task | — | — |
 
 ---
 

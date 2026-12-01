@@ -1,0 +1,83 @@
+{
+  "experiment": "bench",
+  "dataset": "ranger_31",
+  "variant": "default",
+  "seed": 7,
+  "task": "ranger_31",
+  "scenario": "rbv2_ranger",
+  "instance": "31",
+  "method": "de",
+  "overrides": [],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 10.04,
+  "evals_used": 500,
+  "selected_score": 77.871,
+  "selected_test": 77.0134,
+  "best_test_evaluated": 77.1137,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 4530.86,
+  "incumbents": [
+    [
+      1,
+      74.8628,
+      74.5063,
+      14.3
+    ],
+    [
+      4,
+      75.1053,
+      75.5921,
+      29.5
+    ],
+    [
+      16,
+      75.1392,
+      74.398,
+      67.33
+    ],
+    [
+      41,
+      76.349,
+      75.5464,
+      168.17
+    ],
+    [
+      171,
+      76.3771,
+      76.5647,
+      781.98
+    ],
+    [
+      209,
+      76.3856,
+      76.1268,
+      1017.33
+    ],
+    [
+      246,
+      76.4472,
+      76.2752,
+      1241.34
+    ],
+    [
+      283,
+      77.4318,
+      76.9448,
+      1570.16
+    ],
+    [
+      418,
+      77.871,
+      77.0134,
+      3016.47
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 77.0134,
+  "confirm_cost": 310.69,
+  "selected_search_rank": 1
+}

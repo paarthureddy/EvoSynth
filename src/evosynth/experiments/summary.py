@@ -25,7 +25,7 @@ from pathlib import Path
 
 import numpy as np
 
-from evosynth.paths import RESULTS_DIR, assert_writable
+from evosynth.paths import RESULTS_DIR, assert_writable, RESULTS_V3_DIR
 
 
 def _runs(root, experiment):
@@ -160,7 +160,7 @@ def _convergence(root, out_dir):
 
 
 def build_summary(results_dir=None):
-    root = Path(results_dir or RESULTS_DIR)
+    root = Path(results_dir or RESULTS_V3_DIR)          # results/ (v2) is frozen
     assert_writable(root)
     out = root / "summary"
     (out / "convergence").mkdir(parents=True, exist_ok=True)

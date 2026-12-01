@@ -30,3 +30,13 @@ The bandit (`src/evosynth/engine/bandit.py`, class `UCB1Bandit`) is updated at e
 
 ### Why This Prevents Local Minima Trapping
 If an aggressive optimizer like Particle Swarm Optimization (PSO) gets stuck in a local minimum, its composite improvement rate drops ($\bar{X}_{PSO} \to 0$). Simultaneously, the exploration bonus for Genetic Algorithm (GA) or Differential Evolution (DE) grows as $N$ increases. The UCB1 score forces the controller to divert resources to GA/DE, which break out of the local basin via stochastic crossover and differential mutations.
+
+## The cost-aware reward
+
+With `[bandit] reward = "composite_per_cost"`, the reward is the composite score divided by the optimizer's **relative cost per evaluation** since its last scoring call: its mean cost per evaluation over the mean of all the optimizers scored together, clipped to the range 0.25–4. An optimizer whose evaluations cost twice the average then needs twice the composite to rank the same.
+
+The cost is the evaluator's reported cost when it has one (on the surrogate benchmark: the predicted training seconds), and otherwise the measured evaluation seconds.
+
+**Example.** Composites 0.50 / 0.60 / 0.70 / 0.40 (GA / PSO / DE / CMA-ES) and costs per evaluation 2 / 1 / 4 / 1 seconds give relative costs 1 / 0.5 / 2 / 0.5 and rewards 0.50 / 1.20 / 0.35 / 0.80: DE drops from first to last.
+
+**What it did.** This is the configuration reported in the paper: against DE alone it used about a quarter less training compute at the same accuracy, on two seed sets. Its own saving against the default reward was inconsistent (0.99× and 0.84× on the two seed sets), so most of the saving comes from the portfolio itself. On real data it uses measured time, which makes the search path depend on the machine; the code default therefore stays `composite`.

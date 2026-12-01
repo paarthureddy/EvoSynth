@@ -161,6 +161,29 @@ The "NFL" summary of each optimizer used in the v1 review presentation: GA explo
 
 ---
 
+## 8. Nevergrad baselines (`optimizers/external.py`, v3)
+
+These are **baselines**, not members of EvoSynth's portfolio. They answer two review questions: is EvoSynth's own GA / PSO / DE / CMA-ES as good as a standard library's, and is a bandit portfolio better than an existing optimizer *selector*? They come from Nevergrad, Meta's gradient-free optimization library, and run over exactly the same search space, evaluator, decoder and budget as EvoSynth.
+
+| Method (folder name) | Nevergrad optimizer | What it is |
+|---|---|---|
+| `ng_ngopt` | NGOpt | Nevergrad's optimizer selector: it picks an algorithm from the dimension, budget and variable types, with rules derived from massive benchmarking (Meunier et al. 2022). The closest existing method to EvoSynth's idea |
+| `ng_de` | TwoPointsDE | Nevergrad's differential evolution |
+| `ng_pso` | PSO | Nevergrad's particle swarm |
+| `ng_cma` | CMA | Nevergrad's CMA-ES, through the same `cma` package EvoSynth uses |
+
+**Two parametrizations** (`[optimizers.nevergrad] parametrization`):
+- **`typed` (default):** Nevergrad sees each hyperparameter with its real type: a choice, a log-scale or linear range, an integer. Every candidate is encoded back into the latent vector in [0,1]^d that decodes to it, so the evaluator and decoder are unchanged. This lets NGOpt choose its algorithm from the true variable types.
+- **`array`:** Nevergrad sees the plain [0,1]^d array that EvoSynth sees. The v3 pilot used it, and NGOpt then picked COBYLA, a local method, on the 39-dimensional space and did poorly. That is why `typed` became the default. Typed is not better everywhere (NGOpt was worse on the `ranger` tasks with it, CMA better), so the main study ran both, as `ng_*` and `ng_*__array`.
+
+**Two compatibility shims.** Nevergrad 1.0.12 needs two fixes with numpy 2.4: its MetaModel calls `float()` on a one-element array, which is patched; and its COBYLA wrapper leaves a messaging thread running, so the wrapper's `close()` stops it, or the process would hang at exit.
+
+**What they did on the benchmark** ([08b](08b-results-v3.md), Table A1): EvoSynth was significantly more accurate than NGOpt (both parametrizations), Nevergrad's PSO, and its CMA with plain vectors; it was not significantly different from Nevergrad's DE (either parametrization) or from its CMA with the typed parametrization. EvoSynth's own DE alone had the best mean rank of all 18 methods, ahead of Nevergrad's DE, so the portfolio's members are competitive implementations.
+
+**Commands.** `evosynth bench --methods ng_ngopt,ng_de,ng_pso,ng_cma` on the surrogate benchmark; `evosynth baselines --test ngopt` on real data (folder `ng_ngopt`). Both need the project's `.venv`, where Nevergrad is installed ([12](12-setup-and-usage.md)).
+
+---
+
 ## Quiz
 
 **1.** What four methods make up the optimizer contract the controller relies on?
@@ -192,3 +215,9 @@ The "NFL" summary of each optimizer used in the v1 review presentation: GA explo
 
 **10.** What structural assumption must change to add a fifth optimizer family?
 <details><summary>Answer</summary>Tier 1 has exactly four islands (one per family), so the number of islands in the tier split (and the Tier 1 share) must change too.</details>
+
+**N1.** Why are the Nevergrad optimizers baselines and not part of EvoSynth's portfolio?
+<details><summary>Answer</summary>They answer whether EvoSynth's own optimizers and its bandit portfolio compare well with a standard library and an existing optimizer selector (NGOpt). Putting them into the portfolio would remove that comparison.</details>
+
+**N2.** What is the difference between the typed and array parametrizations, and why does it matter for NGOpt?
+<details><summary>Answer</summary>Typed shows Nevergrad each hyperparameter's real type (choice, log or linear range, integer); array shows the plain [0,1]^d vector EvoSynth uses. NGOpt chooses its algorithm from the variable types: with array it picked COBYLA on the 39-dimensional space and did poorly.</details>

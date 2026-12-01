@@ -28,3 +28,7 @@ EvoSynth introduces **Glass-Box Telemetry**: a live React dashboard providing re
 2. **Convergence Curves:** Live chart tracking global accuracy progression and individual algorithm accuracy trajectories over time.
 3. **Composite Metrics Table:** Shows the exact numerical breakdown of fitness, speed, diversity, trend, and UCB exploration bonus for every arm.
 4. **Live Event Stream:** Instant visual notifications whenever elite migrations, random stagnation injections, or rollbacks occur.
+
+## Shared-population mode
+
+The dashboard was built for the island mode. In the shared-population mode there are no tiers, so the tier chips stay empty; the budget, the best scores and one `Shares` decision per generation (for example `GA:9 PSO:14 DE:11 CMAES:6`) still appear in the log.

@@ -48,7 +48,7 @@
     DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING \\
     }}}
     \vspace{0.2cm}
-    {\large \textbf{EvoSynth: Dynamic Multi-Armed Bandit Meta-Optimizer for Automated Model Selection and Hyperparameter Tuning}} \\[0.1cm]
+    {\large \textbf{EvoSynth: Compute-Efficient Online Selection Among Evolutionary Optimizers for Hyperparameter Optimization}} \\[0.1cm]
     \textbf{23CSE498 -- Project Phase II (External Review)} \quad | \quad \textbf{Team Number: 2} \\
     \today
 \end{minipage}
@@ -80,28 +80,28 @@
 
 \section{Abstract}
 \noindent
-Automated Machine Learning (AutoML) seeks to remove manual trial-and-error by automatically searching for optimal machine learning pipelines. However, contemporary frameworks (e.g., Optuna \cite{akiba2019optuna}, FLAML \cite{wang2021flaml}, and H2O AutoML \cite{ledell2020h2o}) rely on a single, fixed search algorithm throughout the optimization lifetime. As established by the No Free Lunch theorem \cite{wolpert1997no}, no single optimization heuristic consistently dominates across complex, rugged, and non-convex hyperparameter landscapes, causing static systems to stagnate. Furthermore, post-hoc ensembling methods achieve high accuracy only by stacking numerous large models, resulting in prohibitively high inference latencies and severe cloud memory footprints. 
+Which optimizer suits a hyperparameter optimization (HPO) problem is known only after trying them: by the No Free Lunch theorem \cite{wolpert1997no} no search algorithm is best everywhere, yet tuners such as Optuna \cite{akiba2019optuna} commit the whole budget to one. \textbf{EvoSynth} runs four evolutionary optimizers --- a genetic algorithm (GA) \cite{holland1975adaptation}, particle swarm optimization (PSO) \cite{kennedy1995particle}, differential evolution (DE) \cite{storn1997differential} and CMA-ES \cite{hansen2001completely} --- on one search space and lets a UCB1 multi-armed bandit \cite{auer2002finite} move the evaluation budget among them online. The optimizers either compete on islands in two tiers, with promotion, live swaps and rollback \cite{alba2002parallelism}, or share one population in the style of AMALGAM \cite{vrugt2007improved}. A cost-aware reward favours optimizers whose evaluations are cheap, and the best candidates are re-scored before the final pick to guard against overtuning \cite{schneider2025overtuning}.
 
-To overcome these fundamental challenges, this research presents \textbf{EvoSynth}, a dynamic multi-armed bandit meta-optimizer for automated model selection and hyperparameter optimization. EvoSynth maps mixed continuous, discrete, and categorical hyperparameters into a unified mathematical latent space $[0,1]^d$. It concurrently coordinates four diverse evolutionary and metaheuristic optimizers: Genetic Algorithms (GA) \cite{holland1975adaptation}, Particle Swarm Optimization (PSO) \cite{kennedy1995particle}, Differential Evolution (DE) \cite{storn1997differential}, and Covariance Matrix Adaptation Evolution Strategy (CMA-ES) \cite{hansen2001completely}. A UCB1 \cite{auer2002finite} multi-armed bandit meta-engine monitors a 5-metric composite reward (fitness, speed, efficiency, population diversity, and improvement trend) to dynamically allocate evaluations and execute live tier promotion, demotion (SWAPs), and rollback safeguards across a two-tier island topology \cite{alba2002parallelism}. After the search, the five best distinct configurations are re-scored with 5-fold cross-validation and the selected one is refitted once and scored once on held-out test rows. Under an identical protocol on UCI Covertype \cite{blackard1999comparative} (581,012 samples, 7 classes) and Adult \cite{kohavi1996scaling} (48,842 samples, binary), EvoSynth reached \textbf{93.89\% test accuracy} and \textbf{92.96 ROC AUC} with 500 evaluations, level with Random Search \cite{bergstra2012random} and Optuna TPE \cite{bergstra2011algorithms} (within 0.03 points), 1.4 points above FLAML on Covertype and 0.17 below it on Adult, while selecting a different model family for each dataset (ExtraTrees \cite{geurts2006extremely} with interaction features, and XGBoost \cite{chen2016xgboost}). In an optimizer ablation it matched the best single optimizer without knowing in advance which one that would be, and parallel evaluation gave a measured \textbf{6.1$\times$} speed-up. EvoSynth delivers a single model, whose serving cost is that of the selected family (0.26\,ms per row for the Adult XGBoost, 12.5\,ms for the Covertype ExtraTrees).
+We evaluated EvoSynth on 12 surrogate HPO tasks from YAHPO Gym \cite{pfisterer2022yahpo} with calibrated evaluation noise, 5 seeds and 18 methods (1,080 runs). With the cost-aware reward it is \textbf{statistically indistinguishable in accuracy from the best single optimizer (DE)} and \textbf{significantly more accurate than Optuna TPE, random search \cite{bergstra2012random}, GA alone and Nevergrad's NGOpt} \cite{meunier2022blackbox} (Holm-corrected Wilcoxon, $p \le 0.029$). Compared task by task, it uses \textbf{about a quarter less training compute than DE at the same accuracy} (ratio 0.77, lower on 11 of 12 tasks), and a pre-registered replication on five fresh seeds confirmed this (0.73, $p = 0.034$). It is not cheaper than PSO alone, not significantly faster to a target score, and not faster in wall-clock time at equal parallelism. On four real datasets (Covertype, Adult, Poker Hand, HIGGS) it is within 0.21 points of the best other tuner.
 
 % --- 2. PROBLEM DEFINITION, MOTIVATION & LITERATURE SURVEY ---
 \section{Problem Definition, Research Motivation \& Literature Review}
 
 \subsection{Problem Statement \& Research Motivation}
 \begin{itemize}[noitemsep, topsep=2pt]
-    \item \textbf{Problem Statement:} Traditional AutoML frameworks \cite{feurer2019hyperparameter, bischl2023hyperparameter} employ static search strategies (e.g., standard Bayesian Optimization \cite{hutter2011sequential}, single-sampler TPE \cite{bergstra2011algorithms}, or localized greedy descent) that cannot adapt when encountering local optima, deceptive plateaus, or non-convex topological shifts. Consequently, significant computational budgets are squandered evaluating suboptimal regions using an underperforming algorithm.
-    \item \textbf{Research Motivation:} In production and edge environments, machine learning solutions must balance accuracy against deployment practicality. Existing solutions that produce large ensemble stacks introduce unsustainable inference latencies and memory footprints. There is a critical need for an adaptive meta-optimizer that dynamically detects search stagnation, swaps optimization strategies during runtime, and delivers a single, highly tuned standalone model.
+    \item \textbf{Problem Statement:} HPO and model selection \cite{feurer2019hyperparameter, bischl2023hyperparameter, thornton2013autoweka} are usually solved with one search algorithm chosen in advance, such as Bayesian optimization \cite{hutter2011sequential}, TPE \cite{bergstra2011algorithms} or one evolutionary method. Which algorithm suits a task is not known beforehand, so a fixed choice can waste budget, and trying all candidates multiplies the cost.
+    \item \textbf{Research Motivation:} An online portfolio could match the best of several optimizers without knowing in advance which one it is. Whether that pays off --- in accuracy, in compute or in time --- has to be measured on many tasks and seeds, with the costs compared fairly.
     \item \textbf{Research Objectives:}
     \begin{enumerate}[noitemsep, topsep=2pt]
-        \item \textbf{Dynamic Multi-Armed Bandit Allocation:} Formulate a UCB1 meta-engine capable of dynamically scoring and allocating computational budget across competing optimization heuristics.
-        \item \textbf{Stagnation-Resilient Two-Tier Architecture:} Implement an adaptive island model with automated promotion, live demotion (SWAP), rollback safeguards, and diversity injection to escape deceptive search landscapes.
-        \item \textbf{Fair, Reproducible Evaluation:} Compare against untuned models, Random Search, Optuna and FLAML on real datasets with fixed held-out test rows and an identical selection and refit, delivering a single deployable model with measured inference cost.
+        \item \textbf{Online selection among evolutionary optimizers:} a UCB1 controller that allocates the evaluation budget among GA, PSO, DE and CMA-ES, on islands or in a shared population, with an optional cost-aware reward.
+        \item \textbf{Robust final selection:} re-score the best candidates before the final pick, so the selected configuration generalizes.
+        \item \textbf{Rigorous evaluation:} 12 surrogate tasks $\times$ 5 seeds against 17 other methods, with statistical tests, per-task compute measures and pre-registered confirmation runs, plus a real-data case study with fixed held-out test rows.
     \end{enumerate}
 \end{itemize}
 
 \subsection{Literature Review \& Research Gap}
 \noindent
-Recent advances in automated machine learning and metaheuristic optimization highlight both the potential of automated pipelines and the systemic drawbacks of static search frameworks.
+Recent work on HPO, algorithm selection and evaluation methodology frames both the opportunity and the open questions.
 
 \begin{table}[H]
     \centering
@@ -113,65 +113,66 @@ Recent advances in automated machine learning and metaheuristic optimization hig
         \hline
         Franceschi et al. (2025) \cite{franceschi2025hyperparameter} & Monograph on HPO: random, bandit, model-, population- and gradient-based methods. & Unified treatment of HPO families and open problems. & Survey only; no new method or experiments. \\
         \hline
-        Alcoba\c{c}a \& Carvalho (2026) \cite{alcobaca2026literature} & Systematic review of AutoML literature reviews (meta-learning, HPO, transfer). & Organizes the field and its research directions. & Survey only; no dynamic switching between optimizers within a run. \\
+        Alcoba\c{c}a \& Carvalho (2026) \cite{alcobaca2026literature} & Systematic review of AutoML literature reviews (meta-learning, HPO, transfer). & Organizes the field and its research directions. & Survey only; no online switching between optimizers within a run. \\
         \hline
-        Guo et al. (2024) \cite{guo2024deep} (RL-DAS) & Deep RL agent switches among DE variants during a run, with context restoration. & Dynamic switching improves overall optimization performance and generalizes across problem classes. & Needs offline agent training; tested on benchmark functions, not ML pipelines. \\
+        Guo et al. (2024) \cite{guo2024deep} (RL-DAS) & Deep RL agent switches among DE variants during a run, with context restoration. & Dynamic switching improves optimization and generalizes across problem classes. & Needs offline agent training; tested on benchmark functions, not HPO. \\
         \hline
-        \v{C}repin\v{s}ek et al. (2025) \cite{crepinsek2025overcoming} (MsMA) & Meta-level wrapper that reallocates a metaheuristic's budget when progress stalls. & Improved every tested algorithm on CEC'24 and a real load-flow problem. & Wraps one algorithm at a time; theoretical benchmark functions rather than AutoML. \\
+        \v{C}repin\v{s}ek et al. (2025) \cite{crepinsek2025overcoming} (MsMA) & Meta-level wrapper that reallocates a metaheuristic's budget when progress stalls. & Improved every tested algorithm on CEC'24 and a real load-flow problem. & Wraps one algorithm at a time; benchmark functions rather than HPO. \\
         \hline
         Ma et al. (2025) \cite{ma2025toward} & Survey and benchmark of meta-black-box optimization (learned algorithm selection/configuration). & Taxonomy of selection, configuration and generation; identifies designs that generalize. & Learned controllers must be trained offline on a distribution of problems. \\
         \hline
         Benjamins et al. (2025) \cite{benjamins2025carps} (carps) & Framework to compare $N$ HPO optimizers on $M$ benchmark tasks. & 3336 tasks and 26 optimizer variants; representative task subsets. & Benchmarks optimizers one at a time; no online portfolio among them. \\
         \hline
-        Rezaei Balef et al. (2025) \cite{balef2025cash} (MaxUCB) & Max $k$-armed bandit over model classes, each with its own HPO run, for CASH. & Outperforms combined search and prior bandit methods on four AutoML benchmarks; theoretical analysis. & Arms are model classes with one fixed tuner each; assumes stationary rewards. \\
+        Rezaei Balef et al. (2025) \cite{balef2025cash} (MaxUCB) & Max $k$-armed bandit over model classes, each with its own HPO run, for CASH. & Outperforms combined search and prior bandit methods on four AutoML benchmarks. & Arms are model classes with one fixed tuner each, not optimizers. \\
         \hline
         Schneider et al. (2025) \cite{schneider2025overtuning} & Large-scale reanalysis of HPO benchmark data for overtuning. & Overtuning is common; in about 10\% of cases the chosen configuration is worse than the default. & Motivates, but does not provide, a remedy such as re-scoring the top candidates. \\
         \hline
         Nagler et al. (2024) \cite{nagler2024reshuffling} & Theory and experiments on reshuffling resampling splits during HPO. & Reshuffling makes cheap holdout competitive with cross-validation. & The selection protocol still matters; fixed splits can overfit the validation data. \\
         \hline
-        Erickson et al. (2025) \cite{erickson2025tabarena} (TabArena) & Living benchmark of 16 tabular models on 51 datasets. & Tuning plus post-hoc ensembling gives the best tabular accuracy. & Ensembles add inference cost; single-model deployment is not the focus. \\
+        Erickson et al. (2025) \cite{erickson2025tabarena} (TabArena) & Living benchmark of 16 tabular models on 51 datasets. & Tuning plus post-hoc ensembling gives the best tabular accuracy. & Ensembles add inference cost; the choice of tuner is not studied. \\
         \hline
     \end{tabular}
     \caption{Summary of Key Literature Surveyed and Identified Limitations}
 \end{table}
 
 \noindent
-\textbf{Summary of Research Gap:} Recent work allocates HPO budget among model classes with a bandit (MaxUCB \cite{balef2025cash}), switches among evolutionary algorithms with an offline-trained agent (RL-DAS \cite{guo2024deep}), or reallocates the budget of a single stalled metaheuristic (MsMA \cite{crepinsek2025overcoming}); AutoML systems either commit to one search strategy (FLAML) or ensemble many models (H2O, TabArena \cite{erickson2025tabarena}). No applied AutoML system runs several distinct evolutionary optimizers concurrently on one joint CASH space \cite{thornton2013autoweka}, reallocates budget among them online without offline training, promotes, swaps and rolls them back, and delivers a single confirmed model whose selection guards against overtuning \cite{schneider2025overtuning, nagler2024reshuffling}.
+\textbf{Summary of Research Gap:} Combining several optimizers is not new: population-based algorithm portfolios \cite{peng2010population} and AMALGAM \cite{vrugt2007improved} share a budget among evolutionary algorithms, NGOpt \cite{meunier2022blackbox} chooses among optimizers by rules, and RL-DAS \cite{guo2024deep} learns to switch offline. What is missing for HPO is evidence: whether an online, training-free portfolio of evolutionary optimizers matches the best single one, and at what cost in compute and time, measured on many tasks and seeds with per-task statistics, pre-registered confirmation, and a final selection that guards against overtuning \cite{schneider2025overtuning, nagler2024reshuffling}. EvoSynth provides that system and that evaluation.
 
 % --- 3. PROPOSED METHODOLOGY & SOLUTION DESIGN ---
 \section{Proposed Methodology \& Solution Design}
 
 \subsection{End-to-End Methodological Workflow}
 \noindent
-EvoSynth adopts a fully decoupled architecture separating search heuristics from machine learning model evaluation through a unified mathematical latent space. The workflow progresses from parameter encoding to tournament evaluation, dynamic selection, exploitation, confirmation of the best candidates, and a single refit scored on held-out test rows.
+A configuration is encoded as a vector in $[0,1]^d$, so all four optimizers search the same space. The controller allocates evaluations among them, the evaluator scores each candidate and reports its cost, and after the budget is spent the best candidates are confirmed and one is selected. On real data the selected configuration is refitted once and scored once on held-out test rows.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.92\textwidth, height=6.2cm, keepaspectratio]{arch.png}
-    \caption{EvoSynth System Architecture: input layer, stratified 40/60 population split, Tier 1 tournament (four islands of $N/10$), composite scoring and UCB1 control layer, Tier 2 working population with elite sharing and diversity injection, and single-model output after confirmation and refit.}
+    \includegraphics[width=0.92\textwidth, height=6.2cm, keepaspectratio]{arch.pdf}
+    \caption{EvoSynth architecture. (1) Configurations are vectors in $[0,1]^d$; the evaluator returns a score $s$ and a cost $c$, and $N$ random vectors form the initial population. (2) The portfolio controller runs GA, PSO, DE and CMA-ES either as islands in two tiers, with promotion, swaps, rollback and elite exchange, or on one shared population, AMALGAM-style. (3) Per-optimizer statistics give a composite or cost-aware reward and a UCB1 score that decides the allocation. (4) The best candidates are confirmed before the final pick; on real data the selected configuration is refitted once and scored once on held-out rows.}
 \end{figure}
 
 \subsection{Mathematical Formulation \& Algorithmic Design}
 \begin{itemize}[noitemsep, topsep=2pt]
-    \item \textbf{Latent Space Normalization:} Any heterogeneous search space $\Theta$ containing continuous, discrete, and categorical parameters is bijectively transformed into a continuous unit hypercube $\mathcal{Z} = [0, 1]^d$. Categorical choices (e.g., model architecture and feature engineering strategies) with $K$ discrete options are discretized via uniform intervals: $k = \min(\lfloor z_j \cdot K \rfloor, K-1)$.
-    \item \textbf{Composite Scoring Engine ($CS_i$):} Rather than evaluating candidate algorithms purely on single best accuracy, EvoSynth evaluates five normalized operational dimensions:
+    \item \textbf{Latent Space:} every hyperparameter $j$ is represented by $z_j \in [0,1]$; numeric values are decoded linearly or logarithmically, $x_j = L_j + z_j (U_j - L_j)$, and a choice among $K$ options takes the bin $k = \min(\lfloor z_j K \rfloor, K-1)$.
+    \item \textbf{Composite Reward ($C_i$):} each optimizer is scored on five terms, each min--max normalized across the competing optimizers:
     \begin{equation}
-        CS_i = 0.30 \cdot F_i + 0.25 \cdot S_i + 0.15 \cdot E_i + 0.15 \cdot D_i + 0.15 \cdot T_i
+        C_i = 0.30 \cdot F_i + 0.25 \cdot S_i + 0.15 \cdot E_i + 0.15 \cdot D_i + 0.15 \cdot T_i
     \end{equation}
-    where $F_i$ is the family's best cross-validated score, $S_i$ (speed) is the improvement of that best since the family's previous scoring call, $E_i$ (efficiency) is that improvement per second of evaluation time, $D_i$ is the mean pairwise distance between the island's latent vectors divided by $\sqrt{d}$, and $T_i$ (trend) is the slope of the best score over the last three scoring calls. Each term is min-max normalised across the competing families before weighting.
-    \item \textbf{Budget-Constrained UCB1 Bandit Allocation:} Computational evaluations are treated as budget pulls routed according to:
+    where $F_i$ is its best score, $S_i$ the improvement of that best since its previous scoring, $E_i$ that improvement per unit of evaluation cost, $D_i$ the mean pairwise distance of its island's vectors divided by $\sqrt{d}$, and $T_i$ the slope of its best score over the last three scorings.
+    \item \textbf{Cost-Aware Reward:} the reward is divided by the optimizer's relative cost per evaluation, $R_i = C_i / \mathrm{clip}(\bar{c}_i / \bar{c},\, 0.25,\, 4)$, where $\bar{c}_i$ is its mean cost per evaluation since the last scoring and $\bar{c}$ the mean over the optimizers. Cost is predicted training time on surrogate benchmarks and measured seconds on real data.
+    \item \textbf{UCB1 Bandit:}
     \begin{equation}
-        UCB_i = CS_i + c \sqrt{\frac{\ln(E_{\text{total}})}{E_i}}
+        U_i = R_i + c \sqrt{\frac{\ln(N_{\text{total}})}{n_i}}, \qquad c = 0.1,
     \end{equation}
-    where $E_{\text{total}}$ is total evaluations consumed across all algorithms, $E_i$ is evaluations allocated to algorithm $i$, and $c=0.1$ balances exploitation with exploration.
-    \item \textbf{Two-Tier Island Strategy \& Live SWAP Protocol:} 
+    where $N_{\text{total}}$ is the number of evaluations used and $n_i$ those used by optimizer $i$.
+    \item \textbf{Island Mode (two tiers):}
     \begin{itemize}[noitemsep]
-        \item \textit{Tier 1 (Competition Arena):} A stratified draw gives 40\% of the initial population of size $N$ to four equal islands of $N/10$, one per optimizer (GA, PSO, DE, CMA-ES), so every island holds a mix of strong and weak members. The other 60\% is held in reserve in two groups.
-        \item \textit{Tier 2 (Working Exploitation):} The two families with the highest UCB scores after the tournament are promoted; each takes one reserve group. At every checkpoint the two Tier 2 islands trade elites pairwise (each one's worst 20\% replaced by the other's best 20\%). Stagnant islands receive random members through the optimizer's \texttt{inject} method: 50\% at once in Tier 1, 20\% after three stagnant checkpoints in Tier 2.
-        \item \textit{Dynamic SWAP \& Rollback:} If the best Tier 1 family's UCB score exceeds the weaker Tier 2 family's by more than an additive margin of 0.10, the two are swapped. If the promoted family does not improve the global best within a 5-iteration grace period, the swap is rolled back from a saved snapshot. Every promotion, swap, rollback, injection and elite exchange is recorded in the run's decision log.
+        \item \textit{Tier 1:} a stratified draw gives 40\% of the initial population to four islands of $N/10$, one per optimizer; 60\% is held in reserve in two groups.
+        \item \textit{Tier 2:} the two optimizers with the highest $U_i$ are promoted, each taking a reserve group; the two islands exchange their best 20\% at every checkpoint; stagnant islands receive random vectors (50\% in Tier 1, 20\% after three stagnant checkpoints in Tier 2).
+        \item \textit{Swap and Rollback:} the best Tier 1 optimizer replaces the weaker Tier 2 one if its $U$ is higher by more than 0.10; a swap that does not improve the global best within five iterations is rolled back from a snapshot.
     \end{itemize}
-    \item \textbf{Search Space \& Evaluator:} The tabular search space has 8 dimensions: model family (\textit{XGBoost} \cite{chen2016xgboost}, \textit{LightGBM} \cite{ke2017lightgbm}, \textit{RandomForest} \cite{breiman2001random}, \textit{ExtraTrees} \cite{geurts2006extremely}), feature-engineering strategy (\textit{none, stats, interactions}), and 6 numeric hyperparameters (learning rate, number of estimators, maximum depth, subsample ratio, column-sample ratio, and L1 regularisation). Each candidate is scored by stratified 2-fold cross-validation on the dataset's search rows, in the dataset's own metric (accuracy or ROC AUC); gradient-boosted models stop early on a 15\% slice of the training fold.
-    \item \textbf{Confirm Before Select:} Search scores from 2-fold CV are noisy and biased upwards by selection \cite{schneider2025overtuning, nagler2024reshuffling}. After the search, the 5 best distinct configurations are re-scored with 5-fold CV and the best confirmed configuration is selected.
+    \item \textbf{Shared-Population Mode (AMALGAM-style):} one population of $N$ is shared by all four optimizers. Each generation, $N$ offspring are split among them in proportion to their bandit scores (at least 10\% each); every optimizer creates its offspring from the shared population; the best $N$ of parents and offspring survive; an optimizer's reward is the exponentially weighted share of its offspring that survived.
+    \item \textbf{Confirm Before Select:} the 5 best distinct configurations by search score are re-scored with 5-fold cross-validation (on surrogates: with correspondingly smaller noise), and the best confirmed one is selected.
 \end{itemize}
 
 % --- 4. COMPLETE IMPLEMENTATION DETAILS (100%) ---
@@ -179,9 +180,9 @@ EvoSynth adopts a fully decoupled architecture separating search heuristics from
 
 \subsection{Implementation Environment \& Execution Setup}
 \begin{itemize}[noitemsep, topsep=2pt]
-    \item \textbf{Hardware \& Compute Specifications:} Standard multi-core personal computer (AMD/Intel 8-core CPU, 16\,GB RAM, standard SSD storage). No specialized GPU acceleration was required for tabular optimization, proving computational accessibility.
-    \item \textbf{Software \& Libraries:} Python 3.14, Scikit-Learn 1.6+ \cite{pedregosa2011scikit}, XGBoost 2.1+, LightGBM 4.5+, PyTorch 2.5+ \cite{paszke2019pytorch}, Optuna and FLAML (baselines), FastAPI, React 19, and Vite.
-    \item \textbf{Source Code Repository:} Public GitHub repository maintained at \url{https://github.com/paarthureddy/EvoSynth} (active development branch: \texttt{PostReview2}), complete with continuous documentation at \url{https://evosynth-2027.github.io/evosynth-docs/} and benchmark dataset archiving on Zenodo (EvoSynth-Bench v2.0.0, DOI: 10.5281/zenodo.23645119).
+    \item \textbf{Hardware:} one 12-thread laptop CPU; no GPU is needed for the tabular and surrogate experiments.
+    \item \textbf{Software \& Libraries:} Python 3.14, scikit-learn \cite{pedregosa2011scikit}, XGBoost \cite{chen2016xgboost}, LightGBM \cite{ke2017lightgbm}, PyTorch \cite{paszke2019pytorch}; YAHPO Gym \cite{pfisterer2022yahpo} for the surrogate benchmarks; Optuna, FLAML \cite{wang2021flaml} and Nevergrad as baselines; FastAPI and React for the dashboard.
+    \item \textbf{Source Code Repository:} \url{https://github.com/paarthureddy/EvoSynth} (branch \texttt{todos} for v3), documentation at \url{https://evosynth-2027.github.io/evosynth-docs/}, and the real-data splits and run records as EvoSynth-Bench on Zenodo (DOI: 10.5281/zenodo.23645119).
 \end{itemize}
 
 \subsection{Module-Wise Implementation \& Integration Summary}
@@ -193,114 +194,163 @@ EvoSynth adopts a fully decoupled architecture separating search heuristics from
         \hline
         \textbf{Module / Stage} & \textbf{Implemented Technical Details \& Integration Scope} & \textbf{Status} \\
         \hline
-        Latent Space Translator & Mathematical continuous-to-mixed parameter encoding/decoding engine with discrete binning. & 100\% (Integrated) \\
+        Latent Space Translator & Continuous-to-mixed encoding and decoding, including conditional (inactive) hyperparameters. & 100\% (Integrated) \\
         \hline
-        Worker Optimizers & Ask/Tell wrappers implementing Genetic Algorithm, PSO, Differential Evolution, and CMA-ES. & 100\% (Integrated) \\
+        Worker Optimizers & Ask/tell implementations of GA, PSO, DE and CMA-ES with state-aware injection. & 100\% (Integrated) \\
         \hline
-        UCB1 Meta-Engine & Dynamic multi-armed bandit controller with composite reward calculation, promotion, and SWAP. & 100\% (Integrated) \\
+        Island Controller & UCB1 bandit, composite and cost-aware rewards, stratified 40/60 split, promotion, swap, rollback, elite sharing, injection. & 100\% (Integrated) \\
         \hline
-        Tier Manager \& Safeguards & Stratified 40/60 population allocation, pairwise top-20\% elite sharing, rollback with cooldowns, and diversity injection. & 100\% (Integrated) \\
+        Shared-Population Controller & AMALGAM-style offspring shares, survival-rate credit, minimum share per optimizer. & 100\% (Integrated) \\
         \hline
-        Generic Feature Engineer & Dataset-agnostic transformer generating statistical aggregations and pairwise interactions. & 100\% (Integrated) \\
+        Selection \& Refit & Confirm-before-select (three strategies), one shared refit, held-out test scoring, latency and model-size measurement. & 100\% (Integrated) \\
         \hline
-        Datasets \& Evaluators & Eight real datasets (Covertype, HIGGS, Adult, Airlines, Poker Hand, MiniBooNE, Jannis, Fashion-MNIST \cite{xiao2017fashion}) with fixed test / search / train rows; cross-validated evaluation of the four tree families and a CNN evaluator for NAS \cite{zoph2016neural}. & 100\% (Functional) \\
+        Surrogate Benchmark & 12 YAHPO Gym tasks with seeded, calibrated noise; overtuning and cost tracing for every evaluation. & 100\% (Integrated) \\
         \hline
-        Selection, Refit \& Inference & Confirm-before-select, one shared refit for EvoSynth, Random Search and Optuna, held-out test scoring, and measurement of single-row latency, throughput and model size. & 100\% (Integrated) \\
+        Baselines & Each optimizer alone, Optuna TPE, random search, Nevergrad (NGOpt, DE, PSO, CMA), FLAML, untuned models. & 100\% (Integrated) \\
         \hline
-        Experiment Harness & Baselines (untuned defaults, Random Search, Optuna TPE, FLAML), optimizer ablation, parallel speed-up benchmark, and a resumable experiment runner with summary tables. & 100\% (Integrated) \\
+        Statistics \& Reporting & Friedman, Nemenyi, Wilcoxon with Holm correction, per-task compute (ERT \cite{hansen2021coco}, total compute), summary tables and figures. & 100\% (Integrated) \\
         \hline
-        Telemetry \& Live UI & Non-blocking FastAPI SSE event streamer publishing telemetry to a responsive React Vite dashboard. & 100\% (Integrated) \\
+        Datasets \& Evaluators & Real datasets with fixed test / search / train rows; four tree families with generic feature engineering; CNN evaluator for Fashion-MNIST \cite{xiao2017fashion}. & 100\% (Functional) \\
+        \hline
+        Telemetry \& Live UI & FastAPI server-sent events streamed to a React dashboard. & 100\% (Integrated) \\
         \hline
     \end{tabular}
     \caption{Module-Wise Implementation Completion Status}
 \end{table}
 
-\subsection{Detailed Module Descriptions}
+\subsection{Experimental Protocol}
 \begin{itemize}[noitemsep, topsep=2pt]
-    \item \textbf{Automated Generic Feature Engineering:} To remain strictly dataset-agnostic without manual human domain engineering, the \texttt{GenericFeatureEngineer} operates directly on numerical matrix characteristics. The \texttt{stats} strategy appends row-wise mean, standard deviation, maximum, minimum, and skewness; the \texttt{interactions} strategy dynamically generates top interaction cross-products based on initial feature variance.
-    \item \textbf{Population Trajectory Logging \& Reproducibility:} The engine writes structured CSV records (\texttt{warmup\_population.csv}, \texttt{tier1\_population.csv}, and \texttt{tier2\_population.csv}) capturing evaluation ID, algorithm origin, fitness, and parameter vectors, together with the scoring history and decision log. Every random number generator is seeded from the run seed, so a run can be repeated exactly.
-    \item \textbf{Held-out Generalization Workflow:} Each dataset is split once: test rows are set aside first and never seen during search or selection; search rows (20,000 for Covertype) are used for cross-validation; train rows (60,000 for Covertype) are used for the refit. The selected configuration is refitted once on the train rows and scored once on the 20,000 test rows. Random Search and Optuna use exactly the same selection and refit, so all tuned methods are compared on equal terms. The exact row indices are published in EvoSynth-Bench v2.0.0.
+    \item \textbf{Surrogate benchmark:} 12 classification tasks from YAHPO Gym, built on the rbv2 data \cite{binder2020collecting}: six from \texttt{rbv2\_super} (39 dimensions, six learners), three from \texttt{rbv2\_xgboost} (15) and three from \texttt{rbv2\_ranger} (9). The surrogate's prediction is the noise-free test score; methods see it plus Gaussian noise of $\sigma = 0.36$ points, the level we measured on our real datasets. Every method has 500 evaluations and the same confirmation; seeds 0--4.
+    \item \textbf{Statistics:} seed means per task; Friedman test and Nemenyi critical difference; two-sided Wilcoxon over the 12 tasks with Holm correction \cite{demsar2006statistical}. Compute is compared task by task: total compute per run, and expected running time (ERT) to an easy and a hard target score \cite{hansen2021coco}.
+    \item \textbf{Pre-registered confirmations:} two findings chosen after looking at the data were re-tested on fresh seeds 5--9 with decision rules written down before running.
+    \item \textbf{Real-data case study:} Covertype \cite{blackard1999comparative}, Adult \cite{kohavi1996scaling}, Poker Hand \cite{cattral2007poker} and HIGGS \cite{baldi2014searching}; search space of eight dimensions: model family (XGBoost, LightGBM, random forest \cite{breiman2001random}, extremely randomized trees \cite{geurts2006extremely}), a feature-engineering choice and six hyperparameters; test rows split off first; search on 10,000 rows with 2-fold CV; refit on 60,000 rows (Adult 36,000); 500 evaluations and one evaluation thread per tuner; seed 42.
 \end{itemize}
 
 % --- 5. PRELIMINARY VERIFICATION, RESULTS & DEMONSTRATION ---
-\section{Preliminary Verification, Experimental Results \& Demonstration}
+\section{Verification, Experimental Results \& Demonstration}
 
-\subsection{Quantitative Evaluation \& Baseline Comparison}
-\noindent
-Protocol: test rows are split off first (Covertype 20,000; Adult 12,000) and scored once at the end; searches use a fixed 10,000-row subset of the search rows with 2-fold CV; the selected configuration is refitted on the train rows (Covertype 60,000; Adult 36,000). EvoSynth, Random Search and Optuna TPE each have 500 evaluations and the same confirm-and-refit; FLAML gets the wall time EvoSynth used. All results are from one seed (42), so differences of a few hundredths between tuned methods are ties.
-
+\subsection{Accuracy on 12 Surrogate Tasks}
 \begin{table}[H]
     \centering
     \footnotesize
-    \renewcommand{\arraystretch}{1.25}
-    \begin{tabular}{|p{3.6cm}|c|c|c|c|p{3.2cm}|}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|l|c|c|c|c|}
         \hline
-        \multirow{2}{*}{\textbf{Method}} & \multicolumn{2}{c|}{\textbf{Covertype (accuracy \%)}} & \multicolumn{2}{c|}{\textbf{Adult (ROC AUC \%)}} & \multirow{2}{*}{\textbf{Selected model}} \\
-        \cline{2-5}
-         & \textbf{Test} & \textbf{Search time} & \textbf{Test} & \textbf{Search time} & \\
+        \textbf{Method} & \textbf{Mean rank} & \textbf{Mean test (\%)} & \textbf{EvoSynth W/T/L} & \textbf{Holm $p$} \\
         \hline
-        Untuned XGBoost & 85.58 & -- & 92.70 & -- & \\
+        DE alone & 3.83 & 90.73 & 3/2/7 & 1.00 \\
         \hline
-        Untuned LightGBM & 84.69 & -- & 92.92 & -- & \\
+        EvoSynth, shared population & 4.83 & 90.63 & 5/1/6 & 1.00 \\
         \hline
-        Untuned RandomForest & 89.09 & -- & 90.74 & -- & \\
+        \textbf{EvoSynth (cost-aware)} & \textbf{5.17} & \textbf{90.72} & -- & -- \\
         \hline
-        Untuned ExtraTrees & 89.77 & -- & 89.15 & -- & \\
+        PSO alone & 5.25 & 90.93 & 5/1/6 & 1.00 \\
         \hline
-        FLAML (same wall time) & 92.53 & 13.0 min & \textbf{93.13} & 3.0 min & LightGBM / XGBoost \\
+        CMA-ES alone & 7.50 & 89.95 & 7/3/2 & 0.55 \\
         \hline
-        Random Search (500) & \textbf{93.89} & 42.4 min & 92.98 & 19.1 min & ExtraTrees / XGBoost \\
+        Optuna TPE & 10.75 & 89.50 & 10/1/1 & \textbf{0.029} \\
         \hline
-        Optuna TPE (500) & 93.87 & 49.8 min & 92.95 & 3.3 min & ExtraTrees / XGBoost \\
+        GA alone & 11.50 & 89.23 & 10/1/1 & \textbf{0.029} \\
         \hline
-        \textbf{EvoSynth (500)} & \textbf{93.89} & \textbf{12.2 min} & 92.96 & \textbf{3.0 min} & ExtraTrees + interactions / XGBoost \\
+        Random search & 12.92 & 88.35 & 10/2/0 & \textbf{0.021} \\
+        \hline
+        Nevergrad NGOpt & 14.92 & 87.90 & 11/1/0 & \textbf{0.008} \\
         \hline
     \end{tabular}
-    \caption{Held-out test scores on Covertype and Adult under an identical protocol}
+    \caption{Selected rows of the 18-method comparison (seeds 0--4). W/T/L and $p$: EvoSynth (cost-aware) against the method; ties within 0.05 points.}
 \end{table}
 
 \noindent
-\textbf{Quantitative Findings:}
+\textbf{Findings:} the methods differ (Friedman $p = 1.9 \times 10^{-16}$). EvoSynth is level with DE and PSO alone and significantly more accurate than Optuna TPE, random search, GA alone and NGOpt. It does not pick the best optimizer per task: an oracle choosing the best of the four per task would be clearly better, and every EvoSynth variant scores below DE on that measure.
+
+\subsection{Compute, Compared Task by Task}
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|l|l|c|c|c|c|}
+        \hline
+        \textbf{Seeds} & \textbf{Against} & \textbf{Total compute ratio} & \textbf{Tasks less/more, $p$} & \textbf{ERT easy / hard} & \textbf{Score diff.} \\
+        \hline
+        \multirow{4}{*}{0--4} & DE alone & \textbf{0.77} & 11/1, 0.002 & 0.68 / 0.87 & $-0.01$ \\
+        \cline{2-6}
+        & PSO alone & 0.76 & 8/4, 0.18 & 0.91 / 0.95 & $-0.20$ \\
+        \cline{2-6}
+        & Optuna TPE & 0.92 & 6/6, 0.97 & 0.62 / 0.49 & $+1.23$ \\
+        \cline{2-6}
+        & Random search & 0.95 & 8/4, 0.73 & 0.16 / 0.19 & $+2.37$ \\
+        \hline
+        \multirow{2}{*}{5--9 (fresh)} & DE alone & \textbf{0.73} & 10/2, 0.034 & 0.91 / 0.91 & $-0.06$ \\
+        \cline{2-6}
+        & PSO alone & 1.30 & 3/9, 0.11 & 1.89 / 1.89 & $+0.46$ \\
+        \hline
+    \end{tabular}
+    \caption{EvoSynth (cost-aware) relative to each method: geometric-mean ratio over 12 tasks ($<1$: EvoSynth needs less), Wilcoxon $p$ (uncorrected), and score difference in points.}
+\end{table}
+
+\noindent
+\textbf{Findings:}
 \begin{itemize}[noitemsep, topsep=2pt]
-    \item EvoSynth ties Random Search and Optuna on both datasets (within 0.03 points) and selected the right model family for each. Tuning with model selection is worth 4.1 points over the best untuned model on Covertype but only 0.06 on Adult.
-    \item FLAML trails by 1.4 points on Covertype and is best on Adult (+0.17).
-    \item EvoSynth's search was 3.5--4$\times$ faster than the sequential baselines on Covertype because it evaluates candidates in parallel; a separate benchmark measured a \textbf{6.1$\times$} speed-up on 12 threads, almost all from parallelism (early stopping alone: 1.17$\times$).
-    \item On Covertype the five best configurations decode to the same effective model (trees capped at 150 during the search), so every competent search reaches the same 82.35\% CV plateau; this explains the ties.
+    \item \textbf{Main result:} against DE, EvoSynth used about a quarter less total compute at the same accuracy. Because this was found after looking at the data, DE and PSO were re-run on fresh seeds under a decision rule fixed in advance (compute lower with $p < 0.05$; score difference not significant and within $\pm 0.2$ points). Both conditions were met.
+    \item \textbf{No advantage over PSO alone}, which used less compute on the fresh seeds; no significant difference in compute to reach a target against DE, PSO or Optuna.
+    \item \textbf{The saving comes mainly from the portfolio:} with the default reward EvoSynth also used 0.78$\times$ DE's compute, but was less accurate than DE.
+    \item \textbf{Correction:} an earlier version of our results report claimed ``2.5--4$\times$ less compute to target''. That figure pooled all tasks, so a few expensive tasks dominated it; compared task by task, it does not hold.
 \end{itemize}
 
-\subsection{Optimizer Ablation (Covertype, 500 evaluations)}
+\subsection{Ablations and Final Selection}
 \noindent
-Each optimizer was also run alone with the full budget. Best search CV accuracy at 125 / 500 evaluations: GA 81.53 / 82.21, PSO 82.35 / 82.35, DE 82.13 / 82.34, CMA-ES 81.89 / 82.35, \textbf{EvoSynth 82.08 / 82.35}. EvoSynth matched the best single optimizer at the full budget. The best single optimizer differs between runs (CMA-ES and DE in the earlier ablation, PSO here), so the portfolio's value is reaching the best score without that choice being made in advance.
+None of 20 one-factor changes of EvoSynth (composite weights, bandit constant, swap margin, tier split, selection strategy) is significant after Holm correction; all lie within $\pm 0.43$ points. The most promising one, a random tier split, was rejected on fresh seeds. Selecting by the raw best search score instead of confirming the top five significantly hurts random search (Holm $p = 0.020$).
 
-\subsection{Verification of Core Hypothesis: Live Dynamic SWAP}
+\subsection{Real-Data Case Study (seed 42)}
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        \textbf{Method} & \textbf{Covertype (acc.)} & \textbf{Adult (AUC)} & \textbf{Poker Hand (acc.)} & \textbf{HIGGS (AUC)} \\
+        \hline
+        Best untuned model & 89.77 & 92.92 & 75.92 & 80.16 \\
+        \hline
+        FLAML & 92.53 & \textbf{93.13} & 94.96 & \textbf{80.87} \\
+        \hline
+        Random search & 93.89 / 42 min & 92.98 / 19 min & 99.30 / 39 min & 79.72 / 42 min \\
+        \hline
+        Optuna TPE & 93.87 / 50 min & 92.95 / 3 min & \textbf{99.43} / 51 min & 79.34 / 8 min \\
+        \hline
+        Nevergrad NGOpt & \textbf{93.95} / 49 min & 92.93 / 14 min & 99.27 / 26 min & 79.59 / 37 min \\
+        \hline
+        \textbf{EvoSynth} & 93.85 / 49 min & 92.96 / 6 min & 99.22 / 36 min & 79.66 / 33 min \\
+        \hline
+    \end{tabular}
+    \caption{Held-out test score (\%) and search time with one evaluation thread per tuner, 500 evaluations}
+\end{table}
+
 \noindent
-The Covertype search log shows the meta-decisions working as designed:
+\textbf{Findings:} EvoSynth is within 0.21 points of the best other tuner on every dataset; with one seed these differences are ties. Tuning is worth 4 points on Covertype and 23 on Poker Hand over the best untuned model, and nothing on HIGGS, where FLAML and untuned LightGBM beat every tuner. Without the feature-engineering choice, EvoSynth loses 1.3 points on Covertype and 30 on Poker Hand. With one evaluation thread each, EvoSynth's total search time (125 min) lies between Optuna's (113) and random search's (142); its parallel evaluation (about 6$\times$ on 12 threads) is an engineering gain other tuners can also use.
+
+\subsection{Verification of the Meta-Decisions and Cross-Domain Demo}
 \begin{itemize}[noitemsep, topsep=2pt]
-    \item \textbf{Promotion:} after 5 Tier 1 iterations, DE (composite 0.961, UCB 1.010) and CMA-ES (UCB 0.466) were promoted. DE had a lower best than CMA-ES but was still improving and had the most diverse island.
-    \item \textbf{SWAP:} at the first checkpoint GA, improving quickly from a low score, displaced DE (UCB 0.592 vs 0.369, margin above 0.10); the two Tier 2 islands then traded their top 20\%.
-    \item \textbf{Rollback:} GA reached the 82.35\% plateau through CMA-ES's shared elites but did not improve the global best within its 5-iteration grace period, so DE was restored.
-    \item \textbf{Outcome:} CMA-ES found the winning ExtraTrees configuration (82.35\% search CV, 84.84\% confirmed, 93.89\% test). On Adult, GA and PSO were promoted, two SWAPs followed, and PSO found the winner.
+    \item \textbf{Live swap and rollback (island mode, Covertype):} DE and CMA-ES were promoted after Tier 1; GA, improving quickly from a low score, displaced DE at the first checkpoint (UCB 0.592 vs 0.369); it did not improve the global best within its grace period and was rolled back; CMA-ES found the winning configuration.
+    \item \textbf{Neural architecture search:} without changes, the engine searched a CNN space on Fashion-MNIST and reached 81.8\% validation accuracy with 160 evaluations.
 \end{itemize}
-
-\subsection{Cross-Domain Generality: Vision NAS Demo}
-\noindent
-The same engine searched CNN architectures on Fashion-MNIST (channels, fully connected units, dropout, activation, optimizer, learning rate), training each candidate for 2 epochs on 10,000 images. With 160 evaluations it reached \textbf{81.8\% validation accuracy}, found by PSO in Tier 2, with no changes to the engine.
 
 % --- 6. TECHNICAL KNOWLEDGE & DESIGN JUSTIFICATION ---
 \section{Technical Justification, Design Trade-offs \& Insights}
 \begin{itemize}[noitemsep, topsep=2pt]
-    \item \textbf{Algorithmic \& Theoretical Justification:} In hyperparameter optimization, the fitness surface is non-stationary and non-differentiable. While local optimizers often become trapped in local basins, evolutionary methods preserve diverse candidate pools. Coupling them through a multi-armed bandit provides formal regret bounds, allocating evaluations where empirical progress is greatest.
-    \item \textbf{Computational Complexity \& Trade-offs:} Mapping parameters to a continuous latent space incurs negligible mathematical decoding cost ($\mathcal{O}(d)$ per candidate), while allowing continuous optimizers (PSO, CMA-ES) to seamlessly tune discrete architectures. Performing meta-optimization entirely offline during search ensures zero latency penalty during model inference.
-    \item \textbf{Single Model, Measured Cost:} Stacked ensembles such as H2O AutoML run every query through 10 or more models. EvoSynth delivers one model, so serving costs exactly what that model costs, and this is now measured rather than assumed: the Adult XGBoost takes 0.26\,ms per row and 0.4\,MB, while the Covertype ExtraTrees with interaction features takes 12.5\,ms and 470\,MB. The search does not yet trade accuracy for size or latency; a latency-aware objective is future work.
-    \item \textbf{Handling Edge Cases \& Boundary Conditions:} (1) \textit{Rollback Guard} reverts a swapped strategy that fails to improve the global best within 5 iterations; (2) \textit{Stagnation Injection} replaces 50\% of a Tier 1 island (immediately) or 20\% of a Tier 2 island (after 3 stagnant checkpoints) with random vectors; (3) \textit{Confirm Before Select} re-scores the top 5 configurations with 5-fold CV, because the maximum of many noisy 2-fold scores is biased upwards; (4) failed CV folds score 0 and are counted, so a crashing configuration can never be selected.
+    \item \textbf{Why a portfolio:} on our 12 tasks the best single optimizer was PSO on 6, DE on 5 and GA on 1, and DE had the best average. A portfolio matches the best average without that choice; the measured price is no loss in accuracy against DE and about a quarter less compute.
+    \item \textbf{Why a bandit:} UCB1 moves evaluations toward the optimizer making progress while its exploration bonus keeps the others from being starved too early; the rewards are not stationary, so it is a heuristic allocation, not one with a regret guarantee.
+    \item \textbf{Why per-task statistics:} compute differs by orders of magnitude between tasks; pooled medians are dominated by the expensive tasks. Ratios per task, combined by the geometric mean and tested with Wilcoxon, treat every task equally.
+    \item \textbf{Why pre-registration:} with 22 ablations and several variants, some differences look large by chance. Re-testing selected findings on fresh seeds under a fixed rule rejected one of them (random tier split) and confirmed the other (compute against DE).
+    \item \textbf{Edge cases:} rollback reverts unhelpful swaps; injection rescues stagnant islands; confirmation re-scores the top 5 against noisy search scores; failed folds score 0, so a crashing configuration is never selected.
 \end{itemize}
 
 % --- 7. CONCLUSION, LIMITATIONS & FUTURE SCOPE ---
 \section{Conclusion, Limitations \& Future Scope}
 \begin{itemize}[noitemsep, topsep=2pt]
-    \item \textbf{Conclusion:} EvoSynth coordinates four evolutionary and swarm optimizers through a two-tier island model and a UCB1 bandit, searching model family, feature engineering and hyperparameters together. Under an identical held-out protocol it matched Random Search and Optuna on Covertype (93.89\%) and Adult (92.96 ROC AUC), chose the right model family for each, matched the best single optimizer in the ablation without knowing it in advance, and was the fastest tuned search on Covertype.
-    \item \textbf{Current Limitations:} On these datasets EvoSynth does not beat strong baselines, and FLAML was best on Adult; the results are from a single seed; the Covertype search space has a plateau that every competent method reaches; execution is on a single machine.
-    \item \textbf{Future Scope:} (1) multi-seed runs on harder datasets (HIGGS, Poker Hand); (2) comparison with portfolio baselines such as Nevergrad's NGOpt \cite{meunier2022blackbox} on surrogate benchmarks with many tasks; (3) rank-normalised bandit rewards and a latency-aware objective; (4) distributed workers via Ray.
+    \item \textbf{Conclusion:} EvoSynth is as accurate as the best single evolutionary optimizer (DE) without knowing in advance which optimizer that is, significantly more accurate than Optuna TPE, random search, GA and NGOpt, and uses about a quarter less training compute than DE, a result confirmed on fresh seeds under a pre-registered rule.
+    \item \textbf{Limitations:} the benchmarks are surrogates (predicted scores and costs); 12 tasks give the tests little power; the compute advantage is against DE only, not against PSO alone; EvoSynth does not select the best optimizer per task; no wall-clock advantage at equal parallelism; the real-data study uses one seed; on real data the cost-aware reward uses measured time, so the search path depends on the machine.
+    \item \textbf{Future Scope:} (1) more tasks for statistical power, e.g.\ on carps \cite{benjamins2025carps}; (2) predicted instead of measured cost for reproducible cost-aware search; (3) analysis of where the compute saving comes from; (4) comparison with MaxUCB \cite{balef2025cash}; (5) a second research direction: low-rank evolved adapters for curriculum transfer in neuroevolution.
 \end{itemize}
 
 % --- 8. DELIVERABLES & TECHNICAL ENRICHMENT SUMMARY ---
@@ -313,11 +363,13 @@ The same engine searched CNN architectures on Fashion-MNIST (channels, fully con
         \hline
         \textbf{Deliverable Category} & \textbf{Details / Title / Repository Link} & \textbf{Status} \\
         \hline
-        Source Code Repository & Public repository with complete AutoML engine, evaluators, and dashboard: \newline \url{https://github.com/paarthureddy/EvoSynth} & Completed \\
+        Source Code Repository & Public repository with the engine, benchmarks, baselines, statistics and dashboard: \newline \url{https://github.com/paarthureddy/EvoSynth} & Completed \\
         \hline
-        Project Documentation & Comprehensive VitePress documentation website covering architecture and APIs: \newline \url{https://evosynth-2027.github.io/evosynth-docs/} & Completed \\
+        Research Paper & \textit{EvoSynth: Compute-Efficient Online Selection Among Evolutionary Optimizers for Hyperparameter Optimization} (IEEE conference format) & Draft \\
         \hline
-        Benchmark Dataset Archive & EvoSynth-Bench v2.0.0 public dataset release (real datasets and exact splits) hosted on Zenodo: \newline \url{https://doi.org/10.5281/zenodo.23645119} & Completed \\
+        Project Documentation & VitePress documentation website: \newline \url{https://evosynth-2027.github.io/evosynth-docs/} & Completed \\
+        \hline
+        Benchmark Dataset Archive & EvoSynth-Bench on Zenodo (real-data splits, trajectories, run records): \newline \url{https://doi.org/10.5281/zenodo.23645119} & Completed \\
         \hline
         Individual Certification 1 & Shivam Kharat: \textit{Supervised Machine Learning in Python} (Udemy, 11 Hrs) & Completed \\
         \hline
@@ -350,11 +402,11 @@ The same engine searched CNN architectures on Fashion-MNIST (channels, fully con
 
 \bibitem{alba2002parallelism} E. Alba and M. Tomassini, ``Parallelism and evolutionary algorithms,'' \textit{IEEE Trans. Evol. Comput.}, vol. 6, no. 5, pp. 443--462, 2002.
 
-\bibitem{blackard1999comparative} J. A. Blackard and D. J. Dean, ``Comparative accuracies of artificial neural networks and discriminant analysis in predicting forest cover types from cartographic variables,'' \textit{Computers and Electronics in Agriculture}, vol. 24, no. 3, pp. 131--151, 1999.
+\bibitem{vrugt2007improved} J. A. Vrugt and B. A. Robinson, ``Improved evolutionary optimization from genetically adaptive multimethod search,'' \textit{Proc. Natl. Acad. Sci. USA}, vol. 104, no. 3, pp. 708--711, 2007.
 
 \bibitem{bergstra2012random} J. Bergstra and Y. Bengio, ``Random search for hyper-parameter optimization,'' \textit{J. Mach. Learn. Res.}, vol. 13, no. 10, pp. 281--305, 2012.
 
-\bibitem{geurts2006extremely} P. Geurts, D. Ernst, and L. Wehenkel, ``Extremely randomized trees,'' \textit{Machine Learning}, vol. 63, no. 1, pp. 3--42, 2006.
+\bibitem{meunier2022blackbox} L. Meunier \textit{et al.}, ``Black-box optimization revisited: Improving algorithm selection wizards through massive benchmarking,'' \textit{IEEE Trans. Evol. Comput.}, vol. 26, no. 3, pp. 490--500, 2022.
 
 \bibitem{bischl2023hyperparameter} B. Bischl \textit{et al.}, ``Hyperparameter optimization: Foundations, algorithms, best practices, and open challenges,'' \textit{WIREs Data Mining and Knowledge Discovery}, vol. 13, no. 2, p. e1484, 2023.
 
@@ -368,51 +420,65 @@ The same engine searched CNN architectures on Fashion-MNIST (channels, fully con
 
 \bibitem{ma2025toward} Z. Ma, H. Guo, Y.-J. Gong, J. Zhang, and K. C. Tan, ``Toward automated algorithm design: A survey and practical guide to meta-black-box-optimization,'' \textit{IEEE Trans. Evol. Comput.}, 2025, doi:10.1109/TEVC.2025.3568053.
 
-\bibitem{breiman2001random} L. Breiman, ``Random forests,'' \textit{Machine Learning}, vol. 45, no. 1, pp. 5--32, 2001.
+\bibitem{peng2010population} F. Peng, K. Tang, G. Chen, and X. Yao, ``Population-based algorithm portfolios for numerical optimization,'' \textit{IEEE Trans. Evol. Comput.}, vol. 14, no. 5, pp. 782--800, 2010.
 
 \bibitem{pedregosa2011scikit} F. Pedregosa \textit{et al.}, ``Scikit-learn: Machine learning in Python,'' \textit{J. Mach. Learn. Res.}, vol. 12, pp. 2825--2830, 2011.
 
-\bibitem{meunier2022blackbox} L. Meunier \textit{et al.}, ``Black-box optimization revisited: Improving algorithm selection wizards through massive benchmarking,'' \textit{IEEE Trans. Evol. Comput.}, vol. 26, no. 3, pp. 490--500, 2022.
+\bibitem{hansen2021coco} N. Hansen, A. Auger, R. Ros, O. Mersmann, T. Tu\v{s}ar, and D. Brockhoff, ``COCO: A platform for comparing continuous optimizers in a black-box setting,'' \textit{Optimization Methods and Software}, vol. 36, no. 1, pp. 114--144, 2021.
+
+\bibitem{demsar2006statistical} J. Dem\v{s}ar, ``Statistical comparisons of classifiers over multiple data sets,'' \textit{J. Mach. Learn. Res.}, vol. 7, pp. 1--30, 2006.
+
+\bibitem{blackard1999comparative} J. A. Blackard and D. J. Dean, ``Comparative accuracies of artificial neural networks and discriminant analysis in predicting forest cover types from cartographic variables,'' \textit{Computers and Electronics in Agriculture}, vol. 24, no. 3, pp. 131--151, 1999.
+
+\bibitem{baldi2014searching} P. Baldi, P. Sadowski, and D. Whiteson, ``Searching for exotic particles in high-energy physics with deep learning,'' \textit{Nature Communications}, vol. 5, art. no. 4308, 2014.
+
+\bibitem{breiman2001random} L. Breiman, ``Random forests,'' \textit{Machine Learning}, vol. 45, no. 1, pp. 5--32, 2001.
+
+\bibitem{geurts2006extremely} P. Geurts, D. Ernst, and L. Wehenkel, ``Extremely randomized trees,'' \textit{Machine Learning}, vol. 63, no. 1, pp. 3--42, 2006.
 
 \item[] \textbf{Conference Papers}
 
 \bibitem{akiba2019optuna} T. Akiba, S. Sano, T. Yanase, T. Ohta, and M. Koyama, ``Optuna: A next-generation hyperparameter optimization framework,'' in \textit{Proc. 25th ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, 2019, pp. 2623--2631.
 
-\bibitem{wang2021flaml} C. Wang, Q. Wu, M. Weimer, and E. Zhu, ``FLAML: A fast and lightweight AutoML library,'' in \textit{Proc. Machine Learning and Systems (MLSys)}, vol. 3, 2021, pp. 434--447.
-
-\bibitem{ledell2020h2o} E. LeDell and S. Poirier, ``H2O AutoML: Scalable automatic machine learning,'' in \textit{7th ICML Workshop on Automated Machine Learning}, 2020.
-
 \bibitem{kennedy1995particle} J. Kennedy and R. Eberhart, ``Particle swarm optimization,'' in \textit{Proc. ICNN'95 Int. Conf. Neural Networks}, vol. 4, 1995, pp. 1942--1948.
 
-\bibitem{kohavi1996scaling} R. Kohavi, ``Scaling up the accuracy of naive-Bayes classifiers: A decision-tree hybrid,'' in \textit{Proc. 2nd Int. Conf. Knowledge Discovery and Data Mining (KDD)}, 1996, pp. 202--207.
+\bibitem{schneider2025overtuning} L. Schneider, B. Bischl, and M. Feurer, ``Overtuning in hyperparameter optimization,'' in \textit{Proc. 4th Int. Conf. Automated Machine Learning (AutoML)}, 2025; arXiv:2506.19540.
 
-\bibitem{bergstra2011algorithms} J. Bergstra, R. Bardenet, Y. Bengio, and B. K{\'e}gl, ``Algorithms for hyper-parameter optimization,'' in \textit{Advances in Neural Information Processing Systems}, vol. 24, 2011.
+\bibitem{pfisterer2022yahpo} F. Pfisterer, L. Schneider, J. Moosbauer, M. Binder, and B. Bischl, ``YAHPO Gym -- An efficient multi-objective multi-fidelity benchmark for hyperparameter optimization,'' in \textit{Proc. 1st Int. Conf. Automated Machine Learning (AutoML)}, PMLR vol. 188, 2022.
 
-\bibitem{chen2016xgboost} T. Chen and C. Guestrin, ``XGBoost: A scalable tree boosting system,'' in \textit{Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, 2016, pp. 785--794.
+\bibitem{thornton2013autoweka} C. Thornton, F. Hutter, H. H. Hoos, and K. Leyton-Brown, ``Auto-WEKA: Combined selection and hyperparameter optimization of classification algorithms,'' in \textit{Proc. 19th ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, 2013, pp. 847--855.
 
 \bibitem{hutter2011sequential} F. Hutter, H. H. Hoos, and K. Leyton-Brown, ``Sequential model-based optimization for general algorithm configuration,'' in \textit{Learning and Intelligent Optimization (LION 5)}, LNCS vol. 6683. Berlin: Springer, 2011, pp. 507--523.
 
-\bibitem{balef2025cash} A. Rezaei Balef, C. Vernade, and K. Eggensperger, ``Put CASH on bandits: A max K-armed problem for automated machine learning,'' in \textit{Advances in Neural Information Processing Systems}, vol. 38, 2025; arXiv:2505.05226.
+\bibitem{bergstra2011algorithms} J. Bergstra, R. Bardenet, Y. Bengio, and B. K{\'e}gl, ``Algorithms for hyper-parameter optimization,'' in \textit{Advances in Neural Information Processing Systems}, vol. 24, 2011.
 
-\bibitem{schneider2025overtuning} L. Schneider, B. Bischl, and M. Feurer, ``Overtuning in hyperparameter optimization,'' in \textit{Proc. 4th Int. Conf. Automated Machine Learning (AutoML)}, 2025; arXiv:2506.19540.
+\bibitem{balef2025cash} A. Rezaei Balef, C. Vernade, and K. Eggensperger, ``Put CASH on bandits: A max K-armed problem for automated machine learning,'' in \textit{Advances in Neural Information Processing Systems}, vol. 38, 2025; arXiv:2505.05226.
 
 \bibitem{nagler2024reshuffling} T. Nagler, L. Schneider, B. Bischl, and M. Feurer, ``Reshuffling resampling splits can improve generalization of hyperparameter optimization,'' in \textit{Advances in Neural Information Processing Systems}, vol. 37, 2024.
 
 \bibitem{erickson2025tabarena} N. Erickson \textit{et al.}, ``TabArena: A living benchmark for machine learning on tabular data,'' in \textit{Advances in Neural Information Processing Systems (Datasets and Benchmarks Track)}, vol. 38, 2025; arXiv:2506.16791.
 
-\bibitem{thornton2013autoweka} C. Thornton, F. Hutter, H. H. Hoos, and K. Leyton-Brown, ``Auto-WEKA: Combined selection and hyperparameter optimization of classification algorithms,'' in \textit{Proc. 19th ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, 2013, pp. 847--855.
+\bibitem{chen2016xgboost} T. Chen and C. Guestrin, ``XGBoost: A scalable tree boosting system,'' in \textit{Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, 2016, pp. 785--794.
 
 \bibitem{ke2017lightgbm} G. Ke \textit{et al.}, ``LightGBM: A highly efficient gradient boosting decision tree,'' in \textit{Advances in Neural Information Processing Systems}, vol. 30, 2017, pp. 3146--3154.
 
 \bibitem{paszke2019pytorch} A. Paszke \textit{et al.}, ``PyTorch: An imperative style, high-performance deep learning library,'' in \textit{Advances in Neural Information Processing Systems}, vol. 32, 2019, pp. 8024--8035.
 
-\bibitem{zoph2016neural} B. Zoph and Q. V. Le, ``Neural architecture search with reinforcement learning,'' in \textit{Proc. Int. Conf. Learning Representations (ICLR)}, 2017.
+\bibitem{wang2021flaml} C. Wang, Q. Wu, M. Weimer, and E. Zhu, ``FLAML: A fast and lightweight AutoML library,'' in \textit{Proc. Machine Learning and Systems (MLSys)}, vol. 3, 2021, pp. 434--447.
+
+\bibitem{binder2020collecting} M. Binder, F. Pfisterer, and B. Bischl, ``Collecting empirical data about hyperparameters for data driven AutoML,'' in \textit{7th ICML Workshop on Automated Machine Learning}, 2020.
+
+\bibitem{kohavi1996scaling} R. Kohavi, ``Scaling up the accuracy of naive-Bayes classifiers: A decision-tree hybrid,'' in \textit{Proc. 2nd Int. Conf. Knowledge Discovery and Data Mining (KDD)}, 1996, pp. 202--207.
 
 \item[] \textbf{Books and Book Chapters}
 
 \bibitem{holland1975adaptation} J. H. Holland, \textit{Adaptation in Natural and Artificial Systems}. Ann Arbor, MI: Univ. of Michigan Press, 1975.
 
 \bibitem{feurer2019hyperparameter} M. Feurer and F. Hutter, ``Hyperparameter optimization,'' in \textit{Automated Machine Learning: Methods, Systems, Challenges}, F. Hutter, L. Kotthoff, and J. Vanschoren, Eds. Cham: Springer, 2019, pp. 3--33.
+
+\item[] \textbf{Datasets}
+
+\bibitem{cattral2007poker} R. Cattral and F. Oppacher, ``Poker Hand,'' UCI Machine Learning Repository, 2007, doi:10.24432/C5KW38.
 
 \item[] \textbf{Preprints}
 
