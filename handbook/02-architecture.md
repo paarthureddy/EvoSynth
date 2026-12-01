@@ -70,6 +70,7 @@ EvoSynth/
 ├── tools/screen_tasks.py        # Screens benchmark tasks (drops saturated ones) (v3)
 ├── tools/make_results_v3_chapter.py  # Generates handbook chapter 08b from results_v3/
 ├── tools/export_splits.py       # Exports the exact dataset splits (EvoSynth-Bench release)
+├── tools/export_bench_release.py  # Copies results_v3/ into an EvoSynth-Bench release (no model.pkl, no local paths)
 ├── results/                     # v2 runs, frozen (FROZEN.md); archive/ holds the v1 panel-review results
 ├── results_v3/                  # v3 runs (default --results-dir): bench/, search/, baselines/, summary/, ablation/, confirm/, comparison/, REPORT.md
 ├── dashboard/                   # React 19 + Vite 8 + Tailwind 4 live dashboard (src/App.jsx)

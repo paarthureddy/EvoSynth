@@ -13,7 +13,7 @@ The `paper/` folder holds:
 
 **Status.** All three documents describe v3 and report the v3 results ([08b](08b-results-v3.md)): the surrogate benchmark (12 tasks × 5 seeds, 18 methods) as the main evidence, the replication on fresh seeds, and the real-data case study on four datasets. They make the same claims with the same numbers. The wording each claim may use, and the wordings the evidence does not support, are fixed in `plans/paper-notes.md` (Phase 8.1). The v2 versions (Covertype and Adult, one seed) are in git history. Build any of them with `latexmk -pdf <file>.tex` inside `paper/`, or upload the folder to Overleaf.
 
-The Zenodo record (EvoSynth-Bench) is at **v2.1.0**: the real datasets' exact test / search / train row indices, a loader, and the v2 run records. A new version with the v3 results is the last step of Phase 8.
+The Zenodo record (EvoSynth-Bench, concept DOI 10.5281/zenodo.23645119) is at **v3.0.0** (doi:10.5281/zenodo.24728489, 2 December 2026): the real datasets' exact test / search / train row indices, a loader, the v2 run records, and all v3 runs in `results/v3/` (everything in `results_v3/` except the `model.pkl` checkpoints, with local paths replaced by `.`). It was made with `tools/export_bench_release.py` and uploaded as one `.tar.xz` archive.
 
 ---
 

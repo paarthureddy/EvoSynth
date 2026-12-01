@@ -17,7 +17,7 @@
 | Documentation site | [evosynth-2027.github.io/evosynth-docs](https://evosynth-2027.github.io/evosynth-docs/) |
 | Results report (v3) | [results_v3/REPORT.md](results_v3/REPORT.md) · every table and how it was produced: [handbook/08b-results-v3.md](handbook/08b-results-v3.md) |
 | Paper, review report and slides (LaTeX) | [paper/](paper/README.md) |
-| Real-data splits and v2 run records (EvoSynth-Bench) | Zenodo [10.5281/zenodo.23645119](https://doi.org/10.5281/zenodo.23645119) · [GitHub](https://github.com/laddasiddharth/EvoSynth-Bench) |
+| Real-data splits and the v2 and v3 run records (EvoSynth-Bench v3.0.0) | Zenodo [10.5281/zenodo.23645119](https://doi.org/10.5281/zenodo.23645119) (all versions; v3.0.0: [10.5281/zenodo.24728489](https://doi.org/10.5281/zenodo.24728489)) · [GitHub](https://github.com/laddasiddharth/EvoSynth-Bench) |
 | Every command | [docs/guide/commands.md](docs/guide/commands.md) |
 | Project handbook | [handbook/](handbook/README.md), starting with [01-overview.md](handbook/01-overview.md) |
 

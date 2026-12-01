@@ -15,4 +15,5 @@ full settings, so every result can be traced to the settings that produced it.
 | `comparison/` | `evosynth compare` (results/ vs results_v3/) |
 
 Committed: `manifest.json`, `result.json`, `summary/`, `comparison/` and this README. Logs, events,
-population CSVs and checkpoints stay local (they go to the next Zenodo version).
+population CSVs and checkpoints stay local. Everything except the `model.pkl` checkpoints is published in
+EvoSynth-Bench v3.0.0 (doi:10.5281/zenodo.24728489), made with `tools/export_bench_release.py`.
