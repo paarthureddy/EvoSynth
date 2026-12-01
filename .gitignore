@@ -63,6 +63,7 @@ results/archive/**/csv/
 results_v3/**
 !results_v3/**/
 !results_v3/README.md
+!results_v3/REPORT.md
 !results_v3/**/manifest.json
 !results_v3/**/result.json
 !results_v3/**/summary/**

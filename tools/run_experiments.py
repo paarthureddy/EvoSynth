@@ -84,6 +84,9 @@ REAL_VARIANTS = {
     "cost": ["bandit.reward=composite_per_cost"],          # the new EvoSynth default (user, 2026-11-30)
     "shared": ["engine.population_mode=shared"],
     "nofe": ['search_space.tabular.fe_strategies=["none"]'],
+    # one evaluation thread, like Random Search / Optuna / NGOpt, so wall-clock search time is comparable
+    # (Phase 7 limitation; same settings as "cost" otherwise, so the selected model should be identical)
+    "cost_seq": ["bandit.reward=composite_per_cost", "run.max_workers=1"],
 }
 
 
