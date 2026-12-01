@@ -1,0 +1,142 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_1493",
+  "variant": "cost",
+  "seed": 0,
+  "task": "xgboost_1493",
+  "scenario": "rbv2_xgboost",
+  "instance": "1493",
+  "method": "evosynth",
+  "overrides": [
+    "bandit.reward=composite_per_cost"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 4.56,
+  "evals_used": 500,
+  "selected_score": 101.0755,
+  "selected_test": 100.0,
+  "best_test_evaluated": 100.0,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 183599.29,
+  "incumbents": [
+    [
+      1,
+      -0.1036,
+      0.0002,
+      18.39
+    ],
+    [
+      2,
+      32.4757,
+      31.9676,
+      41.16
+    ],
+    [
+      14,
+      32.5049,
+      32.4773,
+      6359.11
+    ],
+    [
+      16,
+      52.8489,
+      53.1693,
+      8407.96
+    ],
+    [
+      28,
+      79.2825,
+      79.3068,
+      10896.94
+    ],
+    [
+      34,
+      99.1887,
+      99.0499,
+      13657.19
+    ],
+    [
+      40,
+      100.0834,
+      100.0,
+      14061.94
+    ],
+    [
+      42,
+      100.3194,
+      100.0,
+      14123.62
+    ],
+    [
+      91,
+      100.5822,
+      100.0,
+      44248.9
+    ],
+    [
+      102,
+      100.603,
+      100.0,
+      45763.4
+    ],
+    [
+      108,
+      100.7153,
+      100.0,
+      47500.89
+    ],
+    [
+      122,
+      100.7345,
+      100.0,
+      53137.87
+    ],
+    [
+      202,
+      100.7951,
+      100.0,
+      78062.32
+    ],
+    [
+      236,
+      100.8778,
+      100.0,
+      88223.44
+    ],
+    [
+      278,
+      100.917,
+      100.0,
+      106741.39
+    ],
+    [
+      308,
+      100.969,
+      100.0,
+      119762.37
+    ],
+    [
+      441,
+      101.0755,
+      100.0,
+      157890.1
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 100.0,
+  "confirm_cost": 197.26,
+  "selected_search_rank": 3,
+  "winning_algorithm": "T2_DE",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Swap",
+    "Elite Sharing",
+    "Elite Sharing",
+    "Elite Sharing"
+  ]
+}

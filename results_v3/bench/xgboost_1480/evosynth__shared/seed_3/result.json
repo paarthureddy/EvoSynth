@@ -1,0 +1,154 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_1480",
+  "variant": "shared",
+  "seed": 3,
+  "task": "xgboost_1480",
+  "scenario": "rbv2_xgboost",
+  "instance": "1480",
+  "method": "evosynth",
+  "overrides": [
+    "engine.population_mode=shared"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 1.41,
+  "evals_used": 500,
+  "selected_score": 78.4667,
+  "selected_test": 77.9838,
+  "best_test_evaluated": 77.9838,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 1043.7,
+  "incumbents": [
+    [
+      1,
+      67.7848,
+      68.6323,
+      1.41
+    ],
+    [
+      2,
+      70.987,
+      71.2081,
+      4.01
+    ],
+    [
+      4,
+      74.862,
+      75.0551,
+      8.65
+    ],
+    [
+      35,
+      75.0414,
+      74.9912,
+      105.89
+    ],
+    [
+      51,
+      75.0455,
+      74.976,
+      136.09
+    ],
+    [
+      83,
+      75.5991,
+      75.3012,
+      243.7
+    ],
+    [
+      118,
+      76.0568,
+      75.8166,
+      311.61
+    ],
+    [
+      136,
+      76.3399,
+      76.327,
+      334.78
+    ],
+    [
+      164,
+      76.427,
+      75.6089,
+      572.33
+    ],
+    [
+      167,
+      76.5633,
+      76.25,
+      576.03
+    ],
+    [
+      181,
+      76.7193,
+      76.5223,
+      599.92
+    ],
+    [
+      204,
+      77.2782,
+      76.8942,
+      645.14
+    ],
+    [
+      219,
+      77.3902,
+      77.3138,
+      669.95
+    ],
+    [
+      281,
+      77.9517,
+      76.9234,
+      753.3
+    ],
+    [
+      334,
+      78.0351,
+      77.7444,
+      848.03
+    ],
+    [
+      374,
+      78.237,
+      77.5324,
+      907.4
+    ],
+    [
+      409,
+      78.4593,
+      77.7109,
+      950.52
+    ],
+    [
+      441,
+      78.4599,
+      77.8192,
+      985.85
+    ],
+    [
+      492,
+      78.4667,
+      77.9838,
+      1036.47
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 77.9838,
+  "confirm_cost": 11.33,
+  "selected_search_rank": 1,
+  "winning_algorithm": "S_PSO",
+  "population_mode": "shared",
+  "decisions": [],
+  "evals_by_algorithm": {
+    "GA": 127,
+    "PSO": 143,
+    "DE": 97,
+    "CMAES": 93
+  }
+}

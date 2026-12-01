@@ -13,6 +13,7 @@ results/<experiment>/<dataset>/<variant>/seed_<k>/ and writes results/summary/:
   convergence/<experiment>_<dataset>_<variant>.csv   best-so-far score after each evaluation,
                            mean and std over seeds (from population.csv), and the ablation curves
                            at their scoring marks
+  bench_*                  surrogate benchmark statistics, if <root>/bench/ exists (experiments/stats.py)
 
 Nothing is typed in by hand: re-running this after new runs regenerates every table.
 """
@@ -24,7 +25,7 @@ from pathlib import Path
 
 import numpy as np
 
-from evosynth.paths import RESULTS_DIR
+from evosynth.paths import RESULTS_DIR, assert_writable
 
 
 def _runs(root, experiment):
@@ -75,14 +76,16 @@ def _write(path_md, path_csv, title, header, rows, note=""):
 def _main_table(root):
     groups = defaultdict(lambda: defaultdict(list))   # (dataset, method) -> field -> values
 
-    def add(dataset, method, seed, metric, score, inference=None):
+    def add(dataset, method, seed, metric, score, inference=None, search_seconds=None):
         g = groups[(dataset, method)]
         g["seeds"].append(seed); g["score"].append(score); g["metric"].append(metric)
+        g["search_s"].append(search_seconds)
         g["ms"].append((inference or {}).get("single_row_ms")); g["mb"].append((inference or {}).get("model_mb"))
 
     for d, v, seed, r, _ in _runs(root, "search"):
         if r.get("refit") and "test_score" in r["refit"]:
-            add(d, f"EvoSynth ({v})", seed, r["metric"], r["refit"]["test_score"], r["refit"].get("inference"))
+            add(d, f"EvoSynth ({v})", seed, r["metric"], r["refit"]["test_score"], r["refit"].get("inference"),
+                r.get("search_seconds"))
     for d, v, seed, r, _ in _runs(root, "scaling"):
         if "test_score" in r:
             add(d, f"EvoSynth scale ({v})", seed, r["metric"], r["test_score"], r.get("inference"))
@@ -92,17 +95,19 @@ def _main_table(root):
                 add(d, f"Default {m}", seed, r["metric"], mr["test_score"], mr.get("inference"))
         elif "test_score" in r:
             inf = r.get("inference") if isinstance(r.get("inference"), dict) and "error" not in r.get("inference", {}) else None
-            add(d, {"random_search": "Random Search", "optuna_tpe": "Optuna TPE", "flaml": "FLAML"}.get(v, v),
-                seed, r["metric"], r["test_score"], inf)
+            add(d, {"random_search": "Random Search", "optuna_tpe": "Optuna TPE", "flaml": "FLAML",
+                  "ng_ngopt": "Nevergrad NGOpt"}.get(v, v),
+                seed, r["metric"], r["test_score"], inf, r.get("search_seconds"))
 
     rows = []
     for (d, method), g in sorted(groups.items()):
         m, s, n = _stat(g["score"])
-        ms, _, _ = _stat(g["ms"]); mb, _, _ = _stat(g["mb"])
+        ms, _, _ = _stat(g["ms"]); mb, _, _ = _stat(g["mb"]); ss, _, _ = _stat(g["search_s"])
         rows.append({"dataset": d, "method": method, "metric": g["metric"][0], "test_mean": round(m, 4),
                      "test_std": round(s, 4), "n_seeds": n, "seeds": " ".join(map(str, sorted(g["seeds"]))),
                      "test": _pm(m, s, n), "single_row_ms": "-" if ms is None else round(ms, 3),
-                     "model_mb": "-" if mb is None else round(mb, 2)})
+                     "model_mb": "-" if mb is None else round(mb, 2),
+                     "search_s": "-" if ss is None else round(ss, 1)})
     return rows
 
 
@@ -156,6 +161,7 @@ def _convergence(root, out_dir):
 
 def build_summary(results_dir=None):
     root = Path(results_dir or RESULTS_DIR)
+    assert_writable(root)
     out = root / "summary"
     (out / "convergence").mkdir(parents=True, exist_ok=True)
 
@@ -197,6 +203,10 @@ def build_summary(results_dir=None):
             ("n_seeds", "Seeds")], nas_rows)
 
     conv = _convergence(root, out / "convergence")
+    bench_rows = 0
+    if (root / "bench").exists():                      # surrogate benchmark statistics (to-do Phase 2)
+        from evosynth.experiments.stats import build_bench_stats
+        bench_rows = build_bench_stats(root, out)
     print(f"  [SUMMARY] {len(main)} method rows, {len(abl)} ablation rows, {len(nas_rows)} NAS rows, "
-          f"{len(conv)} convergence curves -> {out}")
+          f"{len(conv)} convergence curves, {bench_rows} bench method rows -> {out}")
     return out

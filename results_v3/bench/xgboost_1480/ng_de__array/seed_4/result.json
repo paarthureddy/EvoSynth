@@ -1,0 +1,118 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_1480",
+  "variant": "array",
+  "seed": 4,
+  "task": "xgboost_1480",
+  "scenario": "rbv2_xgboost",
+  "instance": "1480",
+  "method": "ng_de",
+  "overrides": [
+    "optimizers.nevergrad.parametrization=array"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 2.67,
+  "evals_used": 500,
+  "selected_score": 77.3559,
+  "selected_test": 77.0799,
+  "best_test_evaluated": 77.2027,
+  "overtuning": 0.0478,
+  "relative_overtuning": 0.0078,
+  "total_cost": 2523.42,
+  "incumbents": [
+    [
+      1,
+      70.3931,
+      70.5621,
+      1.09
+    ],
+    [
+      2,
+      74.4387,
+      74.5057,
+      2.39
+    ],
+    [
+      5,
+      74.8514,
+      74.847,
+      5.77
+    ],
+    [
+      6,
+      74.9929,
+      74.3659,
+      6.85
+    ],
+    [
+      92,
+      75.9246,
+      75.2923,
+      239.65
+    ],
+    [
+      150,
+      76.0496,
+      75.9435,
+      489.84
+    ],
+    [
+      250,
+      76.0832,
+      75.8796,
+      1021.44
+    ],
+    [
+      270,
+      76.0958,
+      76.1814,
+      1125.17
+    ],
+    [
+      280,
+      76.1445,
+      75.544,
+      1156.72
+    ],
+    [
+      291,
+      76.4847,
+      76.2137,
+      1226.04
+    ],
+    [
+      312,
+      76.7336,
+      76.2307,
+      1350.57
+    ],
+    [
+      360,
+      76.9963,
+      76.2731,
+      1684.41
+    ],
+    [
+      375,
+      77.0712,
+      76.6694,
+      1750.9
+    ],
+    [
+      405,
+      77.3559,
+      76.6216,
+      1923.74
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 76.6216,
+  "confirm_cost": 67.33,
+  "selected_search_rank": 4,
+  "nevergrad_optimizer": "TwoPointsDE",
+  "ngopt_choice": null,
+  "nevergrad_parametrization": "array"
+}

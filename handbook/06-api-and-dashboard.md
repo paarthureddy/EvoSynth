@@ -152,7 +152,7 @@ The `composite` event is received but has no handler, so it is ignored. The init
 - **Long-form documents in `docs/research/`:**
   - `comparative_analysis.md` (published as the Comparative Analysis page);
   - `AutoML_Relevant_Papers.txt`.
-- **This handbook and the panel-defense guide** live outside `docs/` (top-level `handbook/`), because the docs site is the official submitted website. They are shared separately as an HTML page.
+- **This handbook** lives outside `docs/` (top-level `handbook/`), because the docs site is the official submitted website. It is shared separately as an HTML page, in a full and a faculty edition.
 
   Their content is covered in files 09–11 of this folder.
 

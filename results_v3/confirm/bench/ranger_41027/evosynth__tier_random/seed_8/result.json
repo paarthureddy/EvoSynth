@@ -1,0 +1,148 @@
+{
+  "experiment": "bench",
+  "dataset": "ranger_41027",
+  "variant": "tier_random",
+  "seed": 8,
+  "task": "ranger_41027",
+  "scenario": "rbv2_ranger",
+  "instance": "41027",
+  "method": "evosynth",
+  "overrides": [
+    "engine.tier_split=random"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 5.72,
+  "evals_used": 500,
+  "selected_score": 87.9157,
+  "selected_test": 87.2456,
+  "best_test_evaluated": 87.508,
+  "overtuning": 0.1094,
+  "relative_overtuning": 0.0199,
+  "total_cost": 11616.52,
+  "incumbents": [
+    [
+      1,
+      81.7546,
+      81.8448,
+      18.0
+    ],
+    [
+      2,
+      82.596,
+      82.8335,
+      65.14
+    ],
+    [
+      14,
+      83.0391,
+      82.206,
+      670.48
+    ],
+    [
+      17,
+      83.1752,
+      83.1023,
+      794.25
+    ],
+    [
+      21,
+      83.999,
+      84.0847,
+      986.73
+    ],
+    [
+      22,
+      84.1554,
+      84.4316,
+      1027.78
+    ],
+    [
+      33,
+      84.186,
+      84.2943,
+      1510.32
+    ],
+    [
+      38,
+      84.3434,
+      84.8155,
+      1666.68
+    ],
+    [
+      42,
+      84.3439,
+      84.3279,
+      1837.24
+    ],
+    [
+      44,
+      86.3522,
+      85.9016,
+      1874.79
+    ],
+    [
+      157,
+      86.4851,
+      85.8699,
+      4659.3
+    ],
+    [
+      217,
+      86.6521,
+      85.6228,
+      5857.99
+    ],
+    [
+      249,
+      87.411,
+      87.355,
+      6526.52
+    ],
+    [
+      329,
+      87.4448,
+      87.2526,
+      8231.58
+    ],
+    [
+      342,
+      87.4655,
+      87.149,
+      8431.95
+    ],
+    [
+      421,
+      87.585,
+      87.3088,
+      9937.8
+    ],
+    [
+      464,
+      87.7125,
+      86.9744,
+      10819.17
+    ],
+    [
+      490,
+      87.9157,
+      87.2456,
+      11471.65
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 87.2456,
+  "confirm_cost": 242.71,
+  "selected_search_rank": 1,
+  "winning_algorithm": "T2_PSO",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Elite Sharing",
+    "Elite Sharing",
+    "Swap",
+    "Elite Sharing"
+  ]
+}

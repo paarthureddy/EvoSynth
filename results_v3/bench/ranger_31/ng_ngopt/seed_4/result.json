@@ -1,0 +1,86 @@
+{
+  "experiment": "bench",
+  "dataset": "ranger_31",
+  "variant": "default",
+  "seed": 4,
+  "task": "ranger_31",
+  "scenario": "rbv2_ranger",
+  "instance": "31",
+  "method": "ng_ngopt",
+  "overrides": [],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 45.49,
+  "evals_used": 500,
+  "selected_score": 76.4111,
+  "selected_test": 76.1416,
+  "best_test_evaluated": 76.1446,
+  "overtuning": 0.1987,
+  "relative_overtuning": 0.0683,
+  "total_cost": 4656.58,
+  "incumbents": [
+    [
+      1,
+      73.2134,
+      73.232,
+      4.08
+    ],
+    [
+      2,
+      73.9796,
+      73.7656,
+      9.17
+    ],
+    [
+      6,
+      75.1659,
+      75.2104,
+      24.49
+    ],
+    [
+      43,
+      75.4036,
+      75.2186,
+      171.2
+    ],
+    [
+      92,
+      75.8563,
+      75.582,
+      392.55
+    ],
+    [
+      108,
+      76.0245,
+      75.4303,
+      482.96
+    ],
+    [
+      318,
+      76.1151,
+      76.1416,
+      1634.81
+    ],
+    [
+      343,
+      76.2273,
+      75.8612,
+      1914.42
+    ],
+    [
+      385,
+      76.4111,
+      75.9429,
+      2498.65
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 75.9429,
+  "confirm_cost": 293.97,
+  "selected_search_rank": 5,
+  "nevergrad_optimizer": "NGOpt",
+  "ngopt_choice": "DiscreteBSOOnePlusOne",
+  "nevergrad_parametrization": "typed"
+}

@@ -1,0 +1,141 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_40982",
+  "variant": "w_diversity_down",
+  "seed": 1,
+  "task": "xgboost_40982",
+  "scenario": "rbv2_xgboost",
+  "instance": "40982",
+  "method": "evosynth",
+  "overrides": [
+    "composite.fitness=0.326471",
+    "composite.speed=0.272059",
+    "composite.efficiency=0.163235",
+    "composite.diversity=0.075000",
+    "composite.trend=0.163235"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 2.32,
+  "evals_used": 500,
+  "selected_score": 87.8802,
+  "selected_test": 87.8175,
+  "best_test_evaluated": 87.8746,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 115413.88,
+  "incumbents": [
+    [
+      1,
+      50.1474,
+      50.2967,
+      6.89
+    ],
+    [
+      2,
+      55.4574,
+      55.0361,
+      13.92
+    ],
+    [
+      4,
+      74.5498,
+      74.3957,
+      20.65
+    ],
+    [
+      5,
+      79.2352,
+      79.6324,
+      33.5
+    ],
+    [
+      12,
+      81.21,
+      81.307,
+      70.6
+    ],
+    [
+      18,
+      83.5168,
+      83.0723,
+      125.33
+    ],
+    [
+      45,
+      83.8271,
+      83.078,
+      489.57
+    ],
+    [
+      200,
+      84.0428,
+      84.4553,
+      18607.18
+    ],
+    [
+      235,
+      84.442,
+      84.1413,
+      26949.47
+    ],
+    [
+      258,
+      85.1103,
+      84.8927,
+      27768.28
+    ],
+    [
+      274,
+      85.146,
+      84.5895,
+      30542.71
+    ],
+    [
+      275,
+      85.2218,
+      84.3676,
+      30548.05
+    ],
+    [
+      285,
+      86.5727,
+      86.118,
+      33632.24
+    ],
+    [
+      287,
+      86.899,
+      86.3192,
+      33744.86
+    ],
+    [
+      403,
+      86.9483,
+      86.5123,
+      71131.46
+    ],
+    [
+      430,
+      87.8802,
+      87.8217,
+      88785.72
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 87.8217,
+  "confirm_cost": 13517.67,
+  "selected_search_rank": 2,
+  "winning_algorithm": "T2_CMAES",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Swap",
+    "Elite Sharing",
+    "Elite Sharing",
+    "Swap",
+    "Elite Sharing"
+  ]
+}

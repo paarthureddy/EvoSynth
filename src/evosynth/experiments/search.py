@@ -43,14 +43,15 @@ def _run_search(run, dataset, mode_label, subsample, refit):
     # 2. Real-world evaluator
     evaluator = TabularEvaluator(dataset, subsample_size=n)
     # 3. Dynamic Multi-Armed Bandit Meta-Optimizer (budget, pop_size, t1_iters, k_iters from [engine])
-    optimizer = DynamicOptimizer(search_space=space, evaluator=evaluator,
-                                 population_csv=run.file("population.csv"))
+    from evosynth.experiments.selection import confirm_best, raw_best_report, search_budget
+    from evosynth.engine.shared import make_controller          # islands or shared ([engine] population_mode)
+    optimizer = make_controller(space, evaluator, budget=search_budget(s.engine.budget),
+                                population_csv=run.file("population.csv"))
     t0 = time.time()
     best = optimizer.run()
     search_seconds = round(time.time() - t0, 2)
 
     # 4. Confirm before select (Phase 3.7): re-score the top configurations with more folds
-    from evosynth.experiments.selection import confirm_best
     selected, selected_cfg, confirmation = confirm_best(evaluator, optimizer.evaluated, space)
     metric = evaluator.metric
     result = {
@@ -67,6 +68,7 @@ def _run_search(run, dataset, mode_label, subsample, refit):
     }
 
     if not refit:
+        result["selection"] = raw_best_report(optimizer.evaluated, space, selected_cfg, None, None)
         run.write_result(result)
         return selected
 
@@ -101,5 +103,9 @@ def _run_search(run, dataset, mode_label, subsample, refit):
         print(f"  Refit skipped: {e}")
         result["refit"] = {"error": f"{type(e).__name__}: {e}"}
 
+    from evosynth.models.refit import refit_and_score
+    result["selection"] = raw_best_report(
+        optimizer.evaluated, space, selected_cfg, (result["refit"] or {}).get("test_score"),
+        lambda cfg: refit_and_score(cfg, dataset=dataset, verbose=False)["test_score"])
     run.write_result(result)
     return selected

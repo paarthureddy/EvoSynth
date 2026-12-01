@@ -1,0 +1,136 @@
+{
+  "experiment": "bench",
+  "dataset": "super_14",
+  "variant": "shared",
+  "seed": 0,
+  "task": "super_14",
+  "scenario": "rbv2_super",
+  "instance": "14",
+  "method": "evosynth",
+  "overrides": [
+    "engine.population_mode=shared"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 13.43,
+  "evals_used": 500,
+  "selected_score": 89.8381,
+  "selected_test": 88.6154,
+  "best_test_evaluated": 88.719,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 3613.71,
+  "incumbents": [
+    [
+      1,
+      17.8126,
+      17.7605,
+      7.5
+    ],
+    [
+      3,
+      20.4873,
+      20.4711,
+      28.32
+    ],
+    [
+      4,
+      23.823,
+      23.5286,
+      38.25
+    ],
+    [
+      5,
+      86.6901,
+      86.2885,
+      41.09
+    ],
+    [
+      54,
+      86.8457,
+      87.0444,
+      1799.81
+    ],
+    [
+      87,
+      87.311,
+      87.169,
+      2138.27
+    ],
+    [
+      92,
+      87.8746,
+      87.75,
+      2167.47
+    ],
+    [
+      134,
+      87.9217,
+      87.7432,
+      2365.95
+    ],
+    [
+      171,
+      88.2273,
+      87.7316,
+      2592.23
+    ],
+    [
+      180,
+      88.2283,
+      88.4199,
+      2613.6
+    ],
+    [
+      207,
+      88.281,
+      87.6717,
+      2708.74
+    ],
+    [
+      212,
+      88.9121,
+      88.3288,
+      2723.52
+    ],
+    [
+      214,
+      88.9535,
+      88.2231,
+      2728.33
+    ],
+    [
+      249,
+      89.0703,
+      88.6725,
+      2825.79
+    ],
+    [
+      328,
+      89.2079,
+      88.5226,
+      3083.6
+    ],
+    [
+      367,
+      89.8381,
+      88.6991,
+      3203.11
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 88.6991,
+  "confirm_cost": 37.04,
+  "selected_search_rank": 5,
+  "winning_algorithm": "S_GA",
+  "population_mode": "shared",
+  "decisions": [],
+  "evals_by_algorithm": {
+    "GA": 121,
+    "PSO": 138,
+    "DE": 107,
+    "CMAES": 94
+  }
+}

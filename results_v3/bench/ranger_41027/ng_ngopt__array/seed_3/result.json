@@ -1,0 +1,130 @@
+{
+  "experiment": "bench",
+  "dataset": "ranger_41027",
+  "variant": "array",
+  "seed": 3,
+  "task": "ranger_41027",
+  "scenario": "rbv2_ranger",
+  "instance": "41027",
+  "method": "ng_ngopt",
+  "overrides": [
+    "optimizers.nevergrad.parametrization=array"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 53.3,
+  "evals_used": 500,
+  "selected_score": 88.3286,
+  "selected_test": 87.4192,
+  "best_test_evaluated": 87.5224,
+  "overtuning": 0.027,
+  "relative_overtuning": 0.0042,
+  "total_cost": 12330.56,
+  "incumbents": [
+    [
+      1,
+      80.9003,
+      80.9719,
+      19.03
+    ],
+    [
+      2,
+      81.3454,
+      81.6225,
+      24.67
+    ],
+    [
+      3,
+      82.8346,
+      82.5499,
+      51.74
+    ],
+    [
+      9,
+      83.3935,
+      83.7331,
+      309.16
+    ],
+    [
+      11,
+      84.6001,
+      84.5708,
+      391.26
+    ],
+    [
+      18,
+      84.7999,
+      84.3175,
+      615.77
+    ],
+    [
+      21,
+      85.1224,
+      84.994,
+      694.92
+    ],
+    [
+      41,
+      85.7248,
+      85.9939,
+      1438.29
+    ],
+    [
+      46,
+      86.9885,
+      86.7923,
+      1604.06
+    ],
+    [
+      108,
+      87.0978,
+      86.824,
+      3591.65
+    ],
+    [
+      119,
+      87.2923,
+      86.3469,
+      4029.53
+    ],
+    [
+      262,
+      87.3126,
+      86.9895,
+      7628.09
+    ],
+    [
+      271,
+      87.8068,
+      86.9935,
+      7806.22
+    ],
+    [
+      306,
+      87.8791,
+      87.3807,
+      8391.51
+    ],
+    [
+      360,
+      88.1206,
+      87.2634,
+      9247.01
+    ],
+    [
+      399,
+      88.3286,
+      87.3537,
+      10197.68
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 87.3537,
+  "confirm_cost": 243.36,
+  "selected_search_rank": 2,
+  "nevergrad_optimizer": "NGOpt",
+  "ngopt_choice": "ParametrizedMetaModel(multivariate_optimizer=CmaFmin2)",
+  "nevergrad_parametrization": "array"
+}

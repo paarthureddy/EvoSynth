@@ -52,7 +52,7 @@ def build_model(params, phase="search", xgb_eval_metric="mlogloss", settings=Non
             n_estimators=n_est if search else max(n_est, s.refit.min_trees_lgbm),
             max_depth=params.get("max_depth", 6), subsample=params.get("subsample", 0.8),
             colsample_bytree=params.get("colsample_bytree", 0.8), reg_alpha=params.get("reg_alpha", 0.0),
-            random_state=rs, n_jobs=jobs, verbose=-1)
+            min_child_weight=s.evaluation.lgbm_min_child_weight, random_state=rs, n_jobs=jobs, verbose=-1)
 
     import xgboost as xgb
     return xgb.XGBClassifier(

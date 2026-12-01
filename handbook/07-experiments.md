@@ -59,14 +59,14 @@ flowchart LR
 | Optuna TPE (`optuna_tpe`) | `--trials` trials of `TPESampler(seed)` over the same latent space; SQLite study `optuna.db`, resumable | Confirm-before-select + the shared refit |
 | FLAML (`flaml`) | `AutoML.fit` on the train rows with `--time-budget` seconds, the dataset's metric, estimators lgbm, rf, extra_tree, xgboost | FLAML's own refit; scored on the test rows |
 
-For a fair comparison, give Random Search and Optuna the same number of evaluations as the EvoSynth run they are compared with, and FLAML the same wall-clock time (the Phase 5 runner does both).
+For a fair comparison, give Random Search and Optuna the same number of evaluations as the EvoSynth run they are compared with, and FLAML the same wall-clock time (the experiment runner does both).
 
 ## E4 — Ablation (`evosynth ablation`)
 
 - **Question:** can any single optimizer, running alone, match EvoSynth's coordinated portfolio? And how much does the tier split matter?
 - **Setups** (`[experiments.ablation].setups`): CVGS-500 (budget 500) and CVGS-1000 (budget 1000), population 40; comparison mark at 25% of the budget. EvoSynth uses `t1_iters = max(3, int(0.03·budget))`, so Tier 2 gets about 5 / 13 iterations.
 - **Isolated runs.** GA, PSO, DE and CMA-ES each run alone: own random population, no tiers, no sharing, no injection, the full budget, the same evaluator and seed policy. Each step asks for a batch of `max(5, min(10, pop//3))` candidates.
-- **Passive scoring (Phase 4.2).** Composite scores are relative, so the four isolated runs are scored *together* at every 10% of the budget (and at the mark) with the controller's own `CompositeScoringEngine` and UCB1 bonus. Nothing is decided from these scores; they show what the bandit would have measured.
+- **Passive scoring.** Composite scores are relative, so the four isolated runs are scored *together* at every 10% of the budget (and at the mark) with the controller's own `CompositeScoringEngine` and UCB1 bonus. Nothing is decided from these scores; they show what the bandit would have measured.
 - **EvoSynth.** One run per tier split in `--splits` (default `stratified`; `stratified,random,elite` is the split ablation). Its diversity, composite and UCB values come from the controller's `scoring_history` (the highest-UCB island at the last scoring call; diversity averaged over its islands).
 - **Resume.** Each isolated optimizer's full state (optimizer object with its particles, targets or distribution, generators, every evaluated individual) is pickled every 10 evaluations under `checkpoints/`; an interrupted run continues exactly. A completed EvoSynth run is stored as a whole.
 - **Outputs:** `summary.txt` (both marks, decisions, a conclusion generated from the numbers), `individual_runs/<SETUP>_<method>.txt`, `isolated_population.csv`, `population[_<split>].csv`, and `result.json` (every method's scores, diversity, composite, UCB, curve at the marks, best configuration; EvoSynth's decision counts).
@@ -105,7 +105,7 @@ py -3.14 tools/run_experiments.py core --dry-run   # list its jobs and which are
 
 | Plan | Seeds | Main comparison datasets | Also |
 |---|---|---|---|
-| `smoke` (Phase 5 as run) | 42 | Covertype, Adult | CVGS-500 on Covertype, speed-up, NAS |
+| `smoke` (the v2 run) | 42 | Covertype, Adult | CVGS-500 on Covertype, speed-up, NAS |
 | `lean` | 42–44 | Covertype, HIGGS, Adult, Poker Hand | CVGS-500 with the split ablation, speed-up, NAS |
 | `core` | 42–44 | all 7 tabular datasets | as `lean` |
 
@@ -138,7 +138,7 @@ The main comparison per dataset and seed is: EvoSynth (`--full`, 500 evaluations
 **7.** An ablation is interrupted half-way through PSO. What happens when you re-run the command?
 <details><summary>Answer</summary>Completed parts are skipped and PSO resumes from its last checkpoint with its full state (particles, generators), producing the same results as an uninterrupted run.</details>
 
-**8.** Which plan was run in Phase 5, and why not the full plan?
+**8.** Which plan produced the v2 results, and why not the full plan?
 <details><summary>Answer</summary>The `smoke` plan (seed 42, Covertype and Adult, ablation, speed-up, NAS); the full plan would take about three weeks on one laptop.</details>
 
 **9.** What does `evosynth summary` produce, and from what?

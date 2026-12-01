@@ -1,0 +1,52 @@
+{
+  "experiment": "bench",
+  "dataset": "ranger_31",
+  "variant": "array",
+  "seed": 0,
+  "task": "ranger_31",
+  "scenario": "rbv2_ranger",
+  "instance": "31",
+  "method": "ng_pso",
+  "overrides": [
+    "optimizers.nevergrad.parametrization=array"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 18.54,
+  "evals_used": 500,
+  "selected_score": 75.9724,
+  "selected_test": 75.8337,
+  "best_test_evaluated": 75.8337,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 1154.04,
+  "incumbents": [
+    [
+      1,
+      75.341,
+      75.0622,
+      3.47
+    ],
+    [
+      15,
+      75.6115,
+      74.9476,
+      60.4
+    ],
+    [
+      208,
+      75.9724,
+      75.5366,
+      775.45
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 75.5366,
+  "confirm_cost": 138.97,
+  "selected_search_rank": 3,
+  "nevergrad_optimizer": "PSO",
+  "ngopt_choice": null,
+  "nevergrad_parametrization": "array"
+}

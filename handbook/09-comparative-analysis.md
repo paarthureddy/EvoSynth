@@ -1,6 +1,6 @@
 # 09 — Comparative Analysis
 
-This file positions EvoSynth against existing AutoML/HPO tools and against ensembling, and lists the related research. It condenses `docs/research/comparative_analysis.md` and the README and slide comparisons, and adds the measured comparisons from [08](08-results.md) (Phase 5 smoke run, seed 42, Covertype and Adult).
+This file positions EvoSynth against existing AutoML/HPO tools and against ensembling, and lists the related research. It condenses `docs/research/comparative_analysis.md` and the README and slide comparisons, and adds the measured comparisons from [08](08-results.md) (the v2 run, seed 42, Covertype and Adult; the v3 results are in [08b](08b-results-v3.md)).
 
 ---
 
@@ -165,11 +165,11 @@ Note that EvoSynth's latency is simply that of its chosen model family. The adva
    - it matches but does not beat the best single optimizer in the ablation;
    - FLAML won Adult;
    - the Covertype search space has a plateau that every competent method reaches;
-   - the smoke run is a single seed on two datasets.
+   - the v2 run is a single seed on two datasets (v3 adds 12 benchmark tasks × 5 seeds and four real datasets).
 6. **Overtuning.** Picking the maximum of noisy 2-fold CV scores can favour configurations that look good only because of noise. Confirm before select (5-fold re-scoring of the top 5) now reduces this, but its benefit has not yet been measured.
 7. **Inference cost depends on the winner.** On Covertype the most accurate model is a 470 MB forest; the search does not trade accuracy for size or latency.
 
-**Future scope:** the multi-seed `lean` plan; an NGOpt (Nevergrad) portfolio baseline and surrogate benchmarks (YAHPO, HPO-B) so the portfolio can be compared on many tasks with many seeds; rank-normalised rewards; a size- or latency-aware objective; distributed workers through Ray; warm-start meta-learning across datasets. These are listed with their reasons in the project's To-do page.
+**Future scope:** v3 has since added an NGOpt (Nevergrad) baseline, a surrogate benchmark (YAHPO) with many tasks and seeds, and rank-normalised and cost-aware rewards ([08b](08b-results-v3.md)). Still open: a size- or latency-aware objective, distributed workers through Ray, and warm-start meta-learning across datasets.
 
 ---
 

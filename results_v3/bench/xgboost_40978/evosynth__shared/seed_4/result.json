@@ -1,0 +1,142 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_40978",
+  "variant": "shared",
+  "seed": 4,
+  "task": "xgboost_40978",
+  "scenario": "rbv2_xgboost",
+  "instance": "40978",
+  "method": "evosynth",
+  "overrides": [
+    "engine.population_mode=shared"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 1.31,
+  "evals_used": 500,
+  "selected_score": 100.028,
+  "selected_test": 99.1622,
+  "best_test_evaluated": 99.4107,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 95452.33,
+  "incumbents": [
+    [
+      1,
+      83.4284,
+      83.8741,
+      422.65
+    ],
+    [
+      2,
+      86.1765,
+      86.5713,
+      504.35
+    ],
+    [
+      4,
+      93.9791,
+      94.0756,
+      641.18
+    ],
+    [
+      51,
+      94.264,
+      94.1695,
+      5819.64
+    ],
+    [
+      53,
+      95.0586,
+      95.1925,
+      6239.63
+    ],
+    [
+      83,
+      96.3796,
+      95.7295,
+      8248.25
+    ],
+    [
+      118,
+      96.414,
+      95.9776,
+      13016.79
+    ],
+    [
+      121,
+      96.4156,
+      96.0512,
+      13452.64
+    ],
+    [
+      123,
+      96.4302,
+      95.8826,
+      13868.39
+    ],
+    [
+      142,
+      96.6852,
+      95.9075,
+      16704.79
+    ],
+    [
+      170,
+      96.8895,
+      96.6048,
+      20340.4
+    ],
+    [
+      218,
+      97.1914,
+      96.7493,
+      26973.52
+    ],
+    [
+      225,
+      99.2992,
+      99.1571,
+      28279.1
+    ],
+    [
+      298,
+      99.3757,
+      99.1563,
+      45008.2
+    ],
+    [
+      330,
+      99.7281,
+      99.1321,
+      52886.44
+    ],
+    [
+      364,
+      99.834,
+      99.0862,
+      60119.03
+    ],
+    [
+      446,
+      100.028,
+      99.2547,
+      83657.13
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 99.2547,
+  "confirm_cost": 2348.06,
+  "selected_search_rank": 5,
+  "winning_algorithm": "S_GA",
+  "population_mode": "shared",
+  "decisions": [],
+  "evals_by_algorithm": {
+    "GA": 133,
+    "PSO": 136,
+    "DE": 83,
+    "CMAES": 108
+  }
+}

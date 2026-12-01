@@ -1,0 +1,142 @@
+{
+  "experiment": "bench",
+  "dataset": "super_1475",
+  "variant": "shared",
+  "seed": 3,
+  "task": "super_1475",
+  "scenario": "rbv2_super",
+  "instance": "1475",
+  "method": "evosynth",
+  "overrides": [
+    "engine.population_mode=shared"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 2.01,
+  "evals_used": 500,
+  "selected_score": 72.6024,
+  "selected_test": 72.6275,
+  "best_test_evaluated": 72.6275,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 19188.27,
+  "incumbents": [
+    [
+      1,
+      43.0499,
+      43.0338,
+      2.81
+    ],
+    [
+      2,
+      63.0298,
+      62.9636,
+      17.78
+    ],
+    [
+      54,
+      63.882,
+      64.0035,
+      1131.02
+    ],
+    [
+      107,
+      63.9502,
+      64.1731,
+      2154.37
+    ],
+    [
+      111,
+      66.542,
+      66.2743,
+      2202.69
+    ],
+    [
+      132,
+      66.6629,
+      66.2453,
+      2652.51
+    ],
+    [
+      166,
+      67.1572,
+      67.2283,
+      3458.51
+    ],
+    [
+      215,
+      67.9381,
+      68.1056,
+      4636.75
+    ],
+    [
+      222,
+      68.4107,
+      68.6006,
+      5095.55
+    ],
+    [
+      223,
+      68.42,
+      68.0496,
+      5131.56
+    ],
+    [
+      252,
+      69.4788,
+      69.6345,
+      6111.54
+    ],
+    [
+      258,
+      69.5863,
+      69.4474,
+      6298.44
+    ],
+    [
+      346,
+      69.7601,
+      69.8034,
+      11005.61
+    ],
+    [
+      404,
+      70.3328,
+      69.1328,
+      13973.91
+    ],
+    [
+      422,
+      70.4739,
+      69.9451,
+      14525.91
+    ],
+    [
+      424,
+      70.8517,
+      70.4725,
+      14560.91
+    ],
+    [
+      425,
+      72.6024,
+      71.9145,
+      14718.72
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 71.9145,
+  "confirm_cost": 2026.93,
+  "selected_search_rank": 2,
+  "winning_algorithm": "S_DE",
+  "population_mode": "shared",
+  "decisions": [],
+  "evals_by_algorithm": {
+    "GA": 134,
+    "PSO": 136,
+    "DE": 106,
+    "CMAES": 84
+  }
+}

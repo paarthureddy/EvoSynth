@@ -298,6 +298,19 @@ def validate(data: Mapping) -> None:
                  f"composite weights must sum to 1.0 (got {total:.4f})", e)
     frac("composite.tie_value")
 
+    # to-do plan Phase 4 choices
+    def choice(key, options):
+        v = _get(data, key, e)
+        _require(v in options, f"{key} must be one of {list(options)} (got {v!r})", e)
+
+    choice("composite.normalisation", ("minmax", "rank"))
+    choice("bandit.reward", ("composite", "composite_per_cost"))
+    choice("selection.strategy", ("raw", "confirm_topk", "confirm_in_budget"))
+    choice("engine.population_mode", ("islands", "shared"))
+    choice("optimizers.nevergrad.parametrization", ("typed", "array"))
+    frac("shared.min_share", 0.0, 0.25)
+    frac("shared.reward_memory", 0.0, 0.95)
+
     # safeguards
     frac("safeguards.swap_margin", 0.0, 1.0)
     pos_int("safeguards.grace_iters")
@@ -346,6 +359,9 @@ def validate(data: Mapping) -> None:
     pos_int("evaluation.bagging_depth_multiplier")
     frac("evaluation.failed_fold_score")
     frac("evaluation.early_stopping_fraction", 0.05, 0.5)
+    _require(isinstance(_get(data, "evaluation.lgbm_min_child_weight", e), (int, float))
+             and 0 <= _get(data, "evaluation.lgbm_min_child_weight", e) <= 10,
+             "evaluation.lgbm_min_child_weight must be a number in [0, 10]", e)
     _require(isinstance(_get(data, "evaluation.early_stopping", e), bool),
              "evaluation.early_stopping must be true or false", e)
     pos_int("inference.single_row_repeats", 10)

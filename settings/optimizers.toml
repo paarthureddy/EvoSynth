@@ -67,3 +67,16 @@ min_popsize = 4
 # Start mean used when the optimizer has no seed population (every latent coordinate).
 # Used in: CMAESOptimizer.__init__ (self.default_mean) → .ask   Range: 0–1
 default_mean = 0.5
+
+# -------------------------------------------------------------------------------------
+[optimizers.nevergrad]
+# Nevergrad baselines (NGOpt, TwoPointsDE, PSO, CMA) — src/evosynth/optimizers/external.py
+# -------------------------------------------------------------------------------------
+
+# How Nevergrad sees the search space.                       Used in: NevergradOptimizer.__init__   Options: typed | array
+#   typed: one Nevergrad parameter per hyperparameter with its real type (Choice for categoricals,
+#          Log for log-scale ranges, integer casting for integers), so NGOpt chooses its algorithm
+#          from the true variable types; every value is encoded back to the same [0,1] latent
+#          vector with ConfigSpace's to_vector, so evaluator and decoder are unchanged.
+#   array: a plain bounded array in [0,1]^d, exactly EvoSynth's view (the Phase 3 / pilot setting).
+parametrization = "typed"

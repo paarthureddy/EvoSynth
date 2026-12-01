@@ -1,0 +1,154 @@
+{
+  "experiment": "bench",
+  "dataset": "ranger_334",
+  "variant": "tier_random",
+  "seed": 0,
+  "task": "ranger_334",
+  "scenario": "rbv2_ranger",
+  "instance": "334",
+  "method": "evosynth",
+  "overrides": [
+    "engine.tier_split=random"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 3.64,
+  "evals_used": 500,
+  "selected_score": 99.4785,
+  "selected_test": 98.424,
+  "best_test_evaluated": 98.5239,
+  "overtuning": 0.1221,
+  "relative_overtuning": 0.0037,
+  "total_cost": 1861.32,
+  "incumbents": [
+    [
+      1,
+      65.309,
+      65.3634,
+      1.87
+    ],
+    [
+      2,
+      67.7783,
+      67.2435,
+      6.84
+    ],
+    [
+      23,
+      80.0486,
+      80.0918,
+      82.11
+    ],
+    [
+      37,
+      80.3312,
+      80.0288,
+      127.71
+    ],
+    [
+      77,
+      87.704,
+      87.7875,
+      254.03
+    ],
+    [
+      80,
+      90.4163,
+      90.1101,
+      262.28
+    ],
+    [
+      93,
+      93.9121,
+      93.6685,
+      312.83
+    ],
+    [
+      103,
+      94.0153,
+      94.4528,
+      351.53
+    ],
+    [
+      109,
+      94.4433,
+      94.6279,
+      368.83
+    ],
+    [
+      110,
+      94.686,
+      95.455,
+      371.5
+    ],
+    [
+      137,
+      96.0465,
+      96.0813,
+      470.49
+    ],
+    [
+      169,
+      97.7409,
+      98.061,
+      580.56
+    ],
+    [
+      181,
+      97.8995,
+      97.1421,
+      621.48
+    ],
+    [
+      219,
+      98.1125,
+      97.3345,
+      741.22
+    ],
+    [
+      220,
+      98.1667,
+      97.9235,
+      743.8
+    ],
+    [
+      224,
+      98.5319,
+      98.2607,
+      748.27
+    ],
+    [
+      260,
+      98.9885,
+      98.424,
+      861.26
+    ],
+    [
+      270,
+      99.0151,
+      98.503,
+      887.81
+    ],
+    [
+      384,
+      99.4785,
+      98.3809,
+      1380.66
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 98.3809,
+  "confirm_cost": 39.28,
+  "selected_search_rank": 4,
+  "winning_algorithm": "T2_DE",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Elite Sharing",
+    "Swap",
+    "Elite Sharing",
+    "Elite Sharing"
+  ]
+}

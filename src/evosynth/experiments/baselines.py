@@ -6,6 +6,8 @@ Competitor & floor baselines on any registered tabular dataset. Command: `evosyn
   random_search  uniform random vectors in the same latent space as EvoSynth
   optuna_tpe     Optuna's TPE sampler over the same latent space (SQLite study, resumable)
   flaml          FLAML AutoML with a time budget (its own search and refit)
+  ngopt          Nevergrad's NGOpt optimizer selector over the same latent space (to-do Phase 3;
+                 needs nevergrad, installed in .venv/)
 
 Random Search and Optuna are treated exactly like EvoSynth (Phase 4.4): the same evaluator
 (same search rows, CV folds, early stopping, metric), the same confirm-before-select
@@ -28,7 +30,7 @@ from evosynth.config import get_settings
 from evosynth.core.individual import Individual
 from evosynth.datasets import get_spec
 from evosynth.experiments.run_context import RunContext
-from evosynth.experiments.selection import confirm_best
+from evosynth.experiments.selection import confirm_best, raw_best_report, search_budget
 from evosynth.models.factory import build_default_model, fit_model
 from evosynth.models.inference import measure
 from evosynth.models.metrics import score
@@ -82,9 +84,11 @@ def run_defaults(out_dir, dataset="covertype"):
 
 # ------------------------------------------------------------------------------ tuned baselines
 def _select_and_refit(out_dir, evaluator, individuals, space, dataset):
-    """Confirm-before-select + shared refit, exactly as EvoSynth does after its search."""
+    """Confirm-before-select + shared refit (+ the raw-best refit), exactly as EvoSynth does after its search."""
     selected, cfg, confirmation = confirm_best(evaluator, individuals, space)
     refit = refit_and_score(cfg, dataset=dataset, verbose=False, model_path=os.path.join(out_dir, "model.pkl"))
+    refit["selection"] = raw_best_report(individuals, space, cfg, refit["test_score"],
+                                         lambda c: refit_and_score(c, dataset=dataset, verbose=False)["test_score"])
     return selected, cfg, confirmation, refit
 
 
@@ -93,11 +97,13 @@ def _tuned_result(name, best_cv, selected, cfg, confirmation, refit, evaluator, 
             "best_cv_score": float(best_cv), "selected_cv_score": float(selected.fitness),
             "model_type": refit["model_type"], "fe_strategy": refit["fe_strategy"],
             "selected_config": cfg, "confirmation": confirmation, "inference": refit["inference"],
-            "trials": n_trials, "failed_folds": evaluator.failed_folds, "search_seconds": round(seconds, 2)}
+            "trials": n_trials, "failed_folds": evaluator.failed_folds, "search_seconds": round(seconds, 2),
+            "selection": refit.get("selection")}
 
 
 def run_random_search(out_dir, n_trials=None, dataset="covertype", subsample=None):
     n_trials = get_settings().experiments.baselines.random_search_trials if n_trials is None else n_trials
+    n_trials = search_budget(n_trials)             # minus the confirmation reserve under confirm_in_budget
     _banner(f"BASELINE: RANDOM SEARCH ({n_trials} EVALUATIONS)")
     from evosynth.evaluators.tabular import TabularEvaluator
 
@@ -129,6 +135,7 @@ def run_random_search(out_dir, n_trials=None, dataset="covertype", subsample=Non
 
 def run_optuna_baseline(out_dir, n_trials=None, dataset="covertype", subsample=None):
     n_trials = get_settings().experiments.baselines.optuna_trials if n_trials is None else n_trials
+    n_trials = search_budget(n_trials)
     _banner(f"BASELINE: OPTUNA TPE SAMPLER ({n_trials} TRIALS)")
     try:
         import optuna
@@ -175,6 +182,33 @@ def run_optuna_baseline(out_dir, n_trials=None, dataset="covertype", subsample=N
     return _tuned_result("optuna_tpe", best_cv, selected, cfg, confirmation, refit, evaluator, n_trials, seconds)
 
 
+def run_ngopt_baseline(out_dir, n_trials=None, dataset="covertype", subsample=None):
+    """NGOpt (Nevergrad's optimizer selector) with the same evaluator, confirm-before-select and refit."""
+    n_trials = get_settings().experiments.baselines.random_search_trials if n_trials is None else n_trials
+    n_trials = search_budget(n_trials)
+    _banner(f"BASELINE: NEVERGRAD NGOpt ({n_trials} EVALUATIONS)")
+    from evosynth.evaluators.tabular import TabularEvaluator
+    from evosynth.optimizers.external import run_nevergrad
+
+    space = get_tabular_search_space(include_model_type=True, include_fe_strategy=True)
+    evaluator = TabularEvaluator(dataset, subsample_size=subsample)
+    start = time.time()
+    individuals, info = run_nevergrad("ng_ngopt", evaluator, space, n_trials, seed_names=("baseline",))
+    seconds = time.time() - start
+    best_cv = max(i.fitness for i in individuals)
+    print(f"  NGOpt chose: {info['ngopt_choice']} | best CV {best_cv:.2f}% | {seconds:.1f}s")
+    selected, cfg, confirmation, refit = _select_and_refit(out_dir, evaluator, individuals, space, dataset)
+    print(f"  [RESULT] NGOpt test {refit['metric']}: {refit['test_score']:.2f}% ({refit['model_type']})")
+    _report(out_dir, f"NEVERGRAD NGOpt ({n_trials} EVALUATIONS)",
+            [("NGOpt chose", str(info["ngopt_choice"])), ("Best search CV", f"{best_cv:.2f}%"),
+             ("Selected (confirmed)", f"{selected.fitness:.2f}%"),
+             ("Held-out test", f"{refit['test_score']:.2f}% {refit['metric']}"),
+             ("Model / FE", f"{refit['model_type']} / {refit['fe_strategy']}"),
+             ("Search time", f"{seconds / 60:.1f} min")])
+    return {**_tuned_result("ng_ngopt", best_cv, selected, cfg, confirmation, refit, evaluator, n_trials, seconds),
+            "ngopt_choice": info["ngopt_choice"]}
+
+
 def run_flaml_baseline(out_dir, time_budget=None, dataset="covertype"):
     bl = get_settings().experiments.baselines
     time_budget = bl.flaml_time_budget if time_budget is None else time_budget
@@ -208,7 +242,8 @@ def run_flaml_baseline(out_dir, time_budget=None, dataset="covertype"):
             "search_seconds": round(seconds, 2)}
 
 
-BASELINE_TESTS = ("all", "defaults", "random", "optuna", "flaml")
+BASELINE_TESTS = ("all", "defaults", "random", "optuna", "flaml", "ngopt")
+_IN_ALL = ("defaults", "random", "optuna", "flaml")     # ngopt needs nevergrad (.venv): only when named
 
 # --test name -> (run-folder name, function); Optuna resumes from its SQLite study
 _BASELINES = {
@@ -218,6 +253,8 @@ _BASELINES = {
     "optuna": ("optuna_tpe", lambda d, a: run_optuna_baseline(d, n_trials=a["trials"], dataset=a["dataset"],
                                                               subsample=a["subsample"])),
     "flaml": ("flaml", lambda d, a: run_flaml_baseline(d, time_budget=a["time_budget"], dataset=a["dataset"])),
+    "ngopt": ("ng_ngopt", lambda d, a: run_ngopt_baseline(d, n_trials=a["trials"], dataset=a["dataset"],
+                                                         subsample=a["subsample"])),
 }
 
 
@@ -229,7 +266,7 @@ def run_baselines(test="all", trials=None, time_budget=None, results_dir=None, d
     get_spec(dataset, kind="tabular")            # fail early on an unknown dataset
     args = {"trials": trials, "time_budget": time_budget, "dataset": dataset, "subsample": subsample}
     for name, (variant, fn) in _BASELINES.items():
-        if test not in ("all", name):
+        if test != name and not (test == "all" and name in _IN_ALL):
             continue
         with RunContext("baselines", dataset, variant, results_dir=results_dir, resume=(name == "optuna")) as run:
             run.write_result(fn(run.path, args))

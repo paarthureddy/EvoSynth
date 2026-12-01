@@ -1,0 +1,142 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_1480",
+  "variant": "tier_random",
+  "seed": 6,
+  "task": "xgboost_1480",
+  "scenario": "rbv2_xgboost",
+  "instance": "1480",
+  "method": "evosynth",
+  "overrides": [
+    "engine.tier_split=random"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 1.42,
+  "evals_used": 500,
+  "selected_score": 78.6957,
+  "selected_test": 78.3197,
+  "best_test_evaluated": 78.3197,
+  "overtuning": 0.0341,
+  "relative_overtuning": 0.0057,
+  "total_cost": 1835.52,
+  "incumbents": [
+    [
+      1,
+      72.4038,
+      72.3587,
+      0.99
+    ],
+    [
+      2,
+      72.7058,
+      72.5088,
+      86.04
+    ],
+    [
+      8,
+      74.0153,
+      74.1698,
+      98.76
+    ],
+    [
+      9,
+      74.1294,
+      73.8045,
+      101.28
+    ],
+    [
+      23,
+      75.1395,
+      75.263,
+      135.03
+    ],
+    [
+      63,
+      75.3412,
+      75.1161,
+      301.4
+    ],
+    [
+      77,
+      76.0009,
+      75.7863,
+      316.32
+    ],
+    [
+      79,
+      76.3893,
+      75.9578,
+      321.23
+    ],
+    [
+      98,
+      76.6274,
+      75.5204,
+      342.2
+    ],
+    [
+      235,
+      76.7384,
+      76.7605,
+      1063.55
+    ],
+    [
+      276,
+      76.7472,
+      76.5486,
+      1140.16
+    ],
+    [
+      354,
+      76.9752,
+      76.5994,
+      1268.15
+    ],
+    [
+      421,
+      77.0169,
+      77.2049,
+      1648.69
+    ],
+    [
+      457,
+      77.5078,
+      77.0246,
+      1701.11
+    ],
+    [
+      467,
+      77.7166,
+      77.8174,
+      1723.09
+    ],
+    [
+      497,
+      78.1716,
+      78.3197,
+      1827.98
+    ],
+    [
+      498,
+      78.6957,
+      78.2856,
+      1828.62
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 78.2856,
+  "confirm_cost": 7.89,
+  "selected_search_rank": 2,
+  "winning_algorithm": "T2_PSO",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Elite Sharing",
+    "Swap",
+    "Elite Sharing",
+    "Elite Sharing"
+  ]
+}

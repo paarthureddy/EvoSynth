@@ -1,0 +1,127 @@
+{
+  "experiment": "bench",
+  "dataset": "super_14",
+  "variant": "w_diversity_up",
+  "seed": 0,
+  "task": "super_14",
+  "scenario": "rbv2_super",
+  "instance": "14",
+  "method": "evosynth",
+  "overrides": [
+    "composite.fitness=0.273529",
+    "composite.speed=0.227941",
+    "composite.efficiency=0.136765",
+    "composite.diversity=0.225000",
+    "composite.trend=0.136765"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 13.07,
+  "evals_used": 500,
+  "selected_score": 92.0346,
+  "selected_test": 91.6553,
+  "best_test_evaluated": 91.9065,
+  "overtuning": 0.0638,
+  "relative_overtuning": 0.0008,
+  "total_cost": 3520.6,
+  "incumbents": [
+    [
+      1,
+      13.9925,
+      14.0929,
+      11.67
+    ],
+    [
+      2,
+      69.5331,
+      69.6861,
+      18.7
+    ],
+    [
+      3,
+      84.788,
+      84.7558,
+      23.73
+    ],
+    [
+      4,
+      85.0174,
+      84.9427,
+      28.8
+    ],
+    [
+      12,
+      85.6877,
+      84.9737,
+      80.48
+    ],
+    [
+      15,
+      87.3219,
+      87.539,
+      92.49
+    ],
+    [
+      17,
+      87.4766,
+      87.3552,
+      206.59
+    ],
+    [
+      76,
+      87.6301,
+      87.5153,
+      811.19
+    ],
+    [
+      106,
+      87.8198,
+      87.5153,
+      1136.76
+    ],
+    [
+      181,
+      89.3133,
+      89.332,
+      1587.83
+    ],
+    [
+      245,
+      90.058,
+      90.1908,
+      2039.59
+    ],
+    [
+      288,
+      91.588,
+      91.6443,
+      2282.89
+    ],
+    [
+      325,
+      91.6754,
+      91.5522,
+      2477.61
+    ],
+    [
+      407,
+      92.0346,
+      91.5805,
+      3011.98
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 91.5805,
+  "confirm_cost": 40.73,
+  "selected_search_rank": 4,
+  "winning_algorithm": "T2_PSO",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Elite Sharing",
+    "Elite Sharing",
+    "Elite Sharing"
+  ]
+}

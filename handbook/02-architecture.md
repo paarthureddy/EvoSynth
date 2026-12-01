@@ -68,7 +68,7 @@ EvoSynth/
 │   ├── research/                # comparative_analysis.md, AutoML_Relevant_Papers.txt
 │   └── public/                  # logo.png, favicon.png, arch.png
 ├── paper/                       # paper.tex, slides.tex, figures/, links.md
-├── handbook/                    # This handbook + panel-defense guide (internal; not part of the docs site)
+├── handbook/                    # This handbook (full and faculty HTML editions; not part of the docs site)
 ├── .github/workflows/deploy-docs.yml  # Builds and deploys docs to GitHub Pages
 └── .data/                       # Downloaded datasets (git-ignored)
 ```

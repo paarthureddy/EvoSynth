@@ -1,0 +1,148 @@
+{
+  "experiment": "bench",
+  "dataset": "ranger_41027",
+  "variant": "shared",
+  "seed": 1,
+  "task": "ranger_41027",
+  "scenario": "rbv2_ranger",
+  "instance": "41027",
+  "method": "evosynth",
+  "overrides": [
+    "engine.population_mode=shared"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 6.55,
+  "evals_used": 500,
+  "selected_score": 88.1238,
+  "selected_test": 87.6399,
+  "best_test_evaluated": 87.6633,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 12743.0,
+  "incumbents": [
+    [
+      1,
+      81.2592,
+      81.547,
+      33.6
+    ],
+    [
+      2,
+      81.4172,
+      81.6017,
+      39.65
+    ],
+    [
+      4,
+      82.6416,
+      82.3818,
+      95.15
+    ],
+    [
+      8,
+      82.7348,
+      82.8031,
+      198.33
+    ],
+    [
+      10,
+      84.2791,
+      84.6867,
+      270.34
+    ],
+    [
+      22,
+      85.8354,
+      85.9434,
+      844.5
+    ],
+    [
+      51,
+      86.2803,
+      85.9928,
+      1858.68
+    ],
+    [
+      55,
+      86.5422,
+      86.7021,
+      2030.24
+    ],
+    [
+      92,
+      87.0407,
+      86.9552,
+      3441.05
+    ],
+    [
+      131,
+      87.0587,
+      87.0912,
+      4584.22
+    ],
+    [
+      155,
+      87.3809,
+      86.7189,
+      5141.7
+    ],
+    [
+      212,
+      87.4941,
+      87.5334,
+      6415.88
+    ],
+    [
+      247,
+      87.5393,
+      87.0284,
+      7260.61
+    ],
+    [
+      264,
+      87.7765,
+      87.3902,
+      7533.98
+    ],
+    [
+      271,
+      87.7824,
+      86.9362,
+      7675.51
+    ],
+    [
+      303,
+      87.9116,
+      87.4037,
+      8357.88
+    ],
+    [
+      369,
+      88.1162,
+      87.4898,
+      9882.65
+    ],
+    [
+      423,
+      88.1238,
+      87.6351,
+      11028.61
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 87.6351,
+  "confirm_cost": 295.19,
+  "selected_search_rank": 3,
+  "winning_algorithm": "S_PSO",
+  "population_mode": "shared",
+  "decisions": [],
+  "evals_by_algorithm": {
+    "GA": 139,
+    "PSO": 122,
+    "DE": 102,
+    "CMAES": 97
+  }
+}

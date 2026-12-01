@@ -1,0 +1,27 @@
+# Ablations: each variant against its own default (12 tasks)
+
+Paired per task on seed means. delta_test_mean: mean change of the selected test score in points (> 0 = the variant is better); W/T/L over tasks, tie within 0.05 points; p: Wilcoxon over tasks, Holm-corrected over the variants of the same method; delta_overtuning: change of mean overtuning (< 0 = less); delta_total_cost_pct: change of mean total evaluation cost; evals_to_hard: median evaluations to the hard target (runs reaching it) for variant vs default.
+
+| variant | against | delta_test_mean | wtl | p | p_holm | delta_overtuning | delta_total_cost_pct | evals_to_hard |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| evosynth__w_fitness_down | evosynth | 0.4284 | 7/4/1 | 0.0322 | 0.5938 | -0.0221 | -5.1 | 288 (21) vs 246 (18) |
+| evosynth__w_efficiency_down | evosynth | 0.3705 | 6/6/0 | 0.0312 | 0.5938 | -0.0055 | 4.4 | 254 (20) vs 246 (18) |
+| evosynth__w_trend_up | evosynth | 0.358 | 4/7/1 | 0.1562 | 1.0 | -0.0209 | 5.1 | 254 (20) vs 246 (18) |
+| evosynth__tier_random | evosynth | 0.3524 | 9/0/3 | 0.0342 | 0.5938 | -0.0461 | -37.3 | 374 (23) vs 246 (18) |
+| evosynth__swap_0.20 | evosynth | 0.2568 | 3/8/1 | 0.625 | 1.0 | -0.0025 | 4.4 | 249 (19) vs 246 (18) |
+| evosynth__w_speed_down | evosynth | 0.2014 | 5/6/1 | 0.3125 | 1.0 | -0.002 | -9.8 | 246 (21) vs 246 (18) |
+| evosynth__w_speed_up | evosynth | 0.1525 | 4/6/2 | 0.1562 | 1.0 | -0.0172 | 0.6 | 249 (19) vs 246 (18) |
+| evosynth__c_1.0 | evosynth | 0.1305 | 6/6/0 | 0.0312 | 0.5938 | 0.0024 | -1.9 | 260 (21) vs 246 (18) |
+| evosynth__c_0.3 | evosynth | 0.0953 | 5/7/0 | 0.0625 | 0.9375 | -0.0042 | -1.8 | 254 (20) vs 246 (18) |
+| evosynth__tier_elite | evosynth | 0.0903 | 6/1/5 | 0.8501 | 1.0 | 0.0056 | 1.1 | 250 (20) vs 246 (18) |
+| evosynth__swap_0.05 | evosynth | 0.0838 | 4/8/0 | 0.125 | 1.0 | -0.0042 | -1.5 | 249 (19) vs 246 (18) |
+| evosynth__w_diversity_down | evosynth | 0.079 | 2/9/1 | 0.8125 | 1.0 | -0.0221 | 0.4 | 244 (19) vs 246 (18) |
+| evosynth__w_efficiency_up | evosynth | 0.0769 | 5/6/1 | 0.0625 | 0.9375 | -0.0065 | -6.1 | 249 (21) vs 246 (18) |
+| evosynth__w_fitness_up | evosynth | 0.0134 | 4/5/3 | 0.625 | 1.0 | -0.0029 | -7.6 | 244 (18) vs 246 (18) |
+| evosynth__w_trend_down | evosynth | 0.0104 | 2/10/0 | 0.5 | 1.0 | -0.0032 | 0.5 | 244 (19) vs 246 (18) |
+| evosynth__c_0.03 | evosynth | 0.0 | 0/12/0 | 1.0 | 1.0 | 0.0 | 0.0 | 246 (18) vs 246 (18) |
+| evosynth__sel_confirm_in_budget | evosynth | -0.0111 | 1/8/3 | 0.625 | 1.0 | -0.0019 | -3.9 | 246 (18) vs 246 (18) |
+| evosynth__w_diversity_up | evosynth | -0.0114 | 3/6/3 | 0.9453 | 1.0 | -0.0196 | -21.2 | 256 (20) vs 246 (18) |
+| evosynth__sel_raw | evosynth | -0.0893 | 2/3/7 | 0.064 | 0.9375 | 0.0 | 0.0 | 246 (18) vs 246 (18) |
+| random__sel_confirm_in_budget | random | -0.0539 | 0/11/1 | 0.5 | 0.5 | 0.0 | -3.6 | 283 (4) vs 386 (5) |
+| random__sel_raw | random | -0.1101 | 0/4/8 | 0.0098 | 0.0195 | 0.0 | 0.0 | 386 (5) vs 386 (5) |

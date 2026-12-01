@@ -1,0 +1,160 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_40982",
+  "variant": "cost",
+  "seed": 1,
+  "task": "xgboost_40982",
+  "scenario": "rbv2_xgboost",
+  "instance": "40982",
+  "method": "evosynth",
+  "overrides": [
+    "bandit.reward=composite_per_cost"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 3.23,
+  "evals_used": 500,
+  "selected_score": 92.0828,
+  "selected_test": 92.2238,
+  "best_test_evaluated": 92.2238,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 92118.16,
+  "incumbents": [
+    [
+      1,
+      50.1474,
+      50.2967,
+      6.89
+    ],
+    [
+      2,
+      55.4574,
+      55.0361,
+      13.92
+    ],
+    [
+      4,
+      74.5498,
+      74.3957,
+      20.65
+    ],
+    [
+      5,
+      79.2352,
+      79.6324,
+      33.5
+    ],
+    [
+      12,
+      81.21,
+      81.307,
+      70.6
+    ],
+    [
+      18,
+      83.5168,
+      83.0723,
+      125.33
+    ],
+    [
+      45,
+      83.8271,
+      83.078,
+      489.57
+    ],
+    [
+      138,
+      83.8479,
+      83.4101,
+      8487.03
+    ],
+    [
+      142,
+      83.8632,
+      83.5168,
+      8521.0
+    ],
+    [
+      179,
+      84.562,
+      83.9037,
+      11245.19
+    ],
+    [
+      223,
+      85.471,
+      85.1726,
+      14905.34
+    ],
+    [
+      246,
+      85.9608,
+      85.3234,
+      16123.86
+    ],
+    [
+      288,
+      86.0527,
+      85.9088,
+      22389.8
+    ],
+    [
+      347,
+      88.2049,
+      88.3664,
+      41927.03
+    ],
+    [
+      351,
+      88.3636,
+      88.3974,
+      43876.43
+    ],
+    [
+      361,
+      90.1341,
+      90.1194,
+      46377.1
+    ],
+    [
+      403,
+      91.4474,
+      91.8093,
+      60982.27
+    ],
+    [
+      443,
+      91.6375,
+      91.4908,
+      70989.02
+    ],
+    [
+      483,
+      91.667,
+      91.3159,
+      88471.66
+    ],
+    [
+      485,
+      92.0828,
+      92.2238,
+      88500.46
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 92.2238,
+  "confirm_cost": 139.41,
+  "selected_search_rank": 1,
+  "winning_algorithm": "T2_PSO",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Swap",
+    "Elite Sharing",
+    "Elite Sharing",
+    "Elite Sharing"
+  ]
+}

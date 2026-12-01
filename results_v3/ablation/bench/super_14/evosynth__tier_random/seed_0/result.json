@@ -1,0 +1,147 @@
+{
+  "experiment": "bench",
+  "dataset": "super_14",
+  "variant": "tier_random",
+  "seed": 0,
+  "task": "super_14",
+  "scenario": "rbv2_super",
+  "instance": "14",
+  "method": "evosynth",
+  "overrides": [
+    "engine.tier_split=random"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 8.31,
+  "evals_used": 500,
+  "selected_score": 92.1446,
+  "selected_test": 91.7956,
+  "best_test_evaluated": 91.7956,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 4145.5,
+  "incumbents": [
+    [
+      1,
+      13.9925,
+      14.0929,
+      11.67
+    ],
+    [
+      2,
+      69.5331,
+      69.6861,
+      18.7
+    ],
+    [
+      3,
+      84.788,
+      84.7558,
+      23.73
+    ],
+    [
+      4,
+      85.0174,
+      84.9427,
+      28.8
+    ],
+    [
+      12,
+      85.6877,
+      84.9737,
+      80.48
+    ],
+    [
+      15,
+      87.3219,
+      87.539,
+      92.49
+    ],
+    [
+      17,
+      87.4766,
+      87.3552,
+      206.59
+    ],
+    [
+      58,
+      87.4995,
+      87.703,
+      751.78
+    ],
+    [
+      62,
+      87.5353,
+      87.4639,
+      766.68
+    ],
+    [
+      75,
+      87.5946,
+      87.5264,
+      814.13
+    ],
+    [
+      77,
+      88.0691,
+      87.9786,
+      822.31
+    ],
+    [
+      78,
+      88.1292,
+      87.9637,
+      826.77
+    ],
+    [
+      88,
+      88.7968,
+      88.4889,
+      1073.22
+    ],
+    [
+      93,
+      88.9611,
+      88.82,
+      1091.43
+    ],
+    [
+      97,
+      91.0537,
+      91.0224,
+      1108.75
+    ],
+    [
+      401,
+      91.271,
+      91.1671,
+      3283.91
+    ],
+    [
+      483,
+      91.4484,
+      91.3037,
+      3861.3
+    ],
+    [
+      495,
+      92.1446,
+      91.7956,
+      4094.74
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 91.7956,
+  "confirm_cost": 59.63,
+  "selected_search_rank": 1,
+  "winning_algorithm": "T2_DE",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Elite Sharing",
+    "Elite Sharing",
+    "Elite Sharing"
+  ]
+}

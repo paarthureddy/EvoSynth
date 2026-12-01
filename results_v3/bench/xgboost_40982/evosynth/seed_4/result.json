@@ -1,0 +1,135 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_40982",
+  "variant": "default",
+  "seed": 4,
+  "task": "xgboost_40982",
+  "scenario": "rbv2_xgboost",
+  "instance": "40982",
+  "method": "evosynth",
+  "overrides": [],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 1.8,
+  "evals_used": 500,
+  "selected_score": 92.8745,
+  "selected_test": 92.0765,
+  "best_test_evaluated": 92.609,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 141881.32,
+  "incumbents": [
+    [
+      1,
+      52.0082,
+      51.3867,
+      2.6
+    ],
+    [
+      6,
+      59.1046,
+      58.8591,
+      510.54
+    ],
+    [
+      9,
+      61.537,
+      62.0575,
+      1294.98
+    ],
+    [
+      11,
+      73.1179,
+      72.9294,
+      1318.66
+    ],
+    [
+      21,
+      73.2081,
+      73.9194,
+      3289.95
+    ],
+    [
+      24,
+      75.7309,
+      75.773,
+      3319.95
+    ],
+    [
+      26,
+      79.1185,
+      79.2411,
+      4690.89
+    ],
+    [
+      49,
+      88.0015,
+      87.9315,
+      4974.91
+    ],
+    [
+      254,
+      88.7731,
+      88.3061,
+      42884.42
+    ],
+    [
+      257,
+      89.3037,
+      88.8538,
+      42931.54
+    ],
+    [
+      261,
+      89.8605,
+      89.3065,
+      43069.59
+    ],
+    [
+      297,
+      90.8808,
+      90.1323,
+      62652.78
+    ],
+    [
+      380,
+      92.0497,
+      91.6536,
+      100140.21
+    ],
+    [
+      422,
+      92.0588,
+      92.0908,
+      118198.37
+    ],
+    [
+      464,
+      92.6406,
+      91.6943,
+      130682.16
+    ],
+    [
+      483,
+      92.8745,
+      92.3027,
+      135319.36
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 92.3027,
+  "confirm_cost": 186.67,
+  "selected_search_rank": 2,
+  "winning_algorithm": "T2_PSO",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Swap",
+    "Elite Sharing",
+    "Elite Sharing",
+    "Swap",
+    "Elite Sharing"
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "experiment": "bench",
+  "dataset": "super_1475",
+  "variant": "w_fitness_down",
+  "seed": 0,
+  "task": "super_1475",
+  "scenario": "rbv2_super",
+  "instance": "1475",
+  "method": "evosynth",
+  "overrides": [
+    "composite.fitness=0.150000",
+    "composite.speed=0.303571",
+    "composite.efficiency=0.182143",
+    "composite.diversity=0.182143",
+    "composite.trend=0.182143"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 7.61,
+  "evals_used": 500,
+  "selected_score": 74.2094,
+  "selected_test": 74.0419,
+  "best_test_evaluated": 74.0419,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 21962.77,
+  "incumbents": [
+    [
+      1,
+      53.5126,
+      53.8948,
+      32.87
+    ],
+    [
+      3,
+      53.9776,
+      53.9479,
+      85.68
+    ],
+    [
+      4,
+      54.2476,
+      54.1501,
+      119.0
+    ],
+    [
+      10,
+      56.937,
+      56.6404,
+      149.43
+    ],
+    [
+      16,
+      58.1316,
+      58.5418,
+      258.18
+    ],
+    [
+      17,
+      63.983,
+      63.6791,
+      398.16
+    ],
+    [
+      21,
+      65.9901,
+      65.4866,
+      435.61
+    ],
+    [
+      142,
+      68.7237,
+      68.5713,
+      4847.65
+    ],
+    [
+      323,
+      68.8194,
+      68.9591,
+      11239.57
+    ],
+    [
+      361,
+      69.5161,
+      69.645,
+      17117.15
+    ],
+    [
+      363,
+      69.8052,
+      69.2145,
+      17189.95
+    ],
+    [
+      370,
+      70.904,
+      70.7292,
+      17428.26
+    ],
+    [
+      447,
+      71.8434,
+      71.5541,
+      19877.06
+    ],
+    [
+      481,
+      74.2094,
+      74.0419,
+      20934.1
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 74.0419,
+  "confirm_cost": 1632.31,
+  "selected_search_rank": 1,
+  "winning_algorithm": "T2_DE",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Swap",
+    "Elite Sharing",
+    "Elite Sharing",
+    "Elite Sharing"
+  ]
+}

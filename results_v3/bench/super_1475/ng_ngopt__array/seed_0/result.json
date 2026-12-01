@@ -1,0 +1,82 @@
+{
+  "experiment": "bench",
+  "dataset": "super_1475",
+  "variant": "array",
+  "seed": 0,
+  "task": "super_1475",
+  "scenario": "rbv2_super",
+  "instance": "1475",
+  "method": "ng_ngopt",
+  "overrides": [
+    "optimizers.nevergrad.parametrization=array"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 12.03,
+  "evals_used": 500,
+  "selected_score": 55.479,
+  "selected_test": 54.3877,
+  "best_test_evaluated": 54.4837,
+  "overtuning": 0.0005,
+  "relative_overtuning": 0.0,
+  "total_cost": 17812.12,
+  "incumbents": [
+    [
+      1,
+      39.4066,
+      39.9297,
+      4.03
+    ],
+    [
+      2,
+      46.0203,
+      45.8183,
+      23.64
+    ],
+    [
+      3,
+      49.367,
+      49.3301,
+      39.57
+    ],
+    [
+      22,
+      51.1161,
+      50.7813,
+      347.79
+    ],
+    [
+      23,
+      53.9088,
+      54.0371,
+      385.27
+    ],
+    [
+      24,
+      54.7639,
+      54.1705,
+      426.53
+    ],
+    [
+      99,
+      54.951,
+      54.3882,
+      2160.13
+    ],
+    [
+      160,
+      55.479,
+      54.3877,
+      4311.0
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 54.3877,
+  "confirm_cost": 519.81,
+  "selected_search_rank": 3,
+  "nevergrad_optimizer": "NGOpt",
+  "ngopt_choice": "Cobyla",
+  "nevergrad_parametrization": "array"
+}

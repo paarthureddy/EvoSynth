@@ -60,11 +60,13 @@ def _phase(algo_name):
         return "T1"
     if algo_name.startswith("T2"):
         return "T2"
+    if algo_name.startswith("S_"):
+        return "Shared"                 # shared-population variant (engine/shared.py)
     return None
 
 
 class PopulationLogger:
-    """One CSV row per evaluation: Eval_ID, Phase (Init/T1/T2), Algorithm, Fitness, <decoded hyperparameters>."""
+    """One CSV row per evaluation: Eval_ID, Phase (Init/T1/T2/Shared), Algorithm, Fitness, <decoded hyperparameters>."""
 
     def __init__(self, space, csv_path):
         self.space = space

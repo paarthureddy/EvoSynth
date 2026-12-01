@@ -27,7 +27,7 @@ class BaseOptimizer:
     def __init__(self, search_space, pop_size, rng=None):
         self.search_space = search_space
         self.pop_size = pop_size
-        self.rng = rng or stream("optimizer", ClassName)   # own seeded generator (Phase 0)
+        self.rng = rng or stream("optimizer", ClassName)   # own seeded generator (v2)
         self.dimensions = len(search_space.get_hyperparameters())
         self.population = []          # list[Individual], kept sorted best-first by subclasses
 
@@ -78,7 +78,7 @@ Fitness is **maximised** (accuracy in %).
 | Constants | Inertia `w = 0.5`, cognitive `c1 = 1.5`, social `c2 = 1.5` |
 | Particle state | `pos`, `vel`, `pbest_pos`, `pbest_score`. The swarm holds `gbest_pos` and `gbest_score`. |
 | Seeding | The first `tell` (while there are no particles) only stores the individuals in `self.population`. On the first `ask`, `_seed_particles_from_population()` turns each stored individual into a particle (its position is the vector, its pbest is its fitness, its velocity is `U(−0.1, 0.1)`). It then pads with random particles up to `pop_size` and sets gbest from the seeds. |
-| First `ask` after seeding | Already **moves** the particles (velocity update), so no evaluation is spent re-scoring the seeds (Phase 2). |
+| First `ask` after seeding | Already **moves** the particles (velocity update), so no evaluation is spent re-scoring the seeds (a v2 correction). |
 | Velocity update | `v ← w·v + c1·r1·(pbest − x) + c2·r2·(gbest − x)`, with `r1, r2 ~ U(0,1)^d` |
 | Position update | `x ← clip(x + v, 0, 1)`. Velocity is not clamped. |
 | Particle indexing | Round-robin: a cursor moves to the next particle on every proposal, so all particles move even when `n` is smaller than the swarm. `ask` records which particle proposed each vector. |
@@ -101,7 +101,7 @@ Fitness is **maximised** (accuracy in %).
 | Donor | Choose 3 distinct indices `a, b, c ≠ i`. If fewer than 3 candidates exist, sample with replacement. Then `v = clip(a + F·(b − c), 0, 1)`. |
 | Crossover | Binomial: `u = copy(x_i)`. For each gene j, `u_j = v_j` if `rand < CR` or `j == j_rand` (one gene is guaranteed to come from the donor). |
 | Target choice | Round-robin over the population, so asking for fewer trials than `pop_size` still covers every member over successive asks. |
-| Selection (`tell`) | **One-to-one** (classic DE): each trial replaces only its own target, when its fitness is at least as good (Phase 2). The seeding `tell` (no pending trials) keeps the best `pop_size`. |
+| Selection (`tell`) | **One-to-one** (classic DE): each trial replaces only its own target, when its fitness is at least as good (a v2 correction). The seeding `tell` (no pending trials) keeps the best `pop_size`. |
 
 **Character:** robust exploration by vector differences that scale naturally with the population's spread: large steps while the population is spread out, fine steps once it converges.
 
@@ -137,7 +137,7 @@ Wraps the `cma` library's `CMAEvolutionStrategy`.
 | Survivor selection | (μ+λ) | Particle replacement + tracked top population | One-to-one | CMA update + tracked top population |
 | Typical role | Broad exploration | Fast exploitation | Robust exploration | Fine-tuning correlated dimensions |
 
-The panel material's "NFL" summary of each optimizer: GA explores globally but converges slowly; PSO accelerates quickly but converges prematurely; DE navigates robustly but is sensitive to diversity collapse; CMA-ES handles ill-conditioned problems well but is heavier.
+The "NFL" summary of each optimizer used in the v1 review presentation: GA explores globally but converges slowly; PSO accelerates quickly but converges prematurely; DE navigates robustly but is sensitive to diversity collapse; CMA-ES handles ill-conditioned problems well but is heavier.
 
 ---
 

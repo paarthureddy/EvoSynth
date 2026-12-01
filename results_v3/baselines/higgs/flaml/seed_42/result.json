@@ -1,0 +1,28 @@
+{
+  "experiment": "baselines",
+  "dataset": "higgs",
+  "variant": "flaml",
+  "seed": 42,
+  "metric": "roc_auc",
+  "test_score": 80.87408506648393,
+  "model_type": "lgbm",
+  "best_config": {
+    "n_estimators": 1348,
+    "num_leaves": 988,
+    "min_child_samples": 12,
+    "learning_rate": 0.04455486655560227,
+    "log_max_bin": 9,
+    "colsample_bytree": 0.6686343296716727,
+    "reg_alpha": 0.020663816135320857,
+    "reg_lambda": 6.197745443934594
+  },
+  "inference": {
+    "single_row_ms": 3.888,
+    "single_row_p95_ms": 4.332,
+    "batch_rows": 20000,
+    "batch_rows_per_s": 12616.5,
+    "model_mb": 146.692
+  },
+  "time_budget_seconds": 770,
+  "search_seconds": 813.78
+}

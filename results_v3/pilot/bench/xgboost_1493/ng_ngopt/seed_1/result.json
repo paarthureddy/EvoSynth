@@ -1,0 +1,79 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_1493",
+  "variant": "default",
+  "seed": 1,
+  "task": "xgboost_1493",
+  "scenario": "rbv2_xgboost",
+  "instance": "1493",
+  "method": "ng_ngopt",
+  "overrides": [],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 7.67,
+  "evals_used": 500,
+  "selected_score": 0.9504,
+  "selected_test": 0.8599,
+  "best_test_evaluated": 0.8599,
+  "overtuning": 0.3791,
+  "relative_overtuning": 0.0,
+  "total_cost": 855542.53,
+  "incumbents": [
+    [
+      1,
+      -0.403,
+      0.4679,
+      15.76
+    ],
+    [
+      2,
+      -0.0166,
+      0.015,
+      33.95
+    ],
+    [
+      3,
+      0.2454,
+      0.0258,
+      646.59
+    ],
+    [
+      5,
+      0.5646,
+      0.09,
+      3045.53
+    ],
+    [
+      29,
+      0.5978,
+      0.0896,
+      37386.75
+    ],
+    [
+      34,
+      0.7529,
+      0.0894,
+      42837.13
+    ],
+    [
+      49,
+      0.9216,
+      0.0888,
+      59184.67
+    ],
+    [
+      105,
+      0.9504,
+      0.0888,
+      147215.33
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 0.0888,
+  "confirm_cost": 23140.06,
+  "selected_search_rank": 2,
+  "nevergrad_optimizer": "NGOpt",
+  "ngopt_choice": "Cobyla"
+}

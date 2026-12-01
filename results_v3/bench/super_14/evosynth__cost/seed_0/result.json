@@ -1,0 +1,141 @@
+{
+  "experiment": "bench",
+  "dataset": "super_14",
+  "variant": "cost",
+  "seed": 0,
+  "task": "super_14",
+  "scenario": "rbv2_super",
+  "instance": "14",
+  "method": "evosynth",
+  "overrides": [
+    "bandit.reward=composite_per_cost"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 10.82,
+  "evals_used": 500,
+  "selected_score": 92.2625,
+  "selected_test": 91.9037,
+  "best_test_evaluated": 91.9037,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 4377.07,
+  "incumbents": [
+    [
+      1,
+      13.9925,
+      14.0929,
+      11.67
+    ],
+    [
+      2,
+      69.5331,
+      69.6861,
+      18.7
+    ],
+    [
+      3,
+      84.788,
+      84.7558,
+      23.73
+    ],
+    [
+      4,
+      85.0174,
+      84.9427,
+      28.8
+    ],
+    [
+      12,
+      85.6877,
+      84.9737,
+      80.48
+    ],
+    [
+      15,
+      87.3219,
+      87.539,
+      92.49
+    ],
+    [
+      17,
+      87.4766,
+      87.3552,
+      206.59
+    ],
+    [
+      76,
+      87.6301,
+      87.5153,
+      811.19
+    ],
+    [
+      106,
+      87.8198,
+      87.5153,
+      1136.76
+    ],
+    [
+      121,
+      88.0559,
+      87.6293,
+      1278.19
+    ],
+    [
+      145,
+      88.2816,
+      88.0955,
+      1766.42
+    ],
+    [
+      227,
+      89.6119,
+      89.9705,
+      2636.94
+    ],
+    [
+      267,
+      90.0553,
+      89.7808,
+      3032.45
+    ],
+    [
+      306,
+      91.5987,
+      91.6287,
+      3274.38
+    ],
+    [
+      362,
+      91.8528,
+      91.0575,
+      3758.81
+    ],
+    [
+      417,
+      91.8835,
+      91.4688,
+      3961.95
+    ],
+    [
+      447,
+      92.2625,
+      91.642,
+      4147.6
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 91.642,
+  "confirm_cost": 29.93,
+  "selected_search_rank": 5,
+  "winning_algorithm": "T2_GA",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Elite Sharing",
+    "Elite Sharing",
+    "Elite Sharing"
+  ]
+}

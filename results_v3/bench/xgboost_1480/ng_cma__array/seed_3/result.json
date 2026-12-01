@@ -1,0 +1,148 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_1480",
+  "variant": "array",
+  "seed": 3,
+  "task": "xgboost_1480",
+  "scenario": "rbv2_xgboost",
+  "instance": "1480",
+  "method": "ng_cma",
+  "overrides": [
+    "optimizers.nevergrad.parametrization=array"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 4.91,
+  "evals_used": 500,
+  "selected_score": 77.8569,
+  "selected_test": 76.8375,
+  "best_test_evaluated": 76.9072,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 902.81,
+  "incumbents": [
+    [
+      1,
+      73.7566,
+      73.733,
+      1.31
+    ],
+    [
+      2,
+      74.2491,
+      73.7434,
+      2.75
+    ],
+    [
+      3,
+      74.2725,
+      73.9403,
+      4.05
+    ],
+    [
+      7,
+      74.9496,
+      75.0921,
+      8.78
+    ],
+    [
+      13,
+      75.0489,
+      75.0319,
+      16.8
+    ],
+    [
+      14,
+      75.6321,
+      75.4084,
+      18.52
+    ],
+    [
+      21,
+      75.8228,
+      75.7437,
+      31.06
+    ],
+    [
+      25,
+      76.3159,
+      76.0375,
+      37.26
+    ],
+    [
+      43,
+      76.7614,
+      76.3692,
+      65.96
+    ],
+    [
+      90,
+      77.0456,
+      76.3957,
+      148.07
+    ],
+    [
+      118,
+      77.1559,
+      76.5251,
+      197.14
+    ],
+    [
+      143,
+      77.2986,
+      76.4664,
+      243.58
+    ],
+    [
+      170,
+      77.4083,
+      76.7218,
+      293.72
+    ],
+    [
+      206,
+      77.5784,
+      76.7763,
+      359.97
+    ],
+    [
+      236,
+      77.7209,
+      76.8019,
+      413.87
+    ],
+    [
+      246,
+      77.7493,
+      76.8275,
+      431.9
+    ],
+    [
+      321,
+      77.7996,
+      76.8375,
+      570.72
+    ],
+    [
+      474,
+      77.8167,
+      76.8375,
+      854.55
+    ],
+    [
+      485,
+      77.8569,
+      76.8375,
+      874.96
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 76.8375,
+  "confirm_cost": 23.2,
+  "selected_search_rank": 1,
+  "nevergrad_optimizer": "CMA",
+  "ngopt_choice": "CMAbounded",
+  "nevergrad_parametrization": "array"
+}

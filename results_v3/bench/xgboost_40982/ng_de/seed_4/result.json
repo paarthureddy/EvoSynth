@@ -1,0 +1,134 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_40982",
+  "variant": "default",
+  "seed": 4,
+  "task": "xgboost_40982",
+  "scenario": "rbv2_xgboost",
+  "instance": "40982",
+  "method": "ng_de",
+  "overrides": [],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 8.52,
+  "evals_used": 500,
+  "selected_score": 88.1287,
+  "selected_test": 87.5895,
+  "best_test_evaluated": 87.9741,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 194431.74,
+  "incumbents": [
+    [
+      1,
+      48.4528,
+      48.5598,
+      11.49
+    ],
+    [
+      4,
+      66.0646,
+      66.4512,
+      48.94
+    ],
+    [
+      8,
+      69.1752,
+      69.122,
+      72.25
+    ],
+    [
+      24,
+      72.725,
+      72.6228,
+      3297.47
+    ],
+    [
+      28,
+      78.2279,
+      78.3947,
+      3315.61
+    ],
+    [
+      95,
+      81.8523,
+      82.0852,
+      3891.27
+    ],
+    [
+      114,
+      82.2103,
+      82.0555,
+      6087.57
+    ],
+    [
+      161,
+      83.2886,
+      82.7945,
+      9432.27
+    ],
+    [
+      175,
+      84.5385,
+      84.4525,
+      12371.82
+    ],
+    [
+      214,
+      85.3843,
+      85.088,
+      20696.83
+    ],
+    [
+      303,
+      86.2353,
+      85.6805,
+      52904.21
+    ],
+    [
+      411,
+      86.8696,
+      86.7591,
+      118371.86
+    ],
+    [
+      421,
+      87.2422,
+      86.4291,
+      129147.39
+    ],
+    [
+      432,
+      87.2713,
+      87.5895,
+      135951.95
+    ],
+    [
+      453,
+      87.286,
+      86.6146,
+      151318.97
+    ],
+    [
+      476,
+      87.6919,
+      87.3746,
+      169548.22
+    ],
+    [
+      493,
+      88.1287,
+      87.9741,
+      185972.43
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 87.9741,
+  "confirm_cost": 21144.1,
+  "selected_search_rank": 4,
+  "nevergrad_optimizer": "TwoPointsDE",
+  "ngopt_choice": null,
+  "nevergrad_parametrization": "typed"
+}

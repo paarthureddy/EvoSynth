@@ -1,0 +1,136 @@
+{
+  "experiment": "bench",
+  "dataset": "super_300",
+  "variant": "array",
+  "seed": 3,
+  "task": "super_300",
+  "scenario": "rbv2_super",
+  "instance": "300",
+  "method": "ng_ngopt",
+  "overrides": [
+    "optimizers.nevergrad.parametrization=array"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 19.76,
+  "evals_used": 500,
+  "selected_score": 97.6792,
+  "selected_test": 97.6511,
+  "best_test_evaluated": 97.6511,
+  "overtuning": 0.0002,
+  "relative_overtuning": 0.0,
+  "total_cost": 107170.71,
+  "incumbents": [
+    [
+      1,
+      44.5727,
+      44.5557,
+      8.86
+    ],
+    [
+      2,
+      89.4272,
+      89.4719,
+      349.15
+    ],
+    [
+      3,
+      89.7813,
+      89.6169,
+      697.13
+    ],
+    [
+      22,
+      96.0878,
+      95.527,
+      7224.2
+    ],
+    [
+      107,
+      96.1288,
+      95.5175,
+      24372.19
+    ],
+    [
+      179,
+      96.1613,
+      95.5175,
+      38521.08
+    ],
+    [
+      206,
+      96.2398,
+      95.5161,
+      45415.08
+    ],
+    [
+      273,
+      96.2472,
+      95.5159,
+      62956.28
+    ],
+    [
+      277,
+      96.4282,
+      96.6709,
+      63929.33
+    ],
+    [
+      279,
+      96.9455,
+      96.6709,
+      64407.19
+    ],
+    [
+      289,
+      97.0137,
+      96.6706,
+      66846.09
+    ],
+    [
+      298,
+      97.0597,
+      96.6706,
+      68922.03
+    ],
+    [
+      306,
+      97.2368,
+      96.6708,
+      70635.01
+    ],
+    [
+      312,
+      97.3116,
+      96.6709,
+      71969.36
+    ],
+    [
+      321,
+      97.3157,
+      96.6706,
+      73896.46
+    ],
+    [
+      322,
+      97.5966,
+      96.896,
+      74080.67
+    ],
+    [
+      354,
+      97.6792,
+      96.8958,
+      80279.15
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 96.8958,
+  "confirm_cost": 2309.72,
+  "selected_search_rank": 5,
+  "nevergrad_optimizer": "NGOpt",
+  "ngopt_choice": "Cobyla",
+  "nevergrad_parametrization": "array"
+}

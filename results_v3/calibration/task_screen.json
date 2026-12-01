@@ -1,0 +1,190 @@
+{
+  "rule": {
+    "n_random": 5000,
+    "within": 0.1,
+    "trivial_fraction": 0.01,
+    "replacement": "default_rng(100 + scenario index).permutation(remaining sorted ids)"
+  },
+  "tasks": {
+    "super_14": {
+      "scenario": "rbv2_super",
+      "instance": "14",
+      "random_best": 91.0894,
+      "random_median": 45.2546,
+      "random_p90": 84.0842,
+      "frac_within_0.1": 0.0002,
+      "trivial": false,
+      "origin": "original"
+    },
+    "super_300": {
+      "scenario": "rbv2_super",
+      "instance": "300",
+      "random_best": 98.6173,
+      "random_median": 61.2341,
+      "random_p90": 96.0578,
+      "frac_within_0.1": 0.0002,
+      "trivial": false,
+      "origin": "original"
+    },
+    "super_375": {
+      "scenario": "rbv2_super",
+      "instance": "375",
+      "random_best": 98.405,
+      "random_median": 62.2231,
+      "random_p90": 94.3003,
+      "frac_within_0.1": 0.0002,
+      "trivial": false,
+      "origin": "original"
+    },
+    "super_1475": {
+      "scenario": "rbv2_super",
+      "instance": "1475",
+      "random_best": 70.8178,
+      "random_median": 47.2684,
+      "random_p90": 58.2729,
+      "frac_within_0.1": 0.0002,
+      "trivial": false,
+      "origin": "original"
+    },
+    "super_1501": {
+      "scenario": "rbv2_super",
+      "instance": "1501",
+      "random_best": 96.9585,
+      "random_median": 55.7796,
+      "random_p90": 93.481,
+      "frac_within_0.1": 0.0014,
+      "trivial": false,
+      "origin": "original"
+    },
+    "super_40975": {
+      "scenario": "rbv2_super",
+      "instance": "40975",
+      "random_best": 98.8606,
+      "random_median": 70.9962,
+      "random_p90": 92.7879,
+      "frac_within_0.1": 0.0004,
+      "trivial": false,
+      "origin": "original"
+    },
+    "xgboost_1480": {
+      "scenario": "rbv2_xgboost",
+      "instance": "1480",
+      "random_best": 76.9179,
+      "random_median": 70.6135,
+      "random_p90": 73.4983,
+      "frac_within_0.1": 0.0004,
+      "trivial": false,
+      "origin": "original"
+    },
+    "xgboost_1493": {
+      "scenario": "rbv2_xgboost",
+      "instance": "1493",
+      "random_best": 100.0,
+      "random_median": 0.0296,
+      "random_p90": 32.6069,
+      "frac_within_0.1": 0.0358,
+      "trivial": true,
+      "origin": "original"
+    },
+    "xgboost_40978": {
+      "scenario": "rbv2_xgboost",
+      "instance": "40978",
+      "random_best": 96.4483,
+      "random_median": 82.4422,
+      "random_p90": 89.2685,
+      "frac_within_0.1": 0.0006,
+      "trivial": false,
+      "origin": "original"
+    },
+    "xgboost_40982": {
+      "scenario": "rbv2_xgboost",
+      "instance": "40982",
+      "random_best": 86.3145,
+      "random_median": 51.4843,
+      "random_p90": 72.8683,
+      "frac_within_0.1": 0.0002,
+      "trivial": false,
+      "origin": "replacement"
+    },
+    "ranger_31": {
+      "scenario": "rbv2_ranger",
+      "instance": "31",
+      "random_best": 76.6796,
+      "random_median": 73.1364,
+      "random_p90": 74.8829,
+      "frac_within_0.1": 0.0002,
+      "trivial": false,
+      "origin": "original"
+    },
+    "ranger_334": {
+      "scenario": "rbv2_ranger",
+      "instance": "334",
+      "random_best": 97.391,
+      "random_median": 65.1904,
+      "random_p90": 71.0675,
+      "frac_within_0.1": 0.0004,
+      "trivial": false,
+      "origin": "original"
+    },
+    "ranger_41027": {
+      "scenario": "rbv2_ranger",
+      "instance": "41027",
+      "random_best": 86.8106,
+      "random_median": 81.5931,
+      "random_p90": 83.9173,
+      "frac_within_0.1": 0.0002,
+      "trivial": false,
+      "origin": "original"
+    }
+  },
+  "suite": {
+    "super_14": [
+      "rbv2_super",
+      "14"
+    ],
+    "super_300": [
+      "rbv2_super",
+      "300"
+    ],
+    "super_375": [
+      "rbv2_super",
+      "375"
+    ],
+    "super_1475": [
+      "rbv2_super",
+      "1475"
+    ],
+    "super_1501": [
+      "rbv2_super",
+      "1501"
+    ],
+    "super_40975": [
+      "rbv2_super",
+      "40975"
+    ],
+    "xgboost_1480": [
+      "rbv2_xgboost",
+      "1480"
+    ],
+    "xgboost_40978": [
+      "rbv2_xgboost",
+      "40978"
+    ],
+    "xgboost_40982": [
+      "rbv2_xgboost",
+      "40982"
+    ],
+    "ranger_31": [
+      "rbv2_ranger",
+      "31"
+    ],
+    "ranger_334": [
+      "rbv2_ranger",
+      "334"
+    ],
+    "ranger_41027": [
+      "rbv2_ranger",
+      "41027"
+    ]
+  }
+}

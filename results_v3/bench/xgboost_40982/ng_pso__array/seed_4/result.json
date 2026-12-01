@@ -1,0 +1,64 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_40982",
+  "variant": "array",
+  "seed": 4,
+  "task": "xgboost_40982",
+  "scenario": "rbv2_xgboost",
+  "instance": "40982",
+  "method": "ng_pso",
+  "overrides": [
+    "optimizers.nevergrad.parametrization=array"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 1.51,
+  "evals_used": 500,
+  "selected_score": 81.6422,
+  "selected_test": 81.5288,
+  "best_test_evaluated": 81.5288,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 33170.74,
+  "incumbents": [
+    [
+      1,
+      77.9076,
+      78.2173,
+      6.57
+    ],
+    [
+      11,
+      78.441,
+      78.0029,
+      101.93
+    ],
+    [
+      12,
+      79.0239,
+      79.1525,
+      108.34
+    ],
+    [
+      14,
+      81.2216,
+      81.1871,
+      321.1
+    ],
+    [
+      107,
+      81.6422,
+      81.5288,
+      7251.17
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 81.5288,
+  "confirm_cost": 4708.83,
+  "selected_search_rank": 1,
+  "nevergrad_optimizer": "PSO",
+  "ngopt_choice": null,
+  "nevergrad_parametrization": "array"
+}

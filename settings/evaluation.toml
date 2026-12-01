@@ -37,6 +37,14 @@ early_stopping_rounds = 10
 # Range: 0.05–0.5
 early_stopping_fraction = 0.15
 
+# LightGBM minimum sum of hessians in a leaf (min_child_weight), in the search AND the refit.
+# 0.1 (was LightGBM's default 1e-3): with ultra-rare classes (Poker Hand: 1 and 14 training rows)
+# the default lets multiclass leaves take extreme values, the validation loss rises for 100+ rounds
+# and early stopping halts at 12-35 trees, so the test score of near-identical configurations
+# ranged from 69 to 99 (diagnosed 2026-12-01; with 0.1 every LightGBM configuration got 99.2-99.3).
+# Used in: src/evosynth/models/factory.py → build_model (LightGBM)          Range: 0–10
+lgbm_min_child_weight = 0.1
+
 # RandomForest / ExtraTrees are capped at this many trees during search (n_estimators = min(n, cap)).
 # Used in: src/evosynth/models/factory.py → build_model (phase="search")      Range: ≥ 10
 search_tree_cap = 150
@@ -70,6 +78,23 @@ model_n_jobs = 1
 enabled = true
 top_k = 5            # Range: ≥ 1
 confirm_folds = 5    # Range: 2–10
+
+# Selection strategy (to-do plan 4.3, N6). enabled = false is the same as "raw".
+#   "raw"                select the best search score (no confirmation)
+#   "confirm_topk"       confirmation as above, its fits not counted in the budget (default)
+#   "confirm_in_budget"  the same confirmation, with its fits taken from the search budget: the search
+#                        gets budget − ceil(top_k · confirm_folds / evaluation.cv_folds) evaluations
+# Used in: src/evosynth/experiments/selection.py → strategy, search_budget, confirm_best; called from
+#          experiments/search.py → _run_search, baselines.py, bench.py → _job
+# Range: "raw", "confirm_topk", "confirm_in_budget"
+strategy = "confirm_topk"
+
+# Also refit the configuration with the best raw search score and record its held-out test score
+# next to the selected one (result.json → selection.raw_best_test_score), so every run shows whether
+# confirming helped. One extra refit when the two differ (real data); free on benchmarks.
+# Used in: src/evosynth/experiments/search.py → _run_search, baselines.py → _select_and_refit
+# Range: true / false
+refit_raw_best = true
 
 # -------------------------------------------------------------------------------------
 [features]

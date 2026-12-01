@@ -1,0 +1,64 @@
+{
+  "experiment": "bench",
+  "dataset": "super_300",
+  "variant": "shared",
+  "seed": 4,
+  "task": "super_300",
+  "scenario": "rbv2_super",
+  "instance": "300",
+  "method": "evosynth",
+  "overrides": [
+    "engine.population_mode=shared"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 8.86,
+  "evals_used": 500,
+  "selected_score": 98.6834,
+  "selected_test": 98.0789,
+  "best_test_evaluated": 98.5816,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 86998.78,
+  "incumbents": [
+    [
+      1,
+      97.3899,
+      97.2721,
+      127.18
+    ],
+    [
+      33,
+      98.4068,
+      97.5338,
+      11030.62
+    ],
+    [
+      274,
+      98.5694,
+      97.8454,
+      60689.07
+    ],
+    [
+      336,
+      98.6834,
+      98.0789,
+      68874.88
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 98.0789,
+  "confirm_cost": 1709.63,
+  "selected_search_rank": 1,
+  "winning_algorithm": "S_PSO",
+  "population_mode": "shared",
+  "decisions": [],
+  "evals_by_algorithm": {
+    "GA": 152,
+    "PSO": 129,
+    "DE": 105,
+    "CMAES": 74
+  }
+}

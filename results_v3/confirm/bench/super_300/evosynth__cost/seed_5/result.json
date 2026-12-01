@@ -1,0 +1,142 @@
+{
+  "experiment": "bench",
+  "dataset": "super_300",
+  "variant": "cost",
+  "seed": 5,
+  "task": "super_300",
+  "scenario": "rbv2_super",
+  "instance": "300",
+  "method": "evosynth",
+  "overrides": [
+    "bandit.reward=composite_per_cost"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 16.06,
+  "evals_used": 500,
+  "selected_score": 99.7905,
+  "selected_test": 98.4934,
+  "best_test_evaluated": 98.72,
+  "overtuning": 0.1938,
+  "relative_overtuning": 0.0028,
+  "total_cost": 93687.3,
+  "incumbents": [
+    [
+      1,
+      29.697,
+      29.4171,
+      531.59
+    ],
+    [
+      2,
+      95.7767,
+      95.3264,
+      543.43
+    ],
+    [
+      15,
+      96.7075,
+      96.6676,
+      9691.33
+    ],
+    [
+      45,
+      96.7872,
+      97.0745,
+      15696.08
+    ],
+    [
+      46,
+      97.0655,
+      96.4687,
+      15989.81
+    ],
+    [
+      55,
+      97.0976,
+      95.9858,
+      19987.53
+    ],
+    [
+      61,
+      97.158,
+      97.4615,
+      21525.09
+    ],
+    [
+      64,
+      97.3988,
+      97.1256,
+      22505.76
+    ],
+    [
+      93,
+      97.5235,
+      97.4375,
+      31966.81
+    ],
+    [
+      94,
+      98.3214,
+      97.9107,
+      32063.88
+    ],
+    [
+      169,
+      98.5599,
+      98.3522,
+      54264.55
+    ],
+    [
+      202,
+      98.8045,
+      98.3562,
+      60148.36
+    ],
+    [
+      242,
+      98.9606,
+      98.5011,
+      65329.91
+    ],
+    [
+      284,
+      98.9983,
+      98.6515,
+      74379.5
+    ],
+    [
+      293,
+      99.1485,
+      98.4934,
+      75219.42
+    ],
+    [
+      385,
+      99.3388,
+      98.4615,
+      85519.93
+    ],
+    [
+      427,
+      99.7905,
+      98.4577,
+      89006.26
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 98.4577,
+  "confirm_cost": 780.62,
+  "selected_search_rank": 4,
+  "winning_algorithm": "T2_GA",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Elite Sharing",
+    "Elite Sharing",
+    "Swap",
+    "Elite Sharing"
+  ]
+}

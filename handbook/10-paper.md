@@ -11,7 +11,7 @@ The `paper/` folder holds:
 | `links.md` | GitHub repository, documentation site, Zenodo dataset (`doi:10.5281/zenodo.23645119`) |
 | `panel_review.pdf` | The rendered panel-review deck (local only, git-ignored) |
 
-**Status.** All three documents describe the fixed engine (Phases 0–4) and report the Phase 5 smoke run ([08](08-results.md)): Covertype and Adult, one seed. The Wisconsin Breast Cancer and 30%-label-noise experiments of the panel-review paper are gone, as are the unmeasured 11.5× speed-up, the "2 ms / 150 MB" claim, and the v1 accuracy figures. Build any of them with `latexmk -pdf <file>.tex` inside `paper/` (MiKTeX, TeX Live or Tectonic), or upload the folder to Overleaf.
+**Status.** All three documents describe the corrected engine (v2) and report the v2 run ([08](08-results.md)): Covertype and Adult, one seed. The Wisconsin Breast Cancer and 30%-label-noise experiments of the panel-review paper are gone, as are the unmeasured 11.5× speed-up, the "2 ms / 150 MB" claim, and the v1 accuracy figures. Build any of them with `latexmk -pdf <file>.tex` inside `paper/` (MiKTeX, TeX Live or Tectonic), or upload the folder to Overleaf.
 
 The Zenodo record (EvoSynth-Bench) is at **v2.0.0**: the eight real datasets' exact test / search / train row indices, a loader, and the v1 files kept for reference.
 

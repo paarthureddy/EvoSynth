@@ -1,0 +1,101 @@
+{
+  "experiment": "bench",
+  "dataset": "super_375",
+  "variant": "tier_random",
+  "seed": 6,
+  "task": "super_375",
+  "scenario": "rbv2_super",
+  "instance": "375",
+  "method": "evosynth",
+  "overrides": [
+    "engine.tier_split=random"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 8.44,
+  "evals_used": 500,
+  "selected_score": 98.6525,
+  "selected_test": 97.7771,
+  "best_test_evaluated": 98.147,
+  "overtuning": 0.0726,
+  "relative_overtuning": 0.0191,
+  "total_cost": 10029.3,
+  "incumbents": [
+    [
+      1,
+      94.3477,
+      94.0582,
+      19.56
+    ],
+    [
+      14,
+      96.1663,
+      96.2023,
+      116.94
+    ],
+    [
+      15,
+      96.9106,
+      96.5694,
+      137.38
+    ],
+    [
+      161,
+      97.0819,
+      96.7414,
+      3616.92
+    ],
+    [
+      178,
+      97.7011,
+      96.6682,
+      3808.43
+    ],
+    [
+      202,
+      97.7984,
+      97.8302,
+      4149.32
+    ],
+    [
+      220,
+      98.0807,
+      97.332,
+      4507.64
+    ],
+    [
+      323,
+      98.1883,
+      97.8648,
+      6676.56
+    ],
+    [
+      377,
+      98.3196,
+      97.7771,
+      7626.51
+    ],
+    [
+      500,
+      98.6525,
+      97.7922,
+      10029.3
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 97.7922,
+  "confirm_cost": 199.2,
+  "selected_search_rank": 2,
+  "winning_algorithm": "T2_GA",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Swap",
+    "Elite Sharing",
+    "Elite Sharing",
+    "Swap",
+    "Elite Sharing"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_1480",
+  "variant": "rank",
+  "seed": 0,
+  "task": "xgboost_1480",
+  "scenario": "rbv2_xgboost",
+  "instance": "1480",
+  "method": "evosynth",
+  "overrides": [
+    "composite.normalisation=rank"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 1.36,
+  "evals_used": 500,
+  "selected_score": 77.3172,
+  "selected_test": 76.7199,
+  "best_test_evaluated": 76.8466,
+  "overtuning": 0.0939,
+  "relative_overtuning": 0.0156,
+  "total_cost": 3411.7,
+  "incumbents": [
+    [
+      1,
+      71.3335,
+      70.7921,
+      0.81
+    ],
+    [
+      2,
+      73.45,
+      73.2054,
+      2.08
+    ],
+    [
+      11,
+      76.6453,
+      76.1261,
+      34.65
+    ],
+    [
+      369,
+      76.7216,
+      76.8138,
+      2360.77
+    ],
+    [
+      412,
+      77.1934,
+      76.6053,
+      2555.11
+    ],
+    [
+      435,
+      77.3172,
+      76.7199,
+      2806.4
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 76.7199,
+  "confirm_cost": 33.1,
+  "selected_search_rank": 1,
+  "winning_algorithm": "T1_PSO",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Elite Sharing",
+    "Elite Sharing",
+    "Swap",
+    "Elite Sharing"
+  ]
+}

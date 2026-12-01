@@ -23,7 +23,7 @@ import time
 
 from evosynth.config import get_settings
 from evosynth.experiments.checkpointing import atomic_json_dump
-from evosynth.paths import PROJECT_ROOT, RESULTS_DIR
+from evosynth.paths import PROJECT_ROOT, RESULTS_DIR, assert_writable
 from evosynth.seeding import seed_everything
 from evosynth.telemetry.reporter import EventReporter, set_reporter
 from evosynth.telemetry.run_logger import install_stdout_mirror
@@ -86,6 +86,7 @@ class RunContext:
     def __init__(self, experiment, dataset, variant, seed=None, results_dir=None, resume=False):
         self.experiment, self.dataset, self.variant = experiment, dataset, _slug(variant)
         self.seed = get_settings().run.seed if seed is None else seed
+        self.root = RESULTS_DIR if results_dir is None else results_dir
         self.path = run_path(experiment, dataset, variant, self.seed, results_dir)
         self.resume = resume
         self._manifest = None
@@ -97,6 +98,7 @@ class RunContext:
 
     # -- lifecycle --------------------------------------------------------------
     def __enter__(self):
+        assert_writable(self.root)            # a frozen (published) results folder is never written to
         os.makedirs(self.path, exist_ok=True)
         seed_everything(self.seed)
         for stale in ("result.json",) + (() if self.resume else ("events.jsonl",)):

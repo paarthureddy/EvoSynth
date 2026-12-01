@@ -1,0 +1,141 @@
+{
+  "experiment": "bench",
+  "dataset": "ranger_334",
+  "variant": "cost",
+  "seed": 5,
+  "task": "ranger_334",
+  "scenario": "rbv2_ranger",
+  "instance": "334",
+  "method": "evosynth",
+  "overrides": [
+    "bandit.reward=composite_per_cost"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 10.05,
+  "evals_used": 500,
+  "selected_score": 99.8675,
+  "selected_test": 98.9739,
+  "best_test_evaluated": 98.9881,
+  "overtuning": 0.0503,
+  "relative_overtuning": 0.002,
+  "total_cost": 1872.57,
+  "incumbents": [
+    [
+      1,
+      72.8742,
+      73.3889,
+      3.84
+    ],
+    [
+      18,
+      76.4119,
+      76.7152,
+      58.62
+    ],
+    [
+      39,
+      86.2539,
+      85.4158,
+      124.72
+    ],
+    [
+      47,
+      94.2307,
+      94.0864,
+      150.27
+    ],
+    [
+      63,
+      94.8189,
+      94.3235,
+      217.63
+    ],
+    [
+      79,
+      94.8298,
+      94.4349,
+      277.14
+    ],
+    [
+      93,
+      95.5934,
+      95.3519,
+      340.35
+    ],
+    [
+      96,
+      96.0325,
+      95.8232,
+      349.0
+    ],
+    [
+      102,
+      96.1793,
+      95.5995,
+      385.34
+    ],
+    [
+      165,
+      96.5423,
+      96.9022,
+      667.17
+    ],
+    [
+      207,
+      96.8295,
+      96.7878,
+      832.32
+    ],
+    [
+      234,
+      97.5391,
+      97.3963,
+      946.81
+    ],
+    [
+      252,
+      98.8468,
+      98.6608,
+      1027.07
+    ],
+    [
+      284,
+      99.1699,
+      98.9798,
+      1176.28
+    ],
+    [
+      290,
+      99.4161,
+      98.9152,
+      1187.46
+    ],
+    [
+      362,
+      99.6606,
+      98.9237,
+      1439.58
+    ],
+    [
+      446,
+      99.8675,
+      98.9295,
+      1706.71
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 98.9295,
+  "confirm_cost": 20.82,
+  "selected_search_rank": 3,
+  "winning_algorithm": "T2_PSO",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Elite Sharing",
+    "Elite Sharing",
+    "Elite Sharing"
+  ]
+}
