@@ -1,6 +1,6 @@
 # 03 — Engine Internals (`DynamicOptimizer`)
 
-This file walks through `src/evosynth/engine/controller.py` and the modules it uses (`scoring.py`, `bandit.py`, `tiers.py`) exactly as they are implemented in v2, the corrected system ([01](01-overview.md) § 5). Every constant comes from `settings/engine.toml`; the values quoted are the defaults.
+This file walks through `src/evosynth/engine/controller.py` and the modules it uses (`scoring.py`, `bandit.py`, `tiers.py`) as implemented now. Sections 1–8 describe the island mode with its default settings, the v2 behaviour, which v3 keeps as the default. Sections 9–12 describe what v3 added: rank normalisation and the cost-aware reward, the shared-population mode (`engine/shared.py`) and the final-selection strategies. Every constant comes from `settings/*.toml`; the values quoted are the defaults.
 
 ---
 
@@ -145,13 +145,14 @@ The controller prints total evaluations, total time, the winning algorithm tag (
 ```
 best        = max fitness in P
 improvement = max(best − _algo_stats[a].prev_best, 0)              # "speed"
-efficiency  = improvement / max(_algo_stats[a].eval_seconds, 1e-6)  # gain per evaluation-second
+efficiency  = improvement / max(spent, 1e-6)      # spent = the evaluator's reported cost since the last call
+                                                   # (surrogates: predicted seconds), else measured seconds
 diversity   = mean pairwise Euclidean distance between P's latent vectors / sqrt(d)   (0 if |P| < 2)
 trend       = least-squares slope of the family's best over its last trend_window = 3 scoring calls
 then: prev_best ← best, eval_seconds ← 0, best appended to best_history
 ```
 
-`eval_seconds` accumulates the wall time of the family's evaluation batches between scoring calls.
+`eval_seconds` accumulates the wall time of the family's evaluation batches between scoring calls, and `cost` the evaluator's reported cost of the same evaluations; `spent` is `cost` when the evaluator reports one, else `eval_seconds`. With `[composite] normalisation = "rank"` the normalisation below uses ranks instead (§9).
 
 `CompositeScoringEngine.calculate_scores` then min-max normalises each metric **across the islands scored together**:
 
@@ -288,6 +289,93 @@ Holds the weights `{fitness 0.30, speed 0.25, efficiency 0.15, diversity 0.15, t
 
 ---
 
+## 9. Options added in v3: rank normalisation and the cost-aware reward
+
+v3 added two settings that change how the islands are scored. Both are off by default, so a run with the default settings behaves exactly as in v2 (when the options were added, a test run with the defaults gave results identical to the previous version).
+
+### Rank normalisation (`[composite] normalisation = "rank"`)
+
+Min-max normalisation (§3) lets one extreme value squeeze the others together: if one island improved by 5 points and the others by 0.1–0.3, the others all land near 0. With `rank`, each metric is replaced by its rank among the islands scored together, scaled to [0, 1]:
+
+```
+norm_m(a) = (rank of m(a) among the n islands − 1) / (n − 1)      ties share their average rank
+```
+
+The weighted sum is the same. The idea comes from the "ranking trick" for robust credit assignment. On the benchmark it made no significant difference (variant `evosynth__rank` in [08b](08b-results-v3.md)).
+
+### Cost-aware reward (`[bandit] reward = "composite_per_cost"`)
+
+The composite of §3 rewards progress per evaluation. The cost-aware reward divides it by the island's **relative cost per evaluation** since its last scoring call, so an optimizer that reaches the same progress with cheaper configurations ranks higher:
+
+```
+c̄_a      = mean cost per evaluation of island a since its last scoring call
+c̄        = mean of c̄_a over the islands scored together
+R(a)     = composite(a) / clip(c̄_a / c̄, 0.25, 4)
+UCB(a)   = R(a) + bonus(a)
+```
+
+**Cost** is the evaluator's reported cost when it has one (on the surrogate benchmarks: YAHPO's predicted training seconds) and otherwise the measured evaluation seconds (real data). The same rule now applies to the efficiency term of §3: progress per unit of reported cost, else per second.
+
+**Example.** Four islands with composites 0.50 / 0.60 / 0.70 / 0.40 (GA / PSO / DE / CMA-ES) and costs per evaluation 2 / 1 / 4 / 1 seconds: the mean cost is 2, the relative costs are 1 / 0.5 / 2 / 0.5, and the rewards become 0.50 / 1.20 / 0.35 / 0.80. DE drops from first to last because its evaluations cost twice the average.
+
+**What it did.** This is the configuration reported in the paper. Against DE alone it used about a quarter less total compute at the same accuracy, on two seed sets. Against the default reward, however, its own saving was 0.99× on seeds 0–4 and 0.84× on seeds 5–9, so most of the saving comes from the portfolio itself ([08b](08b-results-v3.md), Table A4).
+
+**A caveat on real data.** With measured seconds, the reward depends on the machine and on how many threads evaluate in parallel. The same seed chose a different model with one and with eight threads on three of four datasets ([08b](08b-results-v3.md), step 13). A predicted cost would make the search path reproducible across machines.
+
+---
+
+## 10. The shared-population mode (`engine/shared.py`)
+
+`[engine] population_mode = "shared"` replaces the islands and tiers with one population, in the style of AMALGAM (Vrugt & Robinson 2007). `make_controller(...)` returns `SharedPopulationController` in this mode and `DynamicOptimizer` otherwise; every command calls `make_controller`, so the two modes have the same budget, evaluator interface, logging, confirm-before-select and result fields.
+
+**The loop.**
+1. **Initial population.** N random vectors are evaluated: the shared population P.
+2. **Shares.** Every generation creates N offspring. Each optimizer gets at least `min_share · N` of them (0.1, so 4 of 40); the rest is split in proportion to its bandit score, `score(a) = reward(a) + bonus(a)` (reward 0.5 before an optimizer has any credit), with largest-remainder rounding.
+3. **Offspring from the same P.**
+   - GA: tournament selection, arithmetic crossover, Gaussian mutation.
+   - DE: rand/1/bin, with base, difference and target vectors drawn from P.
+   - PSO: each individual carries a velocity and a personal best; P's best is the global best; a child inherits its parent's updated velocity and personal best.
+   - CMA-ES: mean and covariance re-estimated each generation from the best half of P (weighted recombination, blended with the previous covariance), then sampled.
+4. **Survival.** Parents and offspring are merged and the best N survive, (μ + λ) selection.
+5. **Credit.** An optimizer's survival rate is the share of its offspring that made it into the new P. With the cost-aware reward, the rate is divided by the optimizer's relative cost per evaluation, clipped to [0.25, 4] as in §9. Its reward is an exponentially weighted mean, `reward ← 0.5 · reward + 0.5 · rate` (`[shared] reward_memory` = 0.5).
+
+**Example of the shares.** N = 40, so the minimum is 4 each and 24 are free. With scores 0.25 / 0.50 / 0.35 / 0.10 (GA / PSO / DE / CMA-ES; sum 1.20), the free offspring split 5 / 10 / 7 / 2, and the shares are **9 / 14 / 11 / 6**.
+
+**What it records.** `shares_history` holds every generation's shares, survival rates and scores; `scoring_history` and the dashboard events use the same format as the island mode, with islands named `S_GA`, `S_PSO`, `S_DE`, `S_CMAES`.
+
+**What it did.** On the benchmark the shared mode had the lowest mean overtuning (0.050 points against DE's 0.087) and the best anytime curve from about 150 to 450 evaluations, but neither difference is significant ([08b](08b-results-v3.md)). This mode was added to answer the review objection that islands keep the optimizers apart: here every optimizer works on the same population.
+
+---
+
+## 11. Final selection strategies (`experiments/selection.py`)
+
+Confirm-before-select runs after the search in every command, for EvoSynth and for every baseline. `[selection] strategy` chooses how:
+
+| Strategy | What it does | Budget |
+|---|---|---|
+| `raw` | Select the configuration with the best search score | — |
+| `confirm_topk` (default) | Re-score the `top_k` = 5 best *distinct* configurations with `confirm_folds` = 5-fold CV on the search rows; select the best confirmed one | The confirmation fits are not counted in the search budget |
+| `confirm_in_budget` | The same confirmation | Taken from the budget: the search gets `budget − ceil(top_k · confirm_folds / cv_folds)` evaluations, 500 − ⌈5 · 5 / 2⌉ = 487 |
+
+With `refit_raw_best = true` (default), the configuration with the best raw search score is also refitted, and its held-out score is stored next to the selected one (`result.json` → `selection`), so every run shows whether confirming helped. On the benchmarks this costs nothing; on real data it is one extra refit when the two differ.
+
+**What the ablation showed.** Selecting by the raw score instead of confirming significantly hurts random search (Holm p = 0.020, 0 wins, 4 ties, 8 losses over 12 tasks). For EvoSynth raw selection lost 0.09 points on average (2 wins, 3 ties, 7 losses), not significant after Holm correction. `confirm_in_budget` made no difference (−0.01 points for EvoSynth, −0.05 for random search).
+
+---
+
+## 12. What changed from v2 to v3
+
+| Topic | v2 | v3 |
+|---|---|---|
+| Controller modes | Islands in two tiers | Islands, or a shared population (`population_mode`), through `make_controller` |
+| Bandit reward | Composite score | Composite, or composite per relative cost (`bandit.reward`) |
+| Normalisation | Min-max | Min-max, or ranks (`composite.normalisation`) |
+| Efficiency term | Improvement per evaluation-second | Improvement per unit of reported cost (surrogates), else per second |
+| Final selection | Confirm the top 5 | `raw`, `confirm_topk` or `confirm_in_budget`; the raw best is refitted too for comparison |
+| Defaults | — | Unchanged: islands, composite, min-max, `confirm_topk`. The paper reports the cost-aware reward as a named setting |
+
+---
+
 ## Quiz
 
 **1.** Which object makes the promotion and SWAP decisions, and with what exploration constant?
@@ -331,3 +419,21 @@ Holds the weights `{fitness 0.30, speed 0.25, efficiency 0.15, diversity 0.15, t
 
 **14.** Name three records the controller keeps after `run()` for later analysis.
 <details><summary>Answer</summary>`evaluated` (all individuals), `scoring_history` (every scoring call's metrics, composite and UCB) and `decisions` (promotions, swaps, rollbacks, injections, elite exchanges).</details>
+
+**15.** What does the cost-aware reward divide the composite by, and where does the cost come from?
+<details><summary>Answer</summary>By the island's relative cost per evaluation since its last scoring call (its mean cost over the mean of all islands scored together), clipped to [0.25, 4]. The cost is the evaluator's reported cost (YAHPO's predicted training seconds on the benchmarks), else the measured seconds.</details>
+
+**16.** Composites 0.50 / 0.60 / 0.70 / 0.40 and costs per evaluation 2 / 1 / 4 / 1 seconds. What are the cost-aware rewards?
+<details><summary>Answer</summary>Mean cost 2, relative costs 1 / 0.5 / 2 / 0.5, rewards 0.50 / 1.20 / 0.35 / 0.80.</details>
+
+**17.** In the shared-population mode with N = 40 and bandit scores 0.25 / 0.50 / 0.35 / 0.10, how many offspring does each optimizer create?
+<details><summary>Answer</summary>Each gets the minimum 4; the other 24 split in proportion to the scores (sum 1.20): 5 / 10 / 7 / 2. Shares 9 / 14 / 11 / 6.</details>
+
+**18.** What is an optimizer's credit in the shared mode?
+<details><summary>Answer</summary>The share of its offspring that survived into the next population, (μ + λ) selection, averaged over generations with memory 0.5; with the cost-aware reward it is divided by the optimizer's relative cost.</details>
+
+**19.** How many search evaluations does `confirm_in_budget` leave with a budget of 500, top 5 and 5-fold confirmation on 2-fold search scores?
+<details><summary>Answer</summary>500 − ⌈5 · 5 / 2⌉ = 500 − 13 = 487.</details>
+
+**20.** Why does the cost-aware reward make real-data runs machine-dependent, and what would fix it?
+<details><summary>Answer</summary>On real data the cost is measured seconds, which change with the machine and the number of parallel threads, so the bandit's decisions and the search path change too. A predicted cost, as on the benchmarks, would remove this.</details>
