@@ -82,7 +82,7 @@
 \noindent
 Which optimizer suits a hyperparameter optimization (HPO) problem is known only after trying them: by the No Free Lunch theorem \cite{wolpert1997no} no search algorithm is best everywhere, yet tuners such as Optuna \cite{akiba2019optuna} commit the whole budget to one. \textbf{EvoSynth} runs four evolutionary optimizers --- a genetic algorithm (GA) \cite{holland1975adaptation}, particle swarm optimization (PSO) \cite{kennedy1995particle}, differential evolution (DE) \cite{storn1997differential} and CMA-ES \cite{hansen2001completely} --- on one search space and lets a UCB1 multi-armed bandit \cite{auer2002finite} move the evaluation budget among them online. The optimizers either compete on islands in two tiers, with promotion, live swaps and rollback \cite{alba2002parallelism}, or share one population in the style of AMALGAM \cite{vrugt2007improved}. A cost-aware reward favours optimizers whose evaluations are cheap, and the best candidates are re-scored before the final pick to guard against overtuning \cite{schneider2025overtuning}.
 
-We evaluated EvoSynth on 12 surrogate HPO tasks from YAHPO Gym \cite{pfisterer2022yahpo} with calibrated evaluation noise, 5 seeds and 18 methods (1,080 runs). With the cost-aware reward it is \textbf{statistically indistinguishable in accuracy from the best single optimizer (DE)} and \textbf{significantly more accurate than Optuna TPE, random search, GA alone and Nevergrad's NGOpt} \cite{meunier2022blackbox} (Holm-corrected Wilcoxon, $p \le 0.029$). Compared task by task, it uses \textbf{about a quarter less training compute than DE at the same accuracy} (ratio 0.77, lower on 11 of 12 tasks), and a pre-registered replication on five fresh seeds confirmed this (0.73, $p = 0.034$). It is not cheaper than PSO alone, not significantly faster to a target score, and not faster in wall-clock time at equal parallelism. On four real datasets (Covertype, Adult, Poker Hand, HIGGS) it is within 0.21 points of the best other tuner.
+We evaluated EvoSynth on 12 surrogate HPO tasks from YAHPO Gym \cite{pfisterer2022yahpo} with calibrated evaluation noise, 5 seeds and 18 methods (1,080 runs). With the cost-aware reward it is \textbf{statistically indistinguishable in accuracy from the best single optimizer (DE)} and \textbf{significantly more accurate than Optuna TPE, random search \cite{bergstra2012random}, GA alone and Nevergrad's NGOpt} \cite{meunier2022blackbox} (Holm-corrected Wilcoxon, $p \le 0.029$). Compared task by task, it uses \textbf{about a quarter less training compute than DE at the same accuracy} (ratio 0.77, lower on 11 of 12 tasks), and a pre-registered replication on five fresh seeds confirmed this (0.73, $p = 0.034$). It is not cheaper than PSO alone, not significantly faster to a target score, and not faster in wall-clock time at equal parallelism. On four real datasets (Covertype, Adult, Poker Hand, HIGGS) it is within 0.21 points of the best other tuner.
 
 % --- 2. PROBLEM DEFINITION, MOTIVATION & LITERATURE SURVEY ---
 \section{Problem Definition, Research Motivation \& Literature Review}
@@ -221,9 +221,9 @@ A configuration is encoded as a vector in $[0,1]^d$, so all four optimizers sear
 \subsection{Experimental Protocol}
 \begin{itemize}[noitemsep, topsep=2pt]
     \item \textbf{Surrogate benchmark:} 12 classification tasks from YAHPO Gym, built on the rbv2 data \cite{binder2020collecting}: six from \texttt{rbv2\_super} (39 dimensions, six learners), three from \texttt{rbv2\_xgboost} (15) and three from \texttt{rbv2\_ranger} (9). The surrogate's prediction is the noise-free test score; methods see it plus Gaussian noise of $\sigma = 0.36$ points, the level we measured on our real datasets. Every method has 500 evaluations and the same confirmation; seeds 0--4.
-    \item \textbf{Statistics:} seed means per task; Friedman test and Nemenyi critical difference; two-sided Wilcoxon over the 12 tasks with Holm correction \cite{demsar2006statistical, friedman1937use, wilcoxon1945individual, holm1979simple}. Compute is compared task by task: total compute per run, and expected running time (ERT) to an easy and a hard target score \cite{hansen2021coco}.
+    \item \textbf{Statistics:} seed means per task; Friedman test and Nemenyi critical difference; two-sided Wilcoxon over the 12 tasks with Holm correction \cite{demsar2006statistical}. Compute is compared task by task: total compute per run, and expected running time (ERT) to an easy and a hard target score \cite{hansen2021coco}.
     \item \textbf{Pre-registered confirmations:} two findings chosen after looking at the data were re-tested on fresh seeds 5--9 with decision rules written down before running.
-    \item \textbf{Real-data case study:} Covertype \cite{blackard1999comparative}, Adult \cite{kohavi1996scaling}, Poker Hand \cite{cattral2007poker} and HIGGS \cite{baldi2014searching}; test rows split off first; search on 10,000 rows with 2-fold CV; refit on 60,000 rows (Adult 36,000); 500 evaluations and one evaluation thread per tuner; seed 42.
+    \item \textbf{Real-data case study:} Covertype \cite{blackard1999comparative}, Adult \cite{kohavi1996scaling}, Poker Hand \cite{cattral2007poker} and HIGGS \cite{baldi2014searching}; search space of eight dimensions: model family (XGBoost, LightGBM, random forest \cite{breiman2001random}, extremely randomized trees \cite{geurts2006extremely}), a feature-engineering choice and six hyperparameters; test rows split off first; search on 10,000 rows with 2-fold CV; refit on 60,000 rows (Adult 36,000); 500 evaluations and one evaluation thread per tuner; seed 42.
 \end{itemize}
 
 % --- 5. PRELIMINARY VERIFICATION, RESULTS & DEMONSTRATION ---
@@ -404,6 +404,8 @@ None of 20 one-factor changes of EvoSynth (composite weights, bandit constant, s
 
 \bibitem{vrugt2007improved} J. A. Vrugt and B. A. Robinson, ``Improved evolutionary optimization from genetically adaptive multimethod search,'' \textit{Proc. Natl. Acad. Sci. USA}, vol. 104, no. 3, pp. 708--711, 2007.
 
+\bibitem{bergstra2012random} J. Bergstra and Y. Bengio, ``Random search for hyper-parameter optimization,'' \textit{J. Mach. Learn. Res.}, vol. 13, no. 10, pp. 281--305, 2012.
+
 \bibitem{meunier2022blackbox} L. Meunier \textit{et al.}, ``Black-box optimization revisited: Improving algorithm selection wizards through massive benchmarking,'' \textit{IEEE Trans. Evol. Comput.}, vol. 26, no. 3, pp. 490--500, 2022.
 
 \bibitem{bischl2023hyperparameter} B. Bischl \textit{et al.}, ``Hyperparameter optimization: Foundations, algorithms, best practices, and open challenges,'' \textit{WIREs Data Mining and Knowledge Discovery}, vol. 13, no. 2, p. e1484, 2023.
@@ -426,15 +428,13 @@ None of 20 one-factor changes of EvoSynth (composite weights, bandit constant, s
 
 \bibitem{demsar2006statistical} J. Dem\v{s}ar, ``Statistical comparisons of classifiers over multiple data sets,'' \textit{J. Mach. Learn. Res.}, vol. 7, pp. 1--30, 2006.
 
-\bibitem{friedman1937use} M. Friedman, ``The use of ranks to avoid the assumption of normality implicit in the analysis of variance,'' \textit{J. Amer. Statist. Assoc.}, vol. 32, no. 200, pp. 675--701, 1937.
-
-\bibitem{wilcoxon1945individual} F. Wilcoxon, ``Individual comparisons by ranking methods,'' \textit{Biometrics Bulletin}, vol. 1, no. 6, pp. 80--83, 1945.
-
-\bibitem{holm1979simple} S. Holm, ``A simple sequentially rejective multiple test procedure,'' \textit{Scandinavian J. Statistics}, vol. 6, no. 2, pp. 65--70, 1979.
-
 \bibitem{blackard1999comparative} J. A. Blackard and D. J. Dean, ``Comparative accuracies of artificial neural networks and discriminant analysis in predicting forest cover types from cartographic variables,'' \textit{Computers and Electronics in Agriculture}, vol. 24, no. 3, pp. 131--151, 1999.
 
 \bibitem{baldi2014searching} P. Baldi, P. Sadowski, and D. Whiteson, ``Searching for exotic particles in high-energy physics with deep learning,'' \textit{Nature Communications}, vol. 5, art. no. 4308, 2014.
+
+\bibitem{breiman2001random} L. Breiman, ``Random forests,'' \textit{Machine Learning}, vol. 45, no. 1, pp. 5--32, 2001.
+
+\bibitem{geurts2006extremely} P. Geurts, D. Ernst, and L. Wehenkel, ``Extremely randomized trees,'' \textit{Machine Learning}, vol. 63, no. 1, pp. 3--42, 2006.
 
 \item[] \textbf{Conference Papers}
 
