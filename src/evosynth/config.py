@@ -359,6 +359,9 @@ def validate(data: Mapping) -> None:
     pos_int("evaluation.bagging_depth_multiplier")
     frac("evaluation.failed_fold_score")
     frac("evaluation.early_stopping_fraction", 0.05, 0.5)
+    _require(isinstance(_get(data, "evaluation.lgbm_min_child_weight", e), (int, float))
+             and 0 <= _get(data, "evaluation.lgbm_min_child_weight", e) <= 10,
+             "evaluation.lgbm_min_child_weight must be a number in [0, 10]", e)
     _require(isinstance(_get(data, "evaluation.early_stopping", e), bool),
              "evaluation.early_stopping must be true or false", e)
     pos_int("inference.single_row_repeats", 10)

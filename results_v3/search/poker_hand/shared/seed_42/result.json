@@ -4,17 +4,17 @@
   "variant": "shared",
   "seed": 42,
   "metric": "accuracy",
-  "best_cv_score": 94.38,
-  "selected_cv_score": 94.33,
+  "best_cv_score": 93.49000000000001,
+  "selected_cv_score": 93.48,
   "selected_config": {
-    "colsample_bytree": 0.905544023061,
+    "colsample_bytree": 0.9422924342898,
     "fe_strategy": "interactions",
-    "learning_rate": 0.0792715895887,
-    "max_depth": 4,
+    "learning_rate": 0.1079922291132,
+    "max_depth": 10,
     "model_type": "LightGBM",
-    "n_estimators": 409,
+    "n_estimators": 213,
     "reg_alpha": 0.0,
-    "subsample": 0.8540117966584
+    "subsample": 0.8236678687065
   },
   "winning_algorithm": "S_GA",
   "confirmation": {
@@ -22,124 +22,124 @@
     "reserved_evals": 0,
     "top_k": 5,
     "confirm_folds": 5,
-    "selected_search_rank": 3,
+    "selected_search_rank": 5,
     "candidates": [
       {
         "search_rank": 1,
-        "search_score": 94.38,
-        "confirmed_score": 97.37,
+        "search_score": 93.49000000000001,
+        "confirmed_score": 95.93,
         "source_algorithm": "S_CMAES",
         "config": {
-          "colsample_bytree": 0.9022497487795,
+          "colsample_bytree": 0.9132875678317,
           "fe_strategy": "interactions",
-          "learning_rate": 0.0810224342437,
-          "max_depth": 4,
+          "learning_rate": 0.1037657683003,
+          "max_depth": 10,
           "model_type": "LightGBM",
-          "n_estimators": 427,
-          "reg_alpha": 0.0,
-          "subsample": 0.7696855236192
+          "n_estimators": 179,
+          "reg_alpha": 0.0093867856574,
+          "subsample": 0.8083681720767
         }
       },
       {
         "search_rank": 2,
-        "search_score": 94.36,
-        "confirmed_score": 97.35000000000001,
+        "search_score": 93.49000000000001,
+        "confirmed_score": 95.89999999999999,
         "source_algorithm": "S_GA",
         "config": {
-          "colsample_bytree": 1.0,
+          "colsample_bytree": 0.9373702627559,
           "fe_strategy": "interactions",
-          "learning_rate": 0.0671222700598,
-          "max_depth": 4,
+          "learning_rate": 0.0896331238776,
+          "max_depth": 9,
           "model_type": "LightGBM",
-          "n_estimators": 449,
-          "reg_alpha": 0.0,
-          "subsample": 0.7258985914457
+          "n_estimators": 263,
+          "reg_alpha": 0.0502081818919,
+          "subsample": 0.8357168187279
         }
       },
       {
         "search_rank": 3,
-        "search_score": 94.33,
-        "confirmed_score": 97.47,
-        "source_algorithm": "S_GA",
+        "search_score": 93.48,
+        "confirmed_score": 95.03,
+        "source_algorithm": "S_PSO",
         "config": {
-          "colsample_bytree": 0.905544023061,
+          "colsample_bytree": 0.939167956665,
           "fe_strategy": "interactions",
-          "learning_rate": 0.0792715895887,
-          "max_depth": 4,
+          "learning_rate": 0.0946972114588,
+          "max_depth": 10,
           "model_type": "LightGBM",
-          "n_estimators": 409,
-          "reg_alpha": 0.0,
-          "subsample": 0.8540117966584
+          "n_estimators": 153,
+          "reg_alpha": 0.2236874826295,
+          "subsample": 0.9161112476404
         }
       },
       {
         "search_rank": 4,
-        "search_score": 94.33,
-        "confirmed_score": 97.41,
-        "source_algorithm": "S_CMAES",
+        "search_score": 93.48,
+        "confirmed_score": 95.43000000000002,
+        "source_algorithm": "S_DE",
         "config": {
-          "colsample_bytree": 1.0,
+          "colsample_bytree": 0.9287950778792,
           "fe_strategy": "interactions",
-          "learning_rate": 0.0768041891097,
-          "max_depth": 4,
+          "learning_rate": 0.1144995434128,
+          "max_depth": 10,
           "model_type": "LightGBM",
-          "n_estimators": 401,
-          "reg_alpha": 0.0,
-          "subsample": 0.8330149621909
+          "n_estimators": 246,
+          "reg_alpha": 0.089541434886,
+          "subsample": 0.7803857066757
         }
       },
       {
         "search_rank": 5,
-        "search_score": 94.31,
-        "confirmed_score": 97.26000000000002,
-        "source_algorithm": "S_CMAES",
+        "search_score": 93.48,
+        "confirmed_score": 96.14,
+        "source_algorithm": "S_GA",
         "config": {
-          "colsample_bytree": 1.0,
+          "colsample_bytree": 0.9422924342898,
           "fe_strategy": "interactions",
-          "learning_rate": 0.0660753897524,
-          "max_depth": 4,
+          "learning_rate": 0.1079922291132,
+          "max_depth": 10,
           "model_type": "LightGBM",
-          "n_estimators": 417,
+          "n_estimators": 213,
           "reg_alpha": 0.0,
-          "subsample": 0.9022191492817
+          "subsample": 0.8236678687065
         }
       }
     ]
   },
   "failed_folds": 0,
   "evals_used": 500,
-  "search_seconds": 557.36,
+  "search_seconds": 1145.34,
   "refit": {
-    "test_score": 98.675,
+    "test_score": 99.26,
     "metric": "accuracy",
     "model_type": "LightGBM",
     "fe_strategy": "interactions",
     "train_rows": 60000,
     "test_rows": 20000,
     "inference": {
-      "single_row_ms": 0.533,
-      "single_row_p95_ms": 0.579,
+      "single_row_ms": 1.091,
+      "single_row_p95_ms": 3.332,
       "batch_rows": 20000,
-      "batch_rows_per_s": 59336.1,
-      "model_mb": 3.372
+      "batch_rows_per_s": 23050.5,
+      "model_mb": 4.073
     }
   },
   "selection": {
     "strategy": "confirm_topk",
     "reserved_evals": 0,
     "selected_is_raw_best": false,
-    "raw_best_search_score": 94.38,
-    "selected_test_score": 98.675,
-    "raw_best_test_score": 69.04,
+    "raw_best_search_score": 93.49000000000001,
+    "selected_test_score": 99.26,
+    "raw_best_test_score": 99.25,
     "raw_best_config": {
-      "colsample_bytree": 0.9022497487795,
+      "colsample_bytree": 0.9132875678317,
       "fe_strategy": "interactions",
-      "learning_rate": 0.0810224342437,
-      "max_depth": 4,
+      "learning_rate": 0.1037657683003,
+      "max_depth": 10,
       "model_type": "LightGBM",
-      "n_estimators": 427,
-      "reg_alpha": 0.0,
-      "subsample": 0.7696855236192
+      "n_estimators": 179,
+      "reg_alpha": 0.0093867856574,
+      "subsample": 0.8083681720767
     }
   }
 }

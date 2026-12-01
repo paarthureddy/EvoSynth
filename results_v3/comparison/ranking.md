@@ -55,15 +55,15 @@
 
 | Rank | Before (results v2) | Test | After (v3) | Test |
 | --- | --- | --- | --- | --- |
-| 1 |  |  | Optuna TPE | 99.39 |
-| 2 |  |  | Nevergrad NGOpt | 99.25 |
-| 3 |  |  | Random Search | 99.14 |
-| 4 |  |  | EvoSynth (shared) | 98.67 |
-| 5 |  |  | FLAML | 94.96 |
-| 6 |  |  | EvoSynth (search_full) | 81.22 |
-| 7 |  |  | EvoSynth (cost) | 80.64 |
+| 1 |  |  | Optuna TPE | 99.43 |
+| 2 |  |  | EvoSynth (cost) | 99.31 |
+| 3 |  |  | Random Search | 99.30 |
+| 4 |  |  | Nevergrad NGOpt | 99.27 |
+| 5 |  |  | EvoSynth (shared) | 99.26 |
+| 6 |  |  | EvoSynth (search_full) | 99.22 |
+| 7 |  |  | FLAML | 94.96 |
 | 8 |  |  | Default XGBoost | 75.92 |
-| 9 |  |  | EvoSynth (nofe) | 69.75 |
+| 9 |  |  | EvoSynth (nofe) | 69.25 |
 | 10 |  |  | Default RandomForest | 65.00 |
 | 11 |  |  | Default ExtraTrees | 60.83 |
 | 12 |  |  | Default LightGBM | 60.59 |
