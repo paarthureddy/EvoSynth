@@ -50,7 +50,7 @@ When defending this project before an evaluation panel, every keyword in the tit
 ## 🔄 End-to-End System Workflow & Architecture
 
 <p align="center">
-  <img src="./docs/public/arch.png" alt="EvoSynth End-to-End System Architecture" width="100%" />
+  <img src="./docs/public/arch_v3.png" alt="EvoSynth system architecture: search space and evaluation, portfolio controller (islands or shared population), credit assignment with the UCB1 bandit, selection and output" width="100%" />
 </p>
 
 The EvoSynth workflow operates in **7 discrete, automated stages**:

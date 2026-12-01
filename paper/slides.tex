@@ -43,8 +43,8 @@
     \vspace{0.05cm}
 
     {\large \textbf{\textcolor{amritaMaroon}{
-    EvoSynth: Dynamic Multi-Armed Bandit Meta-Optimizer for\\
-    Automated Model Selection and Hyperparameter Tuning
+    EvoSynth: Compute-Efficient Online Selection Among\\
+    Evolutionary Optimizers for Hyperparameter Optimization
     }}} \\
     \vspace{0.05cm}
     {\footnotesize \textbf{23CSE498 -- Project Phase II (External Review)} \quad | \quad \textbf{Team Number: [2]}} \\
@@ -106,17 +106,17 @@
         \scriptsize
         \begin{itemize}
             \setlength{\itemsep}{1pt}
-            \item \textbf{Core Problem:} Most tuners commit the whole budget to one search algorithm chosen in advance, yet the best algorithm differs from problem to problem and cannot be known beforehand.
-            \item \textbf{Domain Context:} By the No Free Lunch theorem, no single optimizer dominates everywhere; budget should move online to whichever optimizer is making progress.
+            \item \textbf{Core Problem:} Which optimizer suits a hyperparameter optimization (HPO) task is known only after trying them; most tuners commit the whole budget to one chosen in advance.
+            \item \textbf{Question:} Can an online portfolio of evolutionary optimizers match the best single one without knowing it in advance --- and what does it cost in compute and time?
         \end{itemize}
     \end{block}
 
-    \begin{block}{Existing Limitations \& Research Gap}
+    \begin{block}{Existing Work \& Research Gap}
         \scriptsize
         \begin{itemize}
             \setlength{\itemsep}{1pt}
-            \item \textbf{Existing Methods:} Optuna (one sampler per study), FLAML (cost-frugal local search), H2O (stacked ensembles); MaxUCB \cite{balef2025cash} (bandit over model classes, one tuner each); RL-DAS \cite{guo2024deep} (offline-trained switching among DE variants).
-            \item \textbf{Research Gap:} No framework runs a portfolio of evolutionary optimizers concurrently on one CASH space, reallocates budget among them online without offline training, with swaps and rollback, and delivers a single model.
+            \item \textbf{Combining optimizers is not new:} algorithm portfolios and AMALGAM share a budget among EAs; NGOpt chooses by rules; RL-DAS \cite{guo2024deep} learns switching offline; MaxUCB \cite{balef2025cash} is a bandit over model classes.
+            \item \textbf{Gap:} evidence for HPO --- many tasks and seeds, per-task compute, pre-registered confirmation, and a final selection that guards against overtuning \cite{schneider2025overtuning}.
         \end{itemize}
     \end{block}
 
@@ -124,46 +124,38 @@
         \scriptsize
         \begin{itemize}
             \setlength{\itemsep}{1pt}
-            \item \textbf{Objective 1:} UCB1 multi-armed bandit meta-engine routing budget among GA, PSO, DE and CMA-ES in real time.
-            \item \textbf{Objective 2:} Live strategy switching (tier SWAPs with rollback) driven by improvement and diversity monitoring.
-            \item \textbf{Objective 3:} Accuracy level with the strongest tuned baselines under an identical held-out protocol, from a single deployable model with measured inference cost.
+            \item \textbf{Objective 1:} UCB1 controller allocating evaluations among GA, PSO, DE and CMA-ES, on islands or in a shared population, with a cost-aware reward.
+            \item \textbf{Objective 2:} Robust final selection: confirm the top candidates before the final pick.
+            \item \textbf{Objective 3:} Rigorous evaluation: 12 surrogate tasks $\times$ 5 seeds, 18 methods, statistical tests, real-data case study.
         \end{itemize}
     \end{block}
 \end{frame}
 
 % --- SLIDE 2: PROPOSED METHODOLOGY & OVERALL WORKFLOW ---
 \begin{frame}{2. Proposed Methodology \& Overall Workflow}
-    \framesubtitle{End-to-End Research Methodology / System Workflow Architecture}
+    \framesubtitle{System Workflow Architecture: islands or shared population}
     \vspace{-0.35cm}
-    % Full slide width (edge to edge minus 2 mm each side); keepaspectratio picks
-    % whichever of width/height binds first, so the figure never overflows.
     \centering
     \makebox[\textwidth][c]{%
         \includegraphics[
             width=\dimexpr\paperwidth-4mm\relax,
             height=0.8\textheight,
             keepaspectratio
-        ]{arch.png}%
+        ]{arch.pdf}%
     }
-
-    % \begin{block}{Workflow Summary}
-    %     \scriptsize
-    %     Encode search space to $[0,1]^d$ $\to$ stratified split: 40\% Tier-1 (4 islands of $N/10$: GA, PSO, DE, CMA-ES) $\to$ UCB1 promotes top-2 $\to$ 60\% reserve joins Tier-2, pairwise elite sharing, SWAP/rollback $\to$ confirm top-5 with 5-fold CV $\to$ one refit on train rows $\to$ single model scored once on held-out test rows.
-    % \end{block}
 \end{frame}
 
 % --- SLIDE 3: METHODOLOGICAL COMPONENTS & FORMULATION ---
 \begin{frame}{3. Methodological Components \& Formulation}
-    \framesubtitle{Sub-Module Breakdown, Governing Mathematical Model \& Datasets}
+    \framesubtitle{Controllers, Rewards, Selection \& Benchmark}
     \begin{columns}[T]
         \column{0.49\textwidth}
-        \begin{block}{Methodological Breakdown}
+        \begin{block}{Two Population Designs}
             \scriptsize
             \begin{itemize}
                 \setlength{\itemsep}{1pt}
-                \item \textbf{UCB1 Bandit Meta-Engine:} 5-metric composite rewards fitness, improvement, efficiency, diversity and trend.
-                \item \textbf{Two-Tier Island Model:} stratified Tier-1 (40\%, 4 islands of $N/10$) competes 4 optimizers; top-2 promoted, each taking half of the 60\% reserve; pairwise elite sharing.
-                \item \textbf{Stagnation Guard:} no improvement triggers random injection; live SWAP if a T1 algo's UCB exceeds the weaker T2 algo's by $>0.10$.
+                \item \textbf{Islands (two tiers):} 4 islands compete in Tier 1; top 2 promoted; live SWAP if a Tier 1 optimizer's UCB leads by $>0.10$; rollback after 5 iterations without a new best; elite sharing.
+                \item \textbf{Shared population (AMALGAM-style):} one population; offspring shares follow bandit scores (min.\ 10\% each); credit = share of an optimizer's offspring that survive.
             \end{itemize}
         \end{block}
 
@@ -171,20 +163,20 @@
             \scriptsize
             \begin{itemize}
                 \setlength{\itemsep}{1pt}
-                \item \textbf{UCB1 Formula:} $UCB_i = CS_i + c\sqrt{\frac{\ln(E_{\text{total}})}{E_i}}$ \ ($c=0.1$)
-                \item \textbf{Composite:} $CS = 0.30F + 0.25S + 0.15E + 0.15D + 0.15T$ (min--max normalised)
-                \item \textbf{Metrics:} $F$=Fit, $S$=Speed, $E$=Eff, $D$=Div, $T$=Trend
+                \item \textbf{Composite:} $C = 0.30F + 0.25S + 0.15E + 0.15D + 0.15T$ (min--max normalised)
+                \item \textbf{Cost-aware:} $R_i = C_i / \mathrm{clip}(\bar{c}_i/\bar{c},\,0.25,\,4)$
+                \item \textbf{UCB1:} $U_i = R_i + c\sqrt{\ln N_{\text{total}} / n_i}$ \ ($c=0.1$)
             \end{itemize}
         \end{block}
 
         \column{0.49\textwidth}
-        \begin{block}{Dataset Specifications}
+        \begin{block}{Surrogate Benchmark (main evidence)}
             \scriptsize
             \begin{itemize}
                 \setlength{\itemsep}{1pt}
-                \item \textbf{Covertype:} 581,012 samples, 54 features, 7 classes (accuracy). \textbf{Adult:} 48,842 samples, 14 features, binary (ROC AUC). 8 datasets supported.
-                \item \textbf{Protocol:} test rows split off first (20k / 12k); search on 10k rows with 2-fold CV; top 5 confirmed with 5-fold CV; refit on train rows (60k / 36k). Exact splits on Zenodo.
-                \item \textbf{Feature Engineering:} Generic Feature Engineer with searchable strategies: \texttt{none}, \texttt{stats}, \texttt{interactions}.
+                \item \textbf{12 YAHPO Gym tasks:} 6 \texttt{rbv2\_super} (39-D), 3 \texttt{rbv2\_xgboost} (15-D), 3 \texttt{rbv2\_ranger} (9-D).
+                \item \textbf{Noise:} search score = surrogate prediction + $\mathcal{N}(0, 0.36)$, calibrated on our real data; test score = noise-free prediction.
+                \item \textbf{Budget:} 500 evaluations, same confirmation for every method; seeds 0--4, fresh seeds 5--9 for confirmations.
             \end{itemize}
         \end{block}
 
@@ -192,9 +184,9 @@
             \scriptsize
             \begin{itemize}
                 \setlength{\itemsep}{1pt}
-                \item \textbf{Test score:} accuracy or ROC AUC on held-out rows, scored once.
-                \item \textbf{Search wall time} and \textbf{inference cost} (ms/row, model MB).
-                \item \textbf{Ablation:} each optimizer alone vs EvoSynth at equal budget.
+                \item \textbf{Accuracy:} mean rank; Friedman, Nemenyi; Wilcoxon with Holm.
+                \item \textbf{Compute, per task:} total compute; ERT to an easy / hard target.
+                \item \textbf{Real data:} held-out test score, search time with one thread.
             \end{itemize}
         \end{block}
     \end{columns}
@@ -217,13 +209,13 @@
             \toprule
             \textbf{Module / Stage} & \textbf{Implemented Functionality} & \textbf{Status} \\
             \midrule
-            Latent Space Mapping & Mixed params encoded to $[0,1]^d$; categoricals binned by $\lfloor zK\rfloor$ & 100\% (Integrated) \\
-            Meta-Engine (UCB1) & Composite scoring, UCB1 bonus, promotion, swap + rollback, decision log & 100\% (Integrated) \\
-            Worker Optimizers & Ask/Tell wrappers for GA, PSO, DE, CMA-ES with state-aware injection & 100\% (Integrated) \\
-            Tier Manager & Stratified 40/60 split, pairwise elite sharing, stagnation injection & 100\% (Integrated) \\
-            Datasets \& Evaluators & 8 real datasets with fixed splits; XGBoost/LightGBM/RF/ExtraTrees + FE + early stopping; CNN for NAS & 100\% (Functional) \\
-            Selection \& Refit & Confirm before select (top 5, 5-fold CV), shared refit, inference measurement & 100\% (Integrated) \\
-            Experiment Harness & Baselines (Random, Optuna, FLAML, defaults), ablation, speed-up, resumable runner & 100\% (Integrated) \\
+            Latent Space Mapping & Mixed and conditional params encoded to $[0,1]^d$; categoricals binned by $\lfloor zK\rfloor$ & 100\% (Integrated) \\
+            Island Controller & UCB1, composite and cost-aware rewards, promotion, swap + rollback, elite sharing & 100\% (Integrated) \\
+            Shared-Population Controller & AMALGAM-style offspring shares with survival-rate credit & 100\% (Integrated) \\
+            Worker Optimizers & Ask/Tell GA, PSO, DE, CMA-ES with state-aware injection & 100\% (Integrated) \\
+            Selection \& Refit & Confirm before select (top 5, 5-fold), shared refit, inference measurement & 100\% (Integrated) \\
+            Surrogate Benchmark & 12 YAHPO tasks, seeded calibrated noise, overtuning and cost traces & 100\% (Integrated) \\
+            Baselines \& Statistics & Optimizers alone, Optuna, random, Nevergrad, FLAML; Friedman, Wilcoxon + Holm, ERT & 100\% (Integrated) \\
             Live Telemetry Dashboard & FastAPI SSE stream into React (Vite + Tailwind) & 100\% (Integrated) \\
             \bottomrule
         \end{tabular}
@@ -234,7 +226,7 @@
         \scriptsize
         \begin{itemize}
             \setlength{\itemsep}{1pt}
-            \item \textbf{Compute Environment:} Python 3.14, XGBoost, LightGBM, scikit-learn, PyTorch, Optuna, FLAML, React (12-thread laptop CPU, zero GPU).
+            \item \textbf{Compute Environment:} Python 3.14, YAHPO Gym, XGBoost, LightGBM, scikit-learn, PyTorch, Optuna, Nevergrad, FLAML, React (12-thread laptop CPU, no GPU).
             \item \textbf{Repository \& Deliverables:} \href{https://github.com/paarthureddy/EvoSynth}{\textcolor{blue}{GitHub}} \quad | \quad \href{https://evosynth-2027.github.io/evosynth-docs/}{\textcolor{blue}{Docs}} \quad | \quad \href{https://doi.org/10.5281/zenodo.23645119}{\textcolor{blue}{Zenodo Dataset (EvoSynth-Bench)}}
         \end{itemize}
     \end{block}
@@ -242,29 +234,28 @@
 
 % --- SLIDE 5: CORE MODULE IMPLEMENTATION DETAILS ---
 \begin{frame}{5. Core Module Implementation Details}
-    \framesubtitle{Two-Tier Control Logic, Parameter Configurations \& Interfaces}
+    \framesubtitle{Control Logic, Parameter Configurations \& Study Design}
     \begin{columns}[T]
         \column{0.52\textwidth}
-        \begin{block}{Two-Tier Control Flow}
+        \begin{block}{Island-Mode Control Flow}
             \scriptsize
             \begin{itemize}
                 \setlength{\itemsep}{1pt}
-                \item \textbf{Init:} Population evaluated in parallel; stratified 40\% Tier-1 / 60\% reserve.
-                \item \textbf{Tier-1 Tournament:} GA, PSO, DE, CMA-ES compete for $T_1$ iters.
-                \item \textbf{Promotion:} Composite + UCB1 bonus ranks; top-2 move to Tier-2.
-                \item \textbf{Live SWAP:} T1 algo replaces weaker T2 one if its UCB leads by $>0.10$.
-                \item \textbf{Rollback:} Must beat global best within 5 iters, else reverted.
-                \item \textbf{Elite Sharing:} The two T2 islands trade their top 20\% pairwise.
-                \item \textbf{Output:} top 5 confirmed with 5-fold CV; one refit; one test score.
+                \item \textbf{Init:} population evaluated; stratified 40\% Tier 1 / 60\% reserve.
+                \item \textbf{Tier 1:} GA, PSO, DE, CMA-ES compete for $T_1$ iterations.
+                \item \textbf{Promotion:} reward + UCB1 bonus; top 2 move to Tier 2.
+                \item \textbf{SWAP / Rollback:} margin 0.10; revert after 5 iterations without a new best.
+                \item \textbf{Output:} top 5 confirmed; one pick (one refit on real data).
             \end{itemize}
         \end{block}
 
-        \begin{block}{Generic Feature Engineer}
+        \begin{block}{Study Design (2,268 benchmark runs)}
             \scriptsize
             \begin{itemize}
                 \setlength{\itemsep}{1pt}
-                \item \textbf{Searchable Gene:} \texttt{fe\_strategy} $\in$ \{\texttt{none}, \texttt{stats}, \texttt{interactions}\}.
-                \item \textbf{Dataset-Agnostic:} No domain-specific column names; pure tabular math.
+                \item \textbf{Main:} 12 tasks $\times$ 5 seeds $\times$ 18 methods = 1,080 runs.
+                \item \textbf{Ablations:} 22 one-factor changes, seeds 0--2 (828 runs).
+                \item \textbf{Pre-registered confirmations:} seeds 5--9 (360 runs).
             \end{itemize}
         \end{block}
 
@@ -283,16 +274,14 @@
                 Evaluation budget & 500 \\
                 Population size & 40 \\
                 Tier-1 / Tier-2 split & 40\% / 60\% \\
-                Tier-1 iterations & 5 \\
-                Checkpoint interval $k$ & 3 (auto) \\
+                Tier-1 iterations / checkpoint $k$ & 5 / 3 \\
                 Exploration constant $c$ & 0.1 \\
-                Swap margin (UCB) & 0.10 \\
-                Rollback grace period & 5 iters \\
-                Elite share & top 20\% \\
-                Injection (T1 / T2) & 50\% / 20\% \\
-                Search space dims & 8 (incl.\ model, FE) \\
-                Model families & 4 (XGB, LGBM, RF, ET) \\
-                Confirmation & top 5, 5-fold CV \\
+                Swap margin / rollback grace & 0.10 / 5 iters \\
+                Elite share / injection (T1, T2) & 20\% / 50\%, 20\% \\
+                Shared mode: min.\ share, memory & 0.1 / 0.5 \\
+                Cost-aware clip & [0.25, 4] \\
+                Confirmation & top 5, 5-fold \\
+                Benchmark noise $\sigma$ & 0.36 points \\
                 \bottomrule
             \end{tabular}
         \end{table}
@@ -300,77 +289,110 @@
 \end{frame}
 
 % =========================================================================
-% SECTION 3: PRELIMINARY VERIFICATION & DEMONSTRATION
+% SECTION 3: VERIFICATION & DEMONSTRATION
 % =========================================================================
 \section{Verification \& Demonstration}
 
-% --- SLIDE 6: PRELIMINARY VERIFICATION & QUANTITATIVE RESULTS ---
-\begin{frame}{6. Preliminary Verification \& Quantitative Results}
-    \framesubtitle{Held-out test score, identical protocol, 500 evaluations, seed 42}
-    \begin{table}
+% --- SLIDE 6: ACCURACY ---
+\begin{frame}{6. Results: Accuracy on 12 Surrogate Tasks}
+    \framesubtitle{Seeds 0--4, 18 methods; W/T/L and Holm-corrected $p$ of EvoSynth (cost-aware) against each method}
+    \begin{columns}[T]
+        \column{0.50\textwidth}
+        \begin{table}
+            \centering
+            \tiny
+            \renewcommand{\arraystretch}{1.1}
+            \begin{tabular}{lcccc}
+                \toprule
+                \textbf{Method} & \textbf{Rank} & \textbf{Test} & \textbf{W/T/L} & \textbf{$p$} \\
+                \midrule
+                DE alone & 3.83 & 90.73 & 3/2/7 & 1.00 \\
+                EvoSynth shared & 4.83 & 90.63 & 5/1/6 & 1.00 \\
+                \textbf{EvoSynth (cost-aware)} & \textbf{5.17} & \textbf{90.72} & -- & -- \\
+                PSO alone & 5.25 & 90.93 & 5/1/6 & 1.00 \\
+                CMA-ES alone & 7.50 & 89.95 & 7/3/2 & 0.55 \\
+                Optuna TPE & 10.75 & 89.50 & 10/1/1 & \textbf{0.029} \\
+                GA alone & 11.50 & 89.23 & 10/1/1 & \textbf{0.029} \\
+                Random search & 12.92 & 88.35 & 10/2/0 & \textbf{0.021} \\
+                Nevergrad NGOpt & 14.92 & 87.90 & 11/1/0 & \textbf{0.008} \\
+                \bottomrule
+            \end{tabular}
+        \end{table}
+        \column{0.48\textwidth}
         \centering
-        \scriptsize
-        \renewcommand{\arraystretch}{1.15}
-        \begin{tabular}{p{4.0cm} c c c c}
-            \toprule
-             & \multicolumn{2}{c}{\textbf{Covertype (accuracy)}} & \multicolumn{2}{c}{\textbf{Adult (ROC AUC)}} \\
-            \textbf{Method / Configuration} & \textbf{Test} & \textbf{Time} & \textbf{Test} & \textbf{Time} \\
-            \midrule
-            Best Untuned Model & 89.77\% & -- & 92.92\% & -- \\
-            FLAML (same wall time) & 92.53\% & 13.0\,m & \textbf{93.13\%} & 3.0\,m \\
-            Random Search & \textbf{93.89\%} & 42.4\,m & 92.98\% & 19.1\,m \\
-            Optuna TPE & 93.87\% & 49.8\,m & 92.95\% & 3.3\,m \\
-            \midrule
-            \textbf{EvoSynth} & \textbf{93.89\%} & \textbf{12.2\,m} & 92.96\% & \textbf{3.0\,m} \\
-            \bottomrule
-        \end{tabular}
-    \end{table}
-    \vspace{-0.15cm}
-
-    \begin{block}{Experimental Verification Summary}
+        \includegraphics[width=\textwidth, height=0.42\textheight, keepaspectratio]{bench_cd.png}
+    \end{columns}
+    \vspace{-0.1cm}
+    \begin{block}{Findings}
         \scriptsize
         \begin{itemize}
-            \setlength{\itemsep}{1.5pt}
-            \item \textbf{Quantitative Findings:} EvoSynth ties Random Search and Optuna (within 0.03) and picks the right model family per dataset (ExtraTrees + interactions on Covertype, XGBoost on Adult); fastest on Covertype through parallel evaluation (6.1$\times$ measured). Ablation: matches the best single optimizer (82.35\% CV) without knowing it in advance.
-            \item \textbf{Verification of Core Hypothesis:} Covertype run --- DE + CMA-ES promoted; $T1\_GA$ (UCB 0.592) swapped in for $T2\_DE$ (UCB 0.369); rolled back after its 5-iteration grace period; CMA-ES found the winner.
+            \setlength{\itemsep}{1pt}
+            \item \textbf{Level with the best single optimizer} (DE, PSO): no significant difference. \textbf{Significantly better} than Optuna TPE, random search, GA alone and NGOpt (Friedman $p = 1.9\times10^{-16}$).
+            \item \textbf{Not a per-task selector:} PSO was best on 6 tasks, DE on 5, GA on 1; EvoSynth matches the best \emph{average}, not the best per task.
         \end{itemize}
     \end{block}
 \end{frame}
 
-% --- SLIDE 7: EXPERIMENTAL VISUALIZATIONS & PROTOTYPE DEMONSTRATION ---
-\begin{frame}{7. Comparison with Existing Frameworks \& Demonstration}
-    \framesubtitle{Positioning EvoSynth against Optuna, FLAML, and H2O AutoML}
-
-    \vspace{-0.25cm}
+% --- SLIDE 7: COMPUTE ---
+\begin{frame}{7. Results: Compute, Compared Task by Task}
+    \framesubtitle{Geometric-mean ratio EvoSynth (cost-aware) / method over 12 tasks ($<1$: EvoSynth needs less)}
     \begin{table}
         \centering
-        \tiny
-        \setlength{\tabcolsep}{3.5pt}
+        \scriptsize
         \renewcommand{\arraystretch}{1.1}
-        \resizebox{\textwidth}{!}{%
-        \begin{tabular}{p{2.3cm} p{2.6cm} p{2.5cm} p{2.7cm} p{3.2cm}}
+        \begin{tabular}{llcccc}
             \toprule
-            \textbf{Aspect} & \textbf{Optuna} & \textbf{FLAML} & \textbf{H2O AutoML} & \textbf{EvoSynth (Ours)} \\
+            \textbf{Seeds} & \textbf{Against} & \textbf{Total compute} & \textbf{Tasks less/more, $p$} & \textbf{ERT easy / hard} & \textbf{Score diff.} \\
             \midrule
-            Search paradigm & Single Bayesian (TPE/CMA) & Cost-frugal local search & Random/Bayesian search & \textbf{UCB1 Multi-Armed Bandit} \\
-            Search strategies & Fixed 1 sampler/study & Single greedy method & Sequential single trial & \textbf{4 concurrent (GA,PSO,DE,CMA)} \\
-            Strategy switching & None (static sampler) & None & None & \textbf{Tier SWAPs (UCB margin 0.10) + rollback} \\
-            Diversity protection & None & None & None & \textbf{Pop.\ Diversity in UCB1} \\
-            Feature engineering & Manual & Limited heuristics & Fixed preprocessing & \textbf{Dataset-Agnostic Gene} \\
-            Production output & Single model & Single model & Heavy 10-model stack & \textbf{Single model (cost of that model)} \\
-            Measured test (Covertype) & 93.87\% & 92.53\% & -- & \textbf{93.89\%} \\
+            0--4 & DE alone & \textbf{0.77} & 11/1, 0.002 & 0.68 / 0.87 & $-0.01$ \\
+            0--4 & PSO alone & 0.76 & 8/4, 0.18 & 0.91 / 0.95 & $-0.20$ \\
+            0--4 & Optuna TPE & 0.92 & 6/6, 0.97 & 0.62 / 0.49 & $+1.23$ \\
+            \midrule
+            5--9 (fresh) & DE alone & \textbf{0.73} & 10/2, 0.034 & 0.91 / 0.91 & $-0.06$ \\
+            5--9 (fresh) & PSO alone & 1.30 & 3/9, 0.11 & 1.89 / 1.89 & $+0.46$ \\
             \bottomrule
-        \end{tabular}%
-        }
+        \end{tabular}
     \end{table}
-    \vspace{-0.2cm}
-
-    \begin{block}{Demonstration Overview}
+    \vspace{-0.15cm}
+    \begin{block}{Findings}
         \scriptsize
         \begin{itemize}
             \setlength{\itemsep}{1pt}
-            \item \textbf{Single-Model Output:} serving cost is that of the chosen model, measured: 0.26\,ms / 0.4\,MB (Adult XGBoost) to 12.5\,ms / 470\,MB (Covertype ExtraTrees); no stacking overhead.
-            \item \textbf{Live Demo:} \texttt{evosynth run --full --dataset adult} runs end-to-end with the real-time React dashboard displaying UCB1 scores, SWAPs \& rollbacks.
+            \item \textbf{Main result:} about \textbf{25\% less training compute than DE at the same accuracy}, confirmed on fresh seeds under a rule fixed before running (compute lower, $p<0.05$; score within $\pm0.2$, not significant).
+            \item \textbf{Not} cheaper than PSO alone; \textbf{not} significantly faster to a target score; the saving comes mainly from the portfolio, not the cost-aware reward.
+            \item \textbf{Correction:} an earlier ``2.5--4$\times$ less compute'' figure pooled all tasks; per task it does not hold.
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+% --- SLIDE 8: REAL DATA ---
+\begin{frame}{8. Results: Real-Data Case Study \& Demonstration}
+    \framesubtitle{Held-out test score (\%) / search minutes, one evaluation thread per tuner, 500 evaluations, seed 42}
+    \begin{table}
+        \centering
+        \scriptsize
+        \renewcommand{\arraystretch}{1.1}
+        \begin{tabular}{lcccc}
+            \toprule
+            \textbf{Method} & \textbf{Covertype} & \textbf{Adult} & \textbf{Poker Hand} & \textbf{HIGGS} \\
+            \midrule
+            Best untuned model & 89.77 & 92.92 & 75.92 & 80.16 \\
+            FLAML & 92.53 & \textbf{93.13} & 94.96 & \textbf{80.87} \\
+            Random search & 93.89 / 42 & 92.98 / 19 & 99.30 / 39 & 79.72 / 42 \\
+            Optuna TPE & 93.87 / 50 & 92.95 / 3 & \textbf{99.43} / 51 & 79.34 / 8 \\
+            Nevergrad NGOpt & \textbf{93.95} / 49 & 92.93 / 14 & 99.27 / 26 & 79.59 / 37 \\
+            \textbf{EvoSynth} & 93.85 / 49 & 92.96 / 6 & 99.22 / 36 & 79.66 / 33 \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+    \vspace{-0.15cm}
+    \begin{block}{Findings \& Demonstration}
+        \scriptsize
+        \begin{itemize}
+            \setlength{\itemsep}{1pt}
+            \item \textbf{Same accuracy as the other tuners} (within 0.21 points; one seed, so ties). FLAML and untuned LightGBM beat every tuner on HIGGS (10k search rows overfit).
+            \item \textbf{No wall-clock win} at equal parallelism (125 min total vs Optuna 113, random 142); parallel evaluation ($\approx 6\times$ on 12 threads) is an engineering gain.
+            \item \textbf{Live demo:} \texttt{evosynth run --full --dataset adult} with the React dashboard showing UCB scores, SWAPs and rollbacks.
         \end{itemize}
     \end{block}
 \end{frame}
@@ -380,47 +402,47 @@
 % =========================================================================
 \section{Technical Knowledge}
 
-% --- SLIDE 8: TECHNICAL JUSTIFICATION, DESIGN TRADE-OFFS & INSIGHTS ---
-\begin{frame}{8. Technical Justification, Design Trade-offs \& Insights}
-    \framesubtitle{Methodological Rationale, Trade-offs \& Boundary Conditions}
+% --- SLIDE 9: TECHNICAL JUSTIFICATION, DESIGN TRADE-OFFS & INSIGHTS ---
+\begin{frame}{9. Technical Justification, Design Trade-offs \& Insights}
+    \framesubtitle{Methodological Rationale, Evaluation Choices \& Limitations}
     \begin{columns}[T]
         \column{0.49\textwidth}
         \begin{block}{1. Methodological Justification}
             \scriptsize
             \begin{itemize}
                 \setlength{\itemsep}{1pt}
-                \item No single optimizer wins everywhere (NFL); the best one changed between runs (PSO, CMA-ES, DE). UCB1 routes budget to the leader while the exploration bonus prevents early lock-in.
-                \item Two-tier structure separates exploration (T1) from exploitation (T2), balancing the explore-exploit tradeoff.
+                \item The best optimizer differs by task (PSO 6, DE 5, GA 1 of 12); a portfolio matches the best average without choosing.
+                \item UCB1 routes evaluations to the optimizer making progress; the bonus prevents early lock-in. Rewards are non-stationary, so it is a heuristic, not a regret guarantee.
             \end{itemize}
         \end{block}
 
-        \begin{block}{2. Design \& Parameter Trade-offs}
+        \begin{block}{2. Evaluation Choices}
             \scriptsize
             \begin{itemize}
                 \setlength{\itemsep}{1pt}
-                \item \textit{Latent Space:} Slight decode overhead, but enables continuous optimizers (PSO/CMA-ES) to tune categoricals.
-                \item \textit{Parallel evaluation:} 6.1$\times$ on 12 threads (measured); early stopping adds little (1.17$\times$ alone).
-                \item \textit{Offline Meta-Optimization:} Zero inference latency penalty.
+                \item \textit{Per-task statistics:} costs differ by orders of magnitude between tasks; pooled medians mislead.
+                \item \textit{Pre-registration:} re-tests on fresh seeds rejected one finding (random tier split) and confirmed another (compute vs DE).
+                \item \textit{Confirm before select:} raw selection significantly hurts random search (Holm $p = 0.020$).
             \end{itemize}
         \end{block}
 
         \column{0.49\textwidth}
-        \begin{block}{3. Boundary Conditions \& Edge Cases}
+        \begin{block}{3. Limitations}
             \scriptsize
             \begin{itemize}
                 \setlength{\itemsep}{1pt}
-                \item Rollback guard: Swapped-in algo must beat global best in 5 iters, else reverted.
-                \item Stagnation rescue: injection of 50\% (T1) / 20\% (T2) random members.
-                \item Confirm before select: top 5 re-scored with 5-fold CV against noisy 2-fold scores.
+                \item Surrogate scores and costs; 12 tasks give little power.
+                \item Compute advantage against DE only, not PSO; no per-task selection; no wall-clock win.
+                \item Real data: one seed; measured-time reward makes the search path machine-dependent.
             \end{itemize}
         \end{block}
 
-        \begin{block}{4. Limitations \& Future Scope}
+        \begin{block}{4. Future Scope}
             \scriptsize
             \begin{itemize}
                 \setlength{\itemsep}{1pt}
-                \item \textit{Current:} Ties (does not beat) strong baselines; FLAML best on Adult; one seed; Covertype space has a plateau every method reaches; single machine.
-                \item \textit{Future Scope:} Multi-seed runs on HIGGS / Poker Hand; NGOpt and surrogate-benchmark comparison \cite{benjamins2025carps}; latency-aware objective; Ray workers.
+                \item More tasks (carps \cite{benjamins2025carps}); predicted cost for reproducible cost-aware search; comparison with MaxUCB.
+                \item Second research direction: low-rank evolved adapters for curriculum transfer in neuroevolution.
             \end{itemize}
         \end{block}
     \end{columns}

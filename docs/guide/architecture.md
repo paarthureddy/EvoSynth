@@ -1,6 +1,12 @@
 # System Architecture
 
-EvoSynth is structured into three clean, decoupled architectural layers:
+EvoSynth is structured into three clean, decoupled architectural layers.
+
+![EvoSynth system architecture: search space and evaluation, the portfolio controller in island or shared-population mode, credit assignment with the UCB1 bandit, and selection and output](/arch_v3.png)
+
+*The system end to end. (1) Configurations are vectors in [0,1]<sup>d</sup>; the evaluator returns a score and a cost, and N random vectors form the initial population. (2) The portfolio controller runs GA, PSO, DE and CMA-ES either as islands in two tiers, with promotion, swaps, rollback and elite exchange, or on one shared population (AMALGAM-style). (3) Per-optimizer statistics give a composite or cost-aware reward and a UCB1 score that decides the allocation. (4) The best candidates are confirmed before the final pick, which is refitted once and scored once on held-out rows.*
+
+In code, the layers are:
 
 ```text
 EvoSynth System Architecture

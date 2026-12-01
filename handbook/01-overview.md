@@ -164,27 +164,25 @@ flowchart TD
 
 ### 4.1 The architecture figure
 
-![EvoSynth architecture](../paper/figures/arch.png)
+![EvoSynth architecture](../paper/figures/arch_v3.png)
 
-The figure (`paper/figures/arch.png`, also used on the documentation site) reads left to right in six coloured panels, with a footer of cross-cutting properties.
+The figure (`paper/figures/arch_v3.png`; vector version `arch.pdf` in the paper, report and slides; editable source `arch.drawio`) is also on the documentation site and the GitHub page. It reads left to right in four panels, with the evaluation archive underneath.
 
-1. **Data (blue).**
-   - **Dataset registry:** seven tabular datasets and Fashion-MNIST; a metric per dataset (accuracy for multiclass, ROC AUC for binary).
-   - **Fixed split:** test rows split off first and never searched; search rows for cross-validation; training rows for the final retraining.
-   - **Latent search space [0,1]^8:** `model_type`, `fe_strategy` and six hyperparameters.
-2. **Evaluation and initialization (green).**
-   - **Fitness evaluator:** k-fold cross-validation on the search rows (k = 2); boosted models stop early on a slice of the training fold; a failed fit scores 0 and is logged.
-   - **Population generator:** N random vectors (default 40), evaluated in parallel.
-   - **Stratified tier split:** 40% of N to four equal Tier 1 islands, 60% to two equal reserve groups, each with a mix of good and weak members.
-3. **Tier 1 — Competition (red).** GA, PSO, DE and CMA-ES islands of N/10 members each, running `t1_iters` generations; after promotion the two others keep running and can swap back in.
-4. **Scoring and control (green).**
-   - **Composite score:** fitness 0.30, speed 0.25, efficiency 0.15, diversity 0.15, trend 0.15, min-max normalised over the islands scored together.
-   - **UCB1 bandit:** UCB = composite + c·√(ln N / n_optimizer), c = 0.1; it ranks the optimizers for every decision.
-   - **Decisions:** promote the top 2; swap when the best Tier 1 UCB beats the worst Tier 2 UCB by more than 0.10 (with a grace period, rollback and cooldown); inject fresh vectors into islands without improvement.
-5. **Tier 2 — Exploitation (purple).** The two promoted optimizers, each with its Tier 1 island plus one reserve group; pairwise elite sharing (top 20% each way) and a checkpoint that rescores all islands every k iterations.
-6. **Selection and output (orange).** Confirm before select (top 5 re-scored with 5-fold CV), retraining on the training rows, one held-out test score with measured prediction time and size, and a single deployable model (`model.pkl` + `result.json`).
+1. **Search space and evaluation (blue).**
+   - **Latent encoding:** every configuration is a vector z in [0,1]^d; numbers are decoded linearly or on a log scale, choices by bins, and hyperparameters the decoded model does not use are carried along inactive.
+   - **Evaluator:** returns a score s and a cost c. On real data: 2-fold cross-validation on the search rows, c = measured seconds. On the surrogate benchmarks: the YAHPO prediction plus Gaussian noise, c = predicted training time.
+   - **Initial population:** N random vectors, evaluated and split by a stratified draw, so no optimizer starts with better members.
+2. **Portfolio controller (green), one of two modes per run.**
+   - **(a) Island mode:** Tier 1 holds 40% of N as four islands of N/10, one each for GA, PSO, DE and CMA-ES; 60% waits in reserve as two groups. The top two are promoted to Tier 2, each taking a reserve group, and the two Tier 2 islands exchange their best 20%.
+   - **(b) Shared-population mode (AMALGAM-style):** one population P; each generation the optimizers create N offspring from P in shares set by the bandit (at least 0.1 N each); the best N of parents and offspring survive; an optimizer's credit is the share of its offspring that survived.
+3. **Credit assignment and bandit (orange).**
+   - **Composite reward:** C = 0.30 fitness + 0.25 speed + 0.15 efficiency + 0.15 diversity + 0.15 trend, min-max normalised over the optimizers (shared mode: the survival credit).
+   - **Cost-aware reward (optional):** R = C / clip(relative cost per evaluation, 0.25, 4), so cheaper optimizers rank higher at equal reward.
+   - **UCB1 bandit:** U = R + c·√(ln N_total / n_i), c = 0.1.
+   - **Allocation decisions:** islands: promote the top 2, swap when a Tier 1 optimizer leads by more than 0.10, roll back after 5 iterations without a new best, inject random vectors into stagnant islands; shared mode: offspring shares follow U.
+4. **Selection and output (purple).** Confirm before select (top 5 re-scored with 5-fold CV), select the best confirmed configuration, refit once on the train rows, score once on the held-out test rows with prediction time and model size measured, and deliver a single model.
 
-**Footer:** reproducible (one seed), configurable (`settings/*.toml`), recorded (manifest, result, logs, scoring history), observable (live dashboard).
+**Evaluation archive:** every evaluated (z, s, c) in order, with the run seed; the final selection and all trajectories come from it. Solid arrows are data flow, dashed arrows are control decisions and seeding.
 
 ### 4.2 The title, word by word
 

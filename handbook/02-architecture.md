@@ -66,7 +66,7 @@ EvoSynth/
 ├── docs/                        # VitePress documentation site
 │   ├── guide/ concepts/ algorithms/ reference/ dashboard/ developer/  (site pages)
 │   ├── research/                # comparative_analysis.md, AutoML_Relevant_Papers.txt
-│   └── public/                  # logo.png, favicon.png, arch.png
+│   └── public/                  # logo.png, favicon.png, arch_v3.png (architecture), arch.png (v2)
 ├── paper/                       # paper.tex, slides.tex, figures/, links.md
 ├── handbook/                    # This handbook (full and faculty HTML editions; not part of the docs site)
 ├── .github/workflows/deploy-docs.yml  # Builds and deploys docs to GitHub Pages

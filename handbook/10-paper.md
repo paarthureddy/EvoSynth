@@ -7,7 +7,7 @@ The `paper/` folder holds:
 | `paper.tex` | IEEE conference-format research paper |
 | `report.tex` | Project Phase II (External Review) report in the Amrita format |
 | `slides.tex` | Beamer deck for the review |
-| `figures/` | `arch.png` (current architecture, generalised to any population N), `arch_legacy.png` (the panel-review diagram), `arch_source.html` (source of `arch.png`), `logo.png`. The slides also use `approval.png`, which is added fresh for each review and is not tracked |
+| `figures/` | `arch.pdf` (current v3 architecture, used by all three documents; `arch_v3.png` is the same figure as a PNG for the handbook, the documentation site and GitHub; editable source `arch.drawio`), `arch.png` (v2 architecture; source `arch_source.html`), `arch_legacy.png` (the panel-review diagram), `bench_cd.png` and `bench_anytime.png` (benchmark figures), `logo.png`. The slides also use `approval.png`, which is added fresh for each review and is not tracked |
 | `links.md` | GitHub repository, documentation site, Zenodo dataset (`doi:10.5281/zenodo.23645119`) |
 | `panel_review.pdf` | The rendered panel-review deck (local only, git-ignored) |
 
@@ -51,7 +51,7 @@ Every method, baseline, model, dataset and library the paper uses is cited. Text
 | Slide | Content |
 |---|---|
 | 1. Problem and motivation | single fixed optimizer; No Free Lunch; Optuna / FLAML / H2O; gap; objectives: UCB1 meta-engine, live SWAPs, accuracy level with strong baselines under an identical held-out protocol from one model |
-| 2. Workflow | The architecture figure `arch.png` only (the workflow-summary text block is kept in the source but commented out) |
+| 2. Workflow | The architecture figure `arch.pdf` only (the workflow-summary text block is kept in the source but commented out) |
 | 3. Components | composite and UCB formulas; stagnation guard; Covertype and Adult; the split protocol; metrics: test score, search time, inference cost, ablation |
 | 4. Implementation | module table including datasets, selection and refit, and the experiment harness |
 | 5. Core modules | control flow; default parameters: budget 500, population 40, T₁ 5, k 3 (auto), c 0.1, swap margin 0.10, grace 5, elite 20%, injection 50% / 20%, 8 dimensions, confirmation top 5 with 5-fold CV |
@@ -72,7 +72,7 @@ Two to three pages in the Amrita format (maroon headings, team and guide table):
 |---|---|
 | Abstract | as the paper, with both datasets and the measured inference cost |
 | 2. Problem, motivation, literature | problem statement; objectives (bandit allocation, two-tier architecture, fair and reproducible evaluation); literature table (Scrivano, Alcobaça & Carvalho, FLAML, H2O, Crepinšek et al.) and the research gap |
-| 3. Methodology | `arch.png`; latent space; composite score; UCB1; tiers, SWAP and rollback; the 8-dimensional search space; confirm before select |
+| 3. Methodology | `arch.pdf`; latent space; composite score; UCB1; tiers, SWAP and rollback; the 8-dimensional search space; confirm before select |
 | 4. Implementation | environment and repository; module table (latent space, optimizers, UCB1 engine, tier manager, feature engineer, datasets and evaluators, selection and refit, experiment harness, telemetry); feature engineering; logging and reproducibility; the held-out workflow |
 | 5. Results | the two-dataset table; findings; ablation; the Covertype SWAP, rollback and winner; Fashion-MNIST NAS |
 | 6. Justification | algorithmic rationale; complexity; single model with measured cost; edge cases (rollback, injection, confirm before select, failed folds) |
@@ -110,7 +110,7 @@ Table I, held-out test score and search time of every method on Covertype and Ad
 
 <details><summary>Answer</summary>
 
-The new `arch.png`. It is generalised to any population size N (four Tier 1 islands of N/10, a 60% reserve in two groups), shows the stratified split and pairwise elite sharing, and ends with confirm before select, one refit and a held-out test score. The old diagram is kept as `arch_legacy.png`.
+The v3 figure `arch.pdf` (PNG: `arch_v3.png`), drawn in draw.io. It has four panels: search space and evaluation; the portfolio controller in both modes, islands in two tiers and the AMALGAM-style shared population; credit assignment with the composite and cost-aware rewards and the UCB1 bandit; and selection and output, ending with confirm before select, one refit and a held-out test score. The v2 figure (`arch.png`) and the panel-review diagram (`arch_legacy.png`) are kept.
 </details>
 
 **5.** What must be checked in the paper folder before the next submission?

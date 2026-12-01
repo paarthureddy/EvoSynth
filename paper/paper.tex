@@ -66,8 +66,8 @@ Island models run separate populations that occasionally exchange migrants \cite
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{arch.png}
-\caption{EvoSynth in its island mode for a population of $N$: (1) input layer and latent space; (2) parallel evaluation and a stratified split into Tier~1 (40\%, four islands of $N/10$) and a reserve (60\%, two groups); (3) Tier~1 competition of GA, PSO, DE and CMA-ES; (4) composite scoring; (5) control layer with UCB1 bandit, promotion, swap and rollback; (6) Tier~2 with pairwise elite sharing; (7) diversity injection; (8) confirm before select. The shared-population mode (Section~\ref{sec:shared}) replaces (2)--(7) with one population.}
+\includegraphics[width=\textwidth]{arch.pdf}
+\caption{EvoSynth architecture. (1) Configurations are vectors in $[0,1]^d$; the evaluator returns a score $s$ and a cost $c$, and $N$ random vectors form the initial population. (2) The portfolio controller runs GA, PSO, DE and CMA-ES either as islands in two tiers, with promotion, swaps, rollback and elite exchange, or on one shared population, AMALGAM-style. (3) Per-optimizer statistics give a composite or cost-aware reward and a UCB1 score that decides the allocation. (4) The best candidates are confirmed before the final pick; on real data the selected configuration is refitted once and scored once on held-out rows. The shared mode is described in Section~\ref{sec:shared}.}
 \label{fig:architecture}
 \end{figure*}
 
