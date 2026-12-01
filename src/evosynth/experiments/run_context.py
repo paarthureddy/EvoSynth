@@ -1,5 +1,5 @@
 """
-One folder per run:  results/<experiment>/<dataset>/<variant>/seed_<k>/
+One folder per run:  results_v3/<experiment>/<dataset>/<variant>/seed_<k>/
 
     manifest.json    what produced the run: command, resolved settings, git commit, library
                      versions, start/end time, status (running / completed / failed / interrupted)
@@ -23,7 +23,7 @@ import time
 
 from evosynth.config import get_settings
 from evosynth.experiments.checkpointing import atomic_json_dump
-from evosynth.paths import PROJECT_ROOT, RESULTS_DIR, assert_writable
+from evosynth.paths import PROJECT_ROOT, RESULTS_V3_DIR, assert_writable
 from evosynth.seeding import seed_everything
 from evosynth.telemetry.reporter import EventReporter, set_reporter
 from evosynth.telemetry.run_logger import install_stdout_mirror
@@ -40,7 +40,7 @@ def _slug(text):
 def run_path(experiment, dataset, variant, seed=None, results_dir=None):
     """Folder of one run (not created)."""
     seed = get_settings().run.seed if seed is None else seed
-    root = RESULTS_DIR if results_dir is None else results_dir
+    root = RESULTS_V3_DIR if results_dir is None else results_dir  # results/ (v2) is frozen
     return os.path.join(str(root), _slug(experiment), _slug(dataset), _slug(variant), f"seed_{seed}")
 
 
@@ -86,7 +86,7 @@ class RunContext:
     def __init__(self, experiment, dataset, variant, seed=None, results_dir=None, resume=False):
         self.experiment, self.dataset, self.variant = experiment, dataset, _slug(variant)
         self.seed = get_settings().run.seed if seed is None else seed
-        self.root = RESULTS_DIR if results_dir is None else results_dir
+        self.root = RESULTS_V3_DIR if results_dir is None else results_dir  # results/ (v2) is frozen
         self.path = run_path(experiment, dataset, variant, self.seed, results_dir)
         self.resume = resume
         self._manifest = None

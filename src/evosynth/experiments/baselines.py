@@ -17,7 +17,7 @@ selected. Every method's inference cost is measured (models/inference.py).
 Settings: [experiments.baselines], [selection], [refit], [inference], [datasets.<name>],
 [run].seed (search) and data_seed (splits).
 
-Output: one run folder per baseline, results/baselines/<dataset>/<baseline>/seed_<k>/
+Output: one run folder per baseline, results_v3/baselines/<dataset>/<baseline>/seed_<k>/
 with run.log, report.txt, result.json, manifest.json (+ model.pkl, optuna.db, flaml.log).
 """
 import json

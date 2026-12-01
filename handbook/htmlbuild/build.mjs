@@ -24,6 +24,8 @@ const FILES = [
   ["07-experiments.md", "ch-07", null, "handbook"],
   ["08-results.md", "ch-08", null, "handbook"],
   ["08b-results-v3.md", "ch-08b", null, "handbook"],
+  ["08c-corrections-timeline.md", "ch-08c", null, "handbook"],
+  ["08d-corrections-explained.md", "ch-08d", null, "handbook"],
   ["09-comparative-analysis.md", "ch-09", null, "handbook"],
   ["10-paper.md", "ch-10", null, "handbook"],
   ["11-papers.md", "ch-11", null, "handbook"],

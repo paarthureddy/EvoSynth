@@ -71,7 +71,7 @@ Run all commands from the repo root. Every command accepts:
 - `--set SECTION.KEY=VALUE` (repeatable) to override any setting for this run, e.g. `--set bandit.c=0.2`;
 - `--settings PATH` to use another settings folder.
 
-Experiment commands also accept `--results-dir PATH` (write under PATH instead of `results/`); `run`, `scale` and `nas` accept `--variant NAME` (name of the run folder). Each run writes to `results/<experiment>/<dataset>/<variant>/seed_<random_state>/` (see §4).
+Experiment commands also accept `--results-dir PATH` (write under PATH instead of `results_v3/`; `results/` holds the frozen v2 runs); `run`, `scale` and `nas` accept `--variant NAME` (name of the run folder). Each run writes to `results_v3/<experiment>/<dataset>/<variant>/seed_<run.seed>/` (see §4).
 
 ### 3.1 A search with refit: the headline demo
 
@@ -158,7 +158,7 @@ evosynth settings show --preset search_full --set engine.budget=600
 
 ## 4. Files written by any run
 
-Folder: `results/<experiment>/<dataset>/<variant>/seed_<run.seed>/`
+Folder: `results_v3/<experiment>/<dataset>/<variant>/seed_<run.seed>/`
 
 | File | Content |
 |---|---|
@@ -200,7 +200,7 @@ npm install
 npm run docs:dev        # local preview (VitePress)
 ```
 
-Pushing changes under `docs/` to `main` or `PostReview2` triggers `.github/workflows/deploy-docs.yml`, which builds and publishes to GitHub Pages. The handbook is not part of the site; they live in the top-level `handbook/` folder.
+`docs/` is the master copy of the pages. The public site is built from the separate repository `EVOSYNTH-2027/evosynth-docs`, which deploys to GitHub Pages on every push: copy the pages there with `py -3.14 tools/sync_docs_site.py`, then commit and push that repository. The handbook is not part of the site; it lives in the top-level `handbook/` folder.
 
 ## 7. Using EvoSynth as a library
 
@@ -227,9 +227,8 @@ print(opt.history[-1])                            # {'eval_id', 'fitness', 'best
 Used this way, nothing is written to disk. Wrap the code in `evosynth.experiments.run_context.RunContext(...)` to get a run folder with `manifest.json`, `run.log` and `events.jsonl`.
 
 **Choosing settings:**
-- Keep `pop_size` at least 20 so each Tier 1 island has at least 2 members (checked by `config.validate`). Use 40 or more for islands of 4 or more, which gives more meaningful diversity scores.
 - Make sure `budget` comfortably exceeds `pop_size + t1_iters·4·(0.1·pop_size)`. Otherwise Tier 2 has no budget left (the run prints a warning).
-- `pop_size` must be at least 40, so each Tier 1 island has at least 4 members.
+- `pop_size` must be at least 40, so each Tier 1 island has at least `engine.min_island_size` = 4 members (checked by `config.validate`).
 - `k_iters` is lowered automatically (`engine.auto_k`) so that Tier 2 reaches at least two checkpoints, where SWAPs, injections and elite sharing happen.
 - For your own data, write an evaluator as described in [05](05-search-space-and-evaluators.md) §6. For a new optimizer, see [04](04-optimizers.md) §7.
 

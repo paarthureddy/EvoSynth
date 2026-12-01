@@ -1,6 +1,6 @@
-# Search Space API Reference
+# Search Spaces
 
-Search spaces define the configuration boundaries and distributions for hyperparameters. They are built with `ConfigSpace` from the ranges in [`settings/search_spaces.toml`](https://github.com/paarthureddy/EvoSynth/blob/main/settings/search_spaces.toml); edit that file to change a range or add a choice.
+Search spaces define which hyperparameters are tuned and over which ranges; how vectors are decoded is explained in [Search Space and Encoding](/concepts/search-space). They are built with `ConfigSpace` from the ranges in [`settings/search_spaces.toml`](https://github.com/paarthureddy/EvoSynth/blob/main/settings/search_spaces.toml); edit that file to change a range or add a choice.
 
 * **Source:** [`src/evosynth/search_spaces/`](https://github.com/paarthureddy/EvoSynth/tree/main/src/evosynth/search_spaces)
 
@@ -49,7 +49,13 @@ space = get_image_nas_search_space()
 
 ---
 
-## 3. `get_dummy_search_space()`
+## 3. YAHPO Gym spaces
+
+The surrogate benchmark's spaces (`rbv2_super` 39 dimensions, `rbv2_xgboost` 15, `rbv2_ranger` 9) come from YAHPO Gym and are conditional. Each benchmark problem carries its own `space`; see [Benchmark Problems](/reference/benchmarks).
+
+---
+
+## 4. `get_dummy_search_space()`
 
 A small toy space (`learning_rate`, `num_layers`, `optimizer`, `dropout`) used with `DummyObjectiveFunction` for fast engine tests.
 

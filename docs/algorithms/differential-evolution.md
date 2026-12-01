@@ -1,32 +1,33 @@
 # Differential Evolution (DE)
 
-## Overview
+**Role:** robust exploration with steps that scale with the population's spread.
+**Code:** [`src/evosynth/optimizers/de.py`](https://github.com/paarthureddy/EvoSynth/blob/main/src/evosynth/optimizers/de.py) · constants in `[optimizers.de]`.
 
-Differential Evolution is a continuous stochastic search heuristic that uses vector differences for perturbing the population.
+## How it works: DE/rand/1/bin
 
-* **Implementation:** [`src/evosynth/optimizers/de.py`](https://github.com/paarthureddy/EvoSynth/blob/main/src/evosynth/optimizers/de.py) (constants in [`settings/optimizers.toml`](https://github.com/paarthureddy/EvoSynth/blob/main/settings/optimizers.toml))
-* **Primary Role:** Robust navigation across non-linear, non-separable, and correlated hyperparameter surfaces.
+For each target member **x**<sub>i</sub> (visited round robin over the population):
 
----
+1. **Donor.** Pick three distinct members **a**, **b**, **c** other than **x**<sub>i</sub>, and build **v** = clip(**a** + F (**b** − **c**), 0, 1).
+2. **Binomial crossover.** Start from a copy of **x**<sub>i</sub>; each gene j takes the donor's value with probability CR, and one randomly chosen gene always does, so the trial differs from its target.
+3. **One-to-one selection.** After evaluation, the trial replaces **its own target** only if it scores at least as well.
 
-## Mutation & Crossover Mechanism
+| Setting | Default | Meaning |
+|---|---|---|
+| `F` | 0.8 | Differential weight: the size of the step |
+| `CR` | 0.7 | Crossover rate: the share of genes taken from the donor |
 
-For each target vector $\mathbf{x}_i$, three distinct individuals $\mathbf{x}_{r1}, \mathbf{x}_{r2}, \mathbf{x}_{r3}$ are sampled:
+**Cold start.** With fewer than 3 members, `ask` returns random vectors.
 
-1. **Mutant Vector Generation:**
-   $$\mathbf{v}_i = \mathbf{x}_{r1} + F \cdot (\mathbf{x}_{r2} - \mathbf{x}_{r3})$$
-   Where $F$ is the differential scaling factor (EvoSynth default $F = 0.8$).
+## Character
 
-2. **Binomial Crossover:**
-   $$\mathbf{u}_{i, j} = \begin{cases} \mathbf{v}_{i, j} & \text{if } \text{rand}_j \le CR \text{ or } j = j_{\text{rand}} \\ \mathbf{x}_{i, j} & \text{otherwise} \end{cases}$$
-   Where $CR$ is the crossover rate (EvoSynth default $CR = 0.7$).
+The step **b** − **c** is a difference between two members, so it is large while the population is spread out and small once it converges: DE adapts its step size without any extra parameter. One-to-one selection keeps diversity, because a good trial can only replace its own target, not crowd out the whole population.
 
-3. **Selection (one-to-one):**
-   $$\mathbf{x}_i^{t+1} = \begin{cases} \mathbf{u}_i & \text{if } f(\mathbf{u}_i) \ge f(\mathbf{x}_i^t) \\ \mathbf{x}_i^t & \text{otherwise} \end{cases}$$
-   Each trial competes only with the target it was built from. Targets are visited round-robin, so when the controller asks for fewer trials than the population size, successive asks still cover every member.
+## How it did
 
----
+DE alone had the **best mean rank of all 18 methods** (3.83) and a mean test score of 90.73. EvoSynth is statistically level with it on accuracy. With the cost-aware reward, EvoSynth reached the same score with 0.77× DE's total compute (lower on 11 of 12 tasks, p = 0.002), and 0.73× on fresh seeds. DE was the best single optimizer on 5 of 12 tasks. See [Surrogate Benchmark](/results/benchmark).
 
-## When DE Dominates
+EvoSynth's DE also ranked ahead of Nevergrad's DE, so the portfolio's members are competitive implementations.
 
-DE shines on ill-conditioned or rotated objective landscapes where parameter interactions (e.g., interaction between `learning_rate` and `max_depth`) make axis-aligned coordinate search ineffective.
+## Corrections
+
+In v1, DE pooled parents and trials and kept the best of both, instead of comparing each trial with its own target, and its targets always started from the first members. Both were fixed in v2 ([Corrections and History](/results/history)).

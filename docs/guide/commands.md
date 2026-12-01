@@ -42,11 +42,11 @@ Experiment commands (`run`, `scale`, `ablation`, `baselines`, `nas`, `speedup`) 
 |---|---|
 | `--seed N` | Search seed for this run (sets `run.seed`, default 42) |
 | `--seeds 1,2,3` | Repeat the command once per seed; one `seed_<k>` folder each (not combinable with `--seed`) |
-| `--results-dir PATH` | Write under `PATH` instead of `results/` |
+| `--results-dir PATH` | Write under `PATH` instead of `results_v3/` (`results/` holds the frozen v2 runs) |
 | `--variant NAME` | Name of the run-folder level (`run`, `scale`, `nas`, `speedup`) |
 | `--subsample N` | Search on a stratified N-row subset of the dataset's search rows (`run`, `scale`, `ablation`, `baselines`, `speedup`) |
 
-Every run writes to `results/<experiment>/<dataset>/<variant>/seed_<seed>/`.
+Every run writes to `results_v3/<experiment>/<dataset>/<variant>/seed_<seed>/`.
 
 ---
 
@@ -226,7 +226,7 @@ py -3.14 tools/run_experiments.py core --dry-run   # list jobs and which are don
 .venv\Scripts\python tools/make_results_v3_chapter.py                                  # regenerate handbook chapter 08b
 ```
 
-Restart the same command to continue after an interruption; progress is in `<results-dir>/runner.log`. The v2 plans (`smoke`, `lean`, `core`) would write into `results/`, which is frozen, so give them another `--results-dir`.
+Restart the same command to continue after an interruption; progress is in `<results-dir>/runner.log`. The runner writes to `results_v3/` by default; `results/` holds the frozen v2 runs and cannot be written.
 
 ```bash
 py -3.14 tools/export_splits.py OUT_DIR            # export the exact dataset splits (EvoSynth-Bench)

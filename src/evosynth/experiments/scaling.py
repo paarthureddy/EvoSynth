@@ -7,7 +7,7 @@ N evaluations, captures the full log and finishes with the post-search refit.
 Settings: [experiments.scaling] (budgets, default_budget, pop_size, t1/k schedule,
 checkpoint_interval), [datasets.<name>] (metric, split sizes), [selection], [refit], [evaluation].cv_folds.
 
-Output: results/scaling/<dataset>/budget_<N>/seed_<k>/ (variant = budget_<N> unless --variant):
+Output: results_v3/scaling/<dataset>/budget_<N>/seed_<k>/ (variant = budget_<N> unless --variant):
   run.log, events.jsonl, population.csv, checkpoint.json (every N evals), result.json, manifest.json
 """
 

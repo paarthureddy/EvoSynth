@@ -1,60 +1,66 @@
-# Building a Custom Evaluator
+# Custom Evaluator
 
-Custom evaluators enable EvoSynth to optimize arbitrary machine learning tasks, custom loss functions, or external simulators.
+Tune any model, loss or simulator with EvoSynth by writing an evaluator.
 
----
+## The contract
 
-## Evaluator Contract
+An evaluator needs two things:
 
-An evaluator requires only a `.space` attribute and an `.evaluate(individual)` method:
+* a `.space` attribute: a `ConfigSpace.ConfigurationSpace`;
+* an `evaluate(individual) → float` method: higher is better, conventionally a percentage.
 
 ```python
 import ConfigSpace as CS
 import ConfigSpace.hyperparameters as CSH
+from sklearn.model_selection import cross_val_score
+from sklearn.svm import SVC
 from evosynth.core.decoding import decode_vector_to_dict
 
-class CustomModelEvaluator:
-    def __init__(self):
-        # 1. Define hyperparameter boundaries
-        self.space = CS.ConfigurationSpace()
-        lr = CSH.UniformFloatHyperparameter("learning_rate", lower=1e-4, upper=1e-1, log=True)
-        self.space.add_hyperparameter(lr)
 
-        # 2. Load dataset
-        self.X, self.y = ...
+class SVMEvaluator:
+    def __init__(self, X, y):
+        self.X, self.y = X, y
+        self.space = CS.ConfigurationSpace()
+        self.space.add([
+            CSH.UniformFloatHyperparameter("C", 1e-3, 1e3, log=True),
+            CSH.UniformFloatHyperparameter("gamma", 1e-4, 1e1, log=True),
+            CSH.CategoricalHyperparameter("kernel", ["rbf", "poly", "sigmoid"]),
+        ])
 
     def evaluate(self, individual) -> float:
-        """
-        Receives an Individual containing a [0, 1]^d continuous vector.
-        Decodes the vector, trains your model, and returns a fitness score
-        (higher is better, e.g. 0 - 100%).
-        """
-        # Decode the [0, 1] vector into real hyperparameter values (handles log scales,
-        # integers and categorical bins the same way as EvoSynth's own evaluators)
-        params = decode_vector_to_dict(individual.vector, self.space)
-
-        learning_rate = params["learning_rate"]
-
-        # Train and validate your model
-        accuracy = train_and_eval(learning_rate)
-
-        return float(accuracy)
+        params = decode_vector_to_dict(individual.vector, self.space)   # bins categoricals, scales the rest
+        model = SVC(**params)
+        return 100 * cross_val_score(model, self.X, self.y, cv=2, n_jobs=1).mean()
 ```
 
----
-
-## Running with the Optimizer
-
-Pass your custom evaluator into `DynamicOptimizer`:
+## Running it
 
 ```python
-from evosynth.engine.controller import DynamicOptimizer
+from sklearn.datasets import load_digits
+from evosynth.engine.shared import make_controller
+from evosynth.core.decoding import decode_vector_to_dict
 
-evaluator = CustomModelEvaluator()
-optimizer = DynamicOptimizer(
-    search_space=evaluator.space,
-    evaluator=evaluator,
-    budget=500
-)
-best_solution = optimizer.run()
+X, y = load_digits(return_X_y=True)
+ev = SVMEvaluator(X, y)
+opt = make_controller(ev.space, ev, budget=300, pop_size=40)
+best = opt.run()
+print(best.fitness, decode_vector_to_dict(best.vector, ev.space))
 ```
+
+`make_controller` returns the island or shared-population controller according to `[engine] population_mode`.
+
+## Rules
+
+* **Decode with `decode_vector_to_dict`.** It bins categorical dimensions and scales numeric ones exactly as EvoSynth's own evaluators do.
+* **Be thread-safe.** `evaluate` is called from a thread pool (`run.max_workers` threads). Do not share mutable state without a lock.
+* **Use one thread per model** (`n_jobs=1`), or set `run.max_workers=1` and let the model use all cores.
+* **Return a bounded score.** The composite reward normalises across islands, but a score of `inf` or `nan` breaks the ranking; return 0 for failures.
+* **Be deterministic for a given seed** if you want runs to be reproducible: seed your model from `evosynth.seeding` or from the configuration.
+
+## Optional: confirm before select
+
+To use [confirm-before-select](/concepts/selection), add `evaluate_config(params, folds) → float`, which scores already-decoded parameters with the given number of CV folds. Without it, select the raw best from `opt.evaluated` yourself.
+
+## Optional: report a cost
+
+If your evaluator can say how expensive an evaluation was (for example predicted training seconds), the cost-aware reward will use it instead of measured time. See how `BenchmarkProblem` records `cost` in [Benchmark Problems](/reference/benchmarks).
