@@ -1,0 +1,79 @@
+{
+  "experiment": "bench",
+  "dataset": "super_300",
+  "variant": "sel_confirm_in_budget",
+  "seed": 2,
+  "task": "super_300",
+  "scenario": "rbv2_super",
+  "instance": "300",
+  "method": "random",
+  "overrides": [
+    "selection.strategy=confirm_in_budget"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 7.98,
+  "evals_used": 487,
+  "selected_score": 98.5872,
+  "selected_test": 98.0763,
+  "best_test_evaluated": 98.0879,
+  "overtuning": 0.0116,
+  "relative_overtuning": 0.0001,
+  "total_cost": 158533.08,
+  "incumbents": [
+    [
+      1,
+      6.4404,
+      6.2697,
+      633.93
+    ],
+    [
+      3,
+      93.9615,
+      94.0464,
+      1224.33
+    ],
+    [
+      5,
+      95.904,
+      95.8641,
+      1703.49
+    ],
+    [
+      19,
+      96.1876,
+      95.8177,
+      6260.93
+    ],
+    [
+      34,
+      96.8256,
+      97.0534,
+      13112.5
+    ],
+    [
+      63,
+      97.1883,
+      97.0276,
+      22761.55
+    ],
+    [
+      123,
+      98.4658,
+      98.0879,
+      47749.16
+    ],
+    [
+      137,
+      98.5872,
+      98.0763,
+      51205.82
+    ]
+  ],
+  "selection_strategy": "confirm_in_budget",
+  "reserved_evals": 13,
+  "raw_selected_test": 98.0763,
+  "confirm_cost": 1110.79,
+  "selected_search_rank": 1
+}

@@ -1,0 +1,59 @@
+{
+  "experiment": "bench",
+  "dataset": "super_40975",
+  "variant": "default",
+  "seed": 0,
+  "task": "super_40975",
+  "scenario": "rbv2_super",
+  "instance": "40975",
+  "method": "random",
+  "overrides": [],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 12.88,
+  "evals_used": 500,
+  "selected_score": 99.3535,
+  "selected_test": 98.7575,
+  "best_test_evaluated": 98.7575,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 8391.01,
+  "incumbents": [
+    [
+      1,
+      93.6988,
+      94.0623,
+      1.67
+    ],
+    [
+      14,
+      95.8021,
+      95.5418,
+      102.65
+    ],
+    [
+      46,
+      96.256,
+      95.8427,
+      422.27
+    ],
+    [
+      49,
+      96.784,
+      97.0643,
+      431.27
+    ],
+    [
+      85,
+      99.3535,
+      98.7575,
+      626.56
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 98.7575,
+  "confirm_cost": 21.14,
+  "selected_search_rank": 1
+}

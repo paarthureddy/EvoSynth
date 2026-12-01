@@ -1,0 +1,136 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_1480",
+  "variant": "array",
+  "seed": 2,
+  "task": "xgboost_1480",
+  "scenario": "rbv2_xgboost",
+  "instance": "1480",
+  "method": "ng_cma",
+  "overrides": [
+    "optimizers.nevergrad.parametrization=array"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 4.17,
+  "evals_used": 500,
+  "selected_score": 78.4456,
+  "selected_test": 77.2743,
+  "best_test_evaluated": 77.4654,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 877.31,
+  "incumbents": [
+    [
+      1,
+      71.9864,
+      72.0166,
+      1.03
+    ],
+    [
+      2,
+      73.4521,
+      73.5862,
+      2.4
+    ],
+    [
+      7,
+      73.6308,
+      73.8895,
+      8.91
+    ],
+    [
+      10,
+      74.1727,
+      73.6135,
+      13.07
+    ],
+    [
+      15,
+      74.3887,
+      74.1168,
+      20.82
+    ],
+    [
+      24,
+      75.0694,
+      74.6371,
+      35.75
+    ],
+    [
+      26,
+      75.2731,
+      74.6054,
+      39.52
+    ],
+    [
+      38,
+      75.4696,
+      74.6361,
+      61.05
+    ],
+    [
+      71,
+      75.6024,
+      75.7642,
+      139.01
+    ],
+    [
+      73,
+      76.2438,
+      76.1622,
+      143.23
+    ],
+    [
+      79,
+      76.6316,
+      76.1088,
+      156.11
+    ],
+    [
+      95,
+      76.7,
+      76.7012,
+      195.58
+    ],
+    [
+      100,
+      77.0716,
+      76.9165,
+      205.71
+    ],
+    [
+      113,
+      77.5998,
+      77.1101,
+      229.88
+    ],
+    [
+      132,
+      77.9248,
+      77.0124,
+      254.46
+    ],
+    [
+      182,
+      78.3119,
+      77.2105,
+      335.77
+    ],
+    [
+      206,
+      78.4456,
+      77.2927,
+      374.64
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 77.2927,
+  "confirm_cost": 21.52,
+  "selected_search_rank": 4,
+  "nevergrad_optimizer": "CMA",
+  "ngopt_choice": "CMAbounded",
+  "nevergrad_parametrization": "array"
+}

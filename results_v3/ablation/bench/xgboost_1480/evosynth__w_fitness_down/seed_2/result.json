@@ -1,0 +1,127 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_1480",
+  "variant": "w_fitness_down",
+  "seed": 2,
+  "task": "xgboost_1480",
+  "scenario": "rbv2_xgboost",
+  "instance": "1480",
+  "method": "evosynth",
+  "overrides": [
+    "composite.fitness=0.150000",
+    "composite.speed=0.303571",
+    "composite.efficiency=0.182143",
+    "composite.diversity=0.182143",
+    "composite.trend=0.182143"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 2.08,
+  "evals_used": 500,
+  "selected_score": 77.3767,
+  "selected_test": 75.9107,
+  "best_test_evaluated": 76.4621,
+  "overtuning": 0.1987,
+  "relative_overtuning": 0.0342,
+  "total_cost": 3015.54,
+  "incumbents": [
+    [
+      1,
+      70.675,
+      70.6565,
+      2.67
+    ],
+    [
+      2,
+      72.3033,
+      72.1655,
+      3.98
+    ],
+    [
+      4,
+      73.9211,
+      74.0467,
+      24.76
+    ],
+    [
+      12,
+      74.2574,
+      73.9323,
+      44.34
+    ],
+    [
+      28,
+      74.949,
+      74.8319,
+      240.1
+    ],
+    [
+      43,
+      75.0661,
+      74.8286,
+      272.74
+    ],
+    [
+      45,
+      75.0906,
+      75.1822,
+      275.48
+    ],
+    [
+      46,
+      75.3386,
+      75.1504,
+      277.4
+    ],
+    [
+      95,
+      75.5807,
+      75.1025,
+      620.15
+    ],
+    [
+      153,
+      75.6024,
+      75.3648,
+      738.02
+    ],
+    [
+      167,
+      75.9892,
+      75.5625,
+      755.12
+    ],
+    [
+      272,
+      76.0293,
+      75.3282,
+      1981.43
+    ],
+    [
+      322,
+      76.4598,
+      76.4621,
+      2486.62
+    ],
+    [
+      388,
+      77.3767,
+      76.2634,
+      2654.28
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 76.2634,
+  "confirm_cost": 53.09,
+  "selected_search_rank": 4,
+  "winning_algorithm": "T2_CMAES",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Elite Sharing",
+    "Elite Sharing",
+    "Elite Sharing"
+  ]
+}

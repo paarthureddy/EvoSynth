@@ -1,0 +1,62 @@
+{
+  "experiment": "bench",
+  "dataset": "super_14",
+  "variant": "default",
+  "seed": 3,
+  "task": "super_14",
+  "scenario": "rbv2_super",
+  "instance": "14",
+  "method": "ng_ngopt",
+  "overrides": [],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 146.92,
+  "evals_used": 500,
+  "selected_score": 87.588,
+  "selected_test": 87.7102,
+  "best_test_evaluated": 87.7102,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 5833.18,
+  "incumbents": [
+    [
+      1,
+      26.245,
+      26.5688,
+      16.68
+    ],
+    [
+      2,
+      77.3851,
+      77.221,
+      25.36
+    ],
+    [
+      6,
+      86.2415,
+      86.4854,
+      46.44
+    ],
+    [
+      66,
+      87.5855,
+      86.6417,
+      495.0
+    ],
+    [
+      175,
+      87.588,
+      86.8895,
+      1849.53
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 86.8895,
+  "confirm_cost": 44.23,
+  "selected_search_rank": 3,
+  "nevergrad_optimizer": "NGOpt",
+  "ngopt_choice": "DiscreteBSOOnePlusOne",
+  "nevergrad_parametrization": "typed"
+}

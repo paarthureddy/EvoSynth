@@ -1,0 +1,142 @@
+{
+  "experiment": "bench",
+  "dataset": "super_1501",
+  "variant": "shared",
+  "seed": 2,
+  "task": "super_1501",
+  "scenario": "rbv2_super",
+  "instance": "1501",
+  "method": "evosynth",
+  "overrides": [
+    "engine.population_mode=shared"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 2.89,
+  "evals_used": 500,
+  "selected_score": 97.8376,
+  "selected_test": 96.9442,
+  "best_test_evaluated": 96.969,
+  "overtuning": 0.0181,
+  "relative_overtuning": 0.0004,
+  "total_cost": 2995.03,
+  "incumbents": [
+    [
+      1,
+      47.3319,
+      47.2859,
+      2.62
+    ],
+    [
+      3,
+      75.6879,
+      75.7381,
+      28.84
+    ],
+    [
+      5,
+      76.2394,
+      76.2307,
+      45.69
+    ],
+    [
+      7,
+      94.0668,
+      93.4327,
+      64.42
+    ],
+    [
+      33,
+      96.6469,
+      96.8646,
+      296.61
+    ],
+    [
+      51,
+      96.959,
+      96.9501,
+      428.21
+    ],
+    [
+      132,
+      97.0209,
+      96.8869,
+      1024.84
+    ],
+    [
+      147,
+      97.1606,
+      96.7436,
+      1086.52
+    ],
+    [
+      164,
+      97.2448,
+      96.8121,
+      1216.26
+    ],
+    [
+      177,
+      97.2484,
+      96.718,
+      1269.29
+    ],
+    [
+      201,
+      97.2913,
+      96.9276,
+      1356.42
+    ],
+    [
+      216,
+      97.2928,
+      96.9071,
+      1422.73
+    ],
+    [
+      218,
+      97.3746,
+      96.9255,
+      1431.5
+    ],
+    [
+      273,
+      97.6152,
+      96.9165,
+      1696.9
+    ],
+    [
+      338,
+      97.6536,
+      96.9381,
+      2024.66
+    ],
+    [
+      340,
+      97.7203,
+      96.9623,
+      2036.6
+    ],
+    [
+      403,
+      97.8376,
+      96.9442,
+      2398.58
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 96.9442,
+  "confirm_cost": 65.58,
+  "selected_search_rank": 1,
+  "winning_algorithm": "S_GA",
+  "population_mode": "shared",
+  "decisions": [],
+  "evals_by_algorithm": {
+    "GA": 126,
+    "PSO": 134,
+    "DE": 120,
+    "CMAES": 80
+  }
+}

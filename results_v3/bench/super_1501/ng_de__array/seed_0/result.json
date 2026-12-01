@@ -1,0 +1,82 @@
+{
+  "experiment": "bench",
+  "dataset": "super_1501",
+  "variant": "array",
+  "seed": 0,
+  "task": "super_1501",
+  "scenario": "rbv2_super",
+  "instance": "1501",
+  "method": "ng_de",
+  "overrides": [
+    "optimizers.nevergrad.parametrization=array"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 9.88,
+  "evals_used": 500,
+  "selected_score": 97.477,
+  "selected_test": 96.8551,
+  "best_test_evaluated": 96.9561,
+  "overtuning": 0.2875,
+  "relative_overtuning": 0.0134,
+  "total_cost": 6972.46,
+  "incumbents": [
+    [
+      1,
+      74.6562,
+      75.3602,
+      11.4
+    ],
+    [
+      4,
+      91.0436,
+      90.1065,
+      23.25
+    ],
+    [
+      8,
+      92.1584,
+      92.2398,
+      54.15
+    ],
+    [
+      19,
+      95.969,
+      96.5213,
+      137.28
+    ],
+    [
+      50,
+      96.5128,
+      96.1073,
+      345.71
+    ],
+    [
+      99,
+      96.692,
+      96.4058,
+      2124.21
+    ],
+    [
+      153,
+      97.3006,
+      96.828,
+      4512.48
+    ],
+    [
+      282,
+      97.477,
+      96.5405,
+      5302.51
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 96.5405,
+  "confirm_cost": 99.81,
+  "selected_search_rank": 2,
+  "nevergrad_optimizer": "TwoPointsDE",
+  "ngopt_choice": null,
+  "nevergrad_parametrization": "array"
+}

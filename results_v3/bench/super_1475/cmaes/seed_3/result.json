@@ -1,0 +1,59 @@
+{
+  "experiment": "bench",
+  "dataset": "super_1475",
+  "variant": "default",
+  "seed": 3,
+  "task": "super_1475",
+  "scenario": "rbv2_super",
+  "instance": "1475",
+  "method": "cmaes",
+  "overrides": [],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 10.59,
+  "evals_used": 500,
+  "selected_score": 65.5194,
+  "selected_test": 65.4641,
+  "best_test_evaluated": 65.4641,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 6140.83,
+  "incumbents": [
+    [
+      1,
+      56.3442,
+      56.6956,
+      4.58
+    ],
+    [
+      13,
+      58.5165,
+      58.4822,
+      113.93
+    ],
+    [
+      16,
+      62.1941,
+      62.858,
+      144.62
+    ],
+    [
+      36,
+      63.1494,
+      63.1265,
+      480.14
+    ],
+    [
+      40,
+      65.5194,
+      64.9697,
+      615.9
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 64.9697,
+  "confirm_cost": 441.79,
+  "selected_search_rank": 2
+}

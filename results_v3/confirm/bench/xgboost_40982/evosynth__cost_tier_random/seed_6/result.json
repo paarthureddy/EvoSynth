@@ -1,0 +1,131 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_40982",
+  "variant": "cost_tier_random",
+  "seed": 6,
+  "task": "xgboost_40982",
+  "scenario": "rbv2_xgboost",
+  "instance": "40982",
+  "method": "evosynth",
+  "overrides": [
+    "bandit.reward=composite_per_cost",
+    "engine.tier_split=random"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 1.8,
+  "evals_used": 500,
+  "selected_score": 92.3994,
+  "selected_test": 91.9165,
+  "best_test_evaluated": 91.9165,
+  "overtuning": 0.3112,
+  "relative_overtuning": 0.0075,
+  "total_cost": 96174.28,
+  "incumbents": [
+    [
+      1,
+      49.9777,
+      50.3331,
+      2.12
+    ],
+    [
+      2,
+      83.7764,
+      84.5379,
+      1765.12
+    ],
+    [
+      134,
+      86.6577,
+      86.5715,
+      29883.7
+    ],
+    [
+      182,
+      87.0424,
+      87.0665,
+      34502.06
+    ],
+    [
+      220,
+      87.6111,
+      87.3682,
+      41966.6
+    ],
+    [
+      259,
+      87.8795,
+      88.6049,
+      46539.86
+    ],
+    [
+      272,
+      88.0772,
+      87.9987,
+      46684.81
+    ],
+    [
+      302,
+      90.2043,
+      90.1765,
+      58837.65
+    ],
+    [
+      337,
+      90.4424,
+      90.5707,
+      62814.06
+    ],
+    [
+      377,
+      90.7629,
+      90.7435,
+      72236.31
+    ],
+    [
+      417,
+      90.9192,
+      90.6736,
+      80557.43
+    ],
+    [
+      424,
+      91.123,
+      90.7693,
+      80672.39
+    ],
+    [
+      462,
+      91.43,
+      91.5845,
+      89684.81
+    ],
+    [
+      486,
+      91.9561,
+      91.9165,
+      95311.1
+    ],
+    [
+      489,
+      92.3994,
+      91.6053,
+      95807.04
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 91.6053,
+  "confirm_cost": 248.61,
+  "selected_search_rank": 2,
+  "winning_algorithm": "T2_PSO",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Elite Sharing",
+    "Elite Sharing",
+    "Swap",
+    "Elite Sharing"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "experiment": "bench",
+  "dataset": "ranger_31",
+  "variant": "default",
+  "seed": 6,
+  "task": "ranger_31",
+  "scenario": "rbv2_ranger",
+  "instance": "31",
+  "method": "evosynth",
+  "overrides": [],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 11.2,
+  "evals_used": 500,
+  "selected_score": 78.1492,
+  "selected_test": 77.733,
+  "best_test_evaluated": 77.733,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 7395.0,
+  "incumbents": [
+    [
+      1,
+      69.9983,
+      70.0036,
+      1.56
+    ],
+    [
+      2,
+      72.7588,
+      72.391,
+      6.32
+    ],
+    [
+      4,
+      74.348,
+      74.162,
+      12.71
+    ],
+    [
+      7,
+      74.7852,
+      74.8551,
+      23.32
+    ],
+    [
+      8,
+      76.6617,
+      76.2782,
+      47.8
+    ],
+    [
+      78,
+      76.9437,
+      75.6252,
+      454.67
+    ],
+    [
+      143,
+      78.1492,
+      77.733,
+      1030.17
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 77.733,
+  "confirm_cost": 604.5,
+  "selected_search_rank": 1,
+  "winning_algorithm": "T2_DE",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Swap",
+    "Elite Sharing",
+    "Elite Sharing",
+    "Rollback",
+    "Swap",
+    "Elite Sharing"
+  ]
+}

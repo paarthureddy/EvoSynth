@@ -1,0 +1,136 @@
+{
+  "experiment": "bench",
+  "dataset": "ranger_41027",
+  "variant": "array",
+  "seed": 1,
+  "task": "ranger_41027",
+  "scenario": "rbv2_ranger",
+  "instance": "41027",
+  "method": "ng_de",
+  "overrides": [
+    "optimizers.nevergrad.parametrization=array"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 17.29,
+  "evals_used": 500,
+  "selected_score": 87.3319,
+  "selected_test": 86.9944,
+  "best_test_evaluated": 86.9944,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 12445.87,
+  "incumbents": [
+    [
+      1,
+      82.4052,
+      82.487,
+      19.9
+    ],
+    [
+      13,
+      82.8087,
+      82.8565,
+      306.39
+    ],
+    [
+      19,
+      83.5966,
+      83.4634,
+      437.19
+    ],
+    [
+      32,
+      83.6287,
+      83.4808,
+      822.93
+    ],
+    [
+      74,
+      84.6243,
+      83.8737,
+      1993.74
+    ],
+    [
+      101,
+      84.6439,
+      84.4927,
+      2921.82
+    ],
+    [
+      106,
+      85.2699,
+      85.547,
+      3058.95
+    ],
+    [
+      126,
+      85.5015,
+      85.0341,
+      3695.9
+    ],
+    [
+      138,
+      85.6657,
+      85.7939,
+      4027.39
+    ],
+    [
+      165,
+      86.06,
+      86.2519,
+      5032.2
+    ],
+    [
+      177,
+      86.1814,
+      85.9063,
+      5468.27
+    ],
+    [
+      186,
+      86.484,
+      86.1703,
+      5772.0
+    ],
+    [
+      246,
+      86.5605,
+      86.6744,
+      7391.04
+    ],
+    [
+      279,
+      86.8925,
+      86.127,
+      8180.87
+    ],
+    [
+      396,
+      87.0266,
+      86.6067,
+      10662.08
+    ],
+    [
+      399,
+      87.1786,
+      86.7249,
+      10697.37
+    ],
+    [
+      500,
+      87.3319,
+      86.9944,
+      12445.87
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 86.9944,
+  "confirm_cost": 141.67,
+  "selected_search_rank": 1,
+  "nevergrad_optimizer": "TwoPointsDE",
+  "ngopt_choice": null,
+  "nevergrad_parametrization": "array"
+}

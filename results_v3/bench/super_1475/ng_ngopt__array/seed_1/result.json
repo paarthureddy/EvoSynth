@@ -1,0 +1,136 @@
+{
+  "experiment": "bench",
+  "dataset": "super_1475",
+  "variant": "array",
+  "seed": 1,
+  "task": "super_1475",
+  "scenario": "rbv2_super",
+  "instance": "1475",
+  "method": "ng_ngopt",
+  "overrides": [
+    "optimizers.nevergrad.parametrization=array"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 12.04,
+  "evals_used": 500,
+  "selected_score": 55.744,
+  "selected_test": 54.7262,
+  "best_test_evaluated": 55.087,
+  "overtuning": 0.3604,
+  "relative_overtuning": 0.0238,
+  "total_cost": 11420.84,
+  "incumbents": [
+    [
+      1,
+      39.5728,
+      39.9297,
+      4.03
+    ],
+    [
+      2,
+      46.0231,
+      45.8183,
+      23.64
+    ],
+    [
+      3,
+      49.1176,
+      49.3301,
+      39.57
+    ],
+    [
+      22,
+      50.5231,
+      50.7813,
+      347.79
+    ],
+    [
+      23,
+      54.1997,
+      54.0371,
+      385.27
+    ],
+    [
+      41,
+      54.254,
+      53.9373,
+      1063.82
+    ],
+    [
+      51,
+      54.4263,
+      53.9207,
+      1446.04
+    ],
+    [
+      59,
+      54.4531,
+      53.877,
+      1754.69
+    ],
+    [
+      67,
+      54.4599,
+      53.8486,
+      2065.3
+    ],
+    [
+      74,
+      54.7453,
+      54.2515,
+      2333.37
+    ],
+    [
+      75,
+      54.88,
+      55.087,
+      2357.56
+    ],
+    [
+      78,
+      55.2348,
+      55.0454,
+      2428.19
+    ],
+    [
+      84,
+      55.5155,
+      55.0402,
+      2573.36
+    ],
+    [
+      99,
+      55.5474,
+      54.7265,
+      2902.75
+    ],
+    [
+      233,
+      55.6152,
+      54.7265,
+      5712.24
+    ],
+    [
+      262,
+      55.6876,
+      54.7262,
+      6331.12
+    ],
+    [
+      281,
+      55.744,
+      54.7266,
+      6736.58
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 54.7266,
+  "confirm_cost": 266.76,
+  "selected_search_rank": 2,
+  "nevergrad_optimizer": "NGOpt",
+  "ngopt_choice": "Cobyla",
+  "nevergrad_parametrization": "array"
+}

@@ -1,0 +1,142 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_40982",
+  "variant": "array",
+  "seed": 0,
+  "task": "xgboost_40982",
+  "scenario": "rbv2_xgboost",
+  "instance": "40982",
+  "method": "ng_de",
+  "overrides": [
+    "optimizers.nevergrad.parametrization=array"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 1.02,
+  "evals_used": 500,
+  "selected_score": 84.6097,
+  "selected_test": 84.3742,
+  "best_test_evaluated": 84.3742,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 33638.76,
+  "incumbents": [
+    [
+      1,
+      76.1213,
+      76.1596,
+      3.78
+    ],
+    [
+      4,
+      79.9682,
+      79.884,
+      24.4
+    ],
+    [
+      11,
+      80.017,
+      80.0291,
+      101.38
+    ],
+    [
+      23,
+      80.7756,
+      80.2518,
+      593.73
+    ],
+    [
+      34,
+      80.9787,
+      80.3791,
+      671.23
+    ],
+    [
+      40,
+      81.3255,
+      80.5305,
+      809.98
+    ],
+    [
+      53,
+      81.486,
+      81.3739,
+      1373.65
+    ],
+    [
+      92,
+      81.5969,
+      81.1513,
+      5937.88
+    ],
+    [
+      107,
+      81.8782,
+      82.0088,
+      7708.74
+    ],
+    [
+      112,
+      82.0752,
+      81.9071,
+      8665.15
+    ],
+    [
+      167,
+      82.8412,
+      82.6445,
+      10831.61
+    ],
+    [
+      171,
+      83.1834,
+      83.0051,
+      11366.65
+    ],
+    [
+      180,
+      83.2303,
+      82.9349,
+      14451.72
+    ],
+    [
+      265,
+      83.4857,
+      83.528,
+      21119.26
+    ],
+    [
+      272,
+      83.5594,
+      83.3946,
+      21231.46
+    ],
+    [
+      311,
+      84.1473,
+      83.4956,
+      24601.09
+    ],
+    [
+      318,
+      84.5741,
+      84.3608,
+      24765.36
+    ],
+    [
+      408,
+      84.6097,
+      84.3742,
+      28286.0
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 84.3742,
+  "confirm_cost": 129.98,
+  "selected_search_rank": 1,
+  "nevergrad_optimizer": "TwoPointsDE",
+  "ngopt_choice": null,
+  "nevergrad_parametrization": "array"
+}

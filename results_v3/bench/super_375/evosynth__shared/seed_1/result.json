@@ -1,0 +1,136 @@
+{
+  "experiment": "bench",
+  "dataset": "super_375",
+  "variant": "shared",
+  "seed": 1,
+  "task": "super_375",
+  "scenario": "rbv2_super",
+  "instance": "375",
+  "method": "evosynth",
+  "overrides": [
+    "engine.population_mode=shared"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 6.96,
+  "evals_used": 500,
+  "selected_score": 99.2731,
+  "selected_test": 98.704,
+  "best_test_evaluated": 98.8523,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 10543.82,
+  "incumbents": [
+    [
+      1,
+      75.2892,
+      75.2898,
+      1.07
+    ],
+    [
+      5,
+      91.4488,
+      91.2889,
+      26.98
+    ],
+    [
+      6,
+      93.587,
+      93.6526,
+      373.71
+    ],
+    [
+      8,
+      96.2694,
+      96.3615,
+      449.05
+    ],
+    [
+      45,
+      96.7399,
+      97.3229,
+      3039.71
+    ],
+    [
+      55,
+      96.787,
+      96.1612,
+      3094.02
+    ],
+    [
+      61,
+      97.0113,
+      96.8248,
+      4636.99
+    ],
+    [
+      63,
+      98.0158,
+      97.8448,
+      4652.44
+    ],
+    [
+      132,
+      98.292,
+      98.0165,
+      5912.83
+    ],
+    [
+      194,
+      98.7436,
+      98.121,
+      7843.86
+    ],
+    [
+      248,
+      98.7985,
+      98.1498,
+      8470.07
+    ],
+    [
+      268,
+      98.8978,
+      98.1931,
+      8713.69
+    ],
+    [
+      291,
+      99.0654,
+      98.0911,
+      8896.56
+    ],
+    [
+      328,
+      99.0755,
+      98.3483,
+      9269.22
+    ],
+    [
+      410,
+      99.1263,
+      98.5041,
+      9996.83
+    ],
+    [
+      468,
+      99.2731,
+      98.6886,
+      10415.83
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 98.6886,
+  "confirm_cost": 34.54,
+  "selected_search_rank": 5,
+  "winning_algorithm": "S_DE",
+  "population_mode": "shared",
+  "decisions": [],
+  "evals_by_algorithm": {
+    "GA": 129,
+    "PSO": 131,
+    "DE": 106,
+    "CMAES": 94
+  }
+}

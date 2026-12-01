@@ -1,0 +1,142 @@
+{
+  "experiment": "bench",
+  "dataset": "ranger_31",
+  "variant": "c_0.3",
+  "seed": 1,
+  "task": "ranger_31",
+  "scenario": "rbv2_ranger",
+  "instance": "31",
+  "method": "evosynth",
+  "overrides": [
+    "bandit.c=0.3"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 2.16,
+  "evals_used": 500,
+  "selected_score": 77.5737,
+  "selected_test": 77.3702,
+  "best_test_evaluated": 77.3702,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 5975.9,
+  "incumbents": [
+    [
+      1,
+      72.5201,
+      72.8917,
+      3.59
+    ],
+    [
+      2,
+      74.9376,
+      75.0559,
+      8.43
+    ],
+    [
+      18,
+      75.0919,
+      74.631,
+      79.93
+    ],
+    [
+      19,
+      75.2494,
+      74.6979,
+      86.77
+    ],
+    [
+      27,
+      75.3126,
+      75.1211,
+      135.24
+    ],
+    [
+      40,
+      75.8586,
+      75.0087,
+      180.82
+    ],
+    [
+      47,
+      75.8588,
+      75.4298,
+      222.3
+    ],
+    [
+      65,
+      75.8887,
+      76.4523,
+      379.55
+    ],
+    [
+      82,
+      76.515,
+      76.4989,
+      551.99
+    ],
+    [
+      114,
+      76.5209,
+      76.4249,
+      900.22
+    ],
+    [
+      179,
+      76.7735,
+      76.4998,
+      1272.71
+    ],
+    [
+      241,
+      76.8939,
+      76.8138,
+      1900.85
+    ],
+    [
+      324,
+      77.0547,
+      76.6462,
+      2925.28
+    ],
+    [
+      348,
+      77.3228,
+      76.9062,
+      3281.09
+    ],
+    [
+      362,
+      77.5144,
+      76.9809,
+      3460.18
+    ],
+    [
+      445,
+      77.5174,
+      77.2611,
+      4887.76
+    ],
+    [
+      485,
+      77.5737,
+      77.3702,
+      5672.65
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 77.3702,
+  "confirm_cost": 474.29,
+  "selected_search_rank": 1,
+  "winning_algorithm": "T2_DE",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Swap",
+    "Elite Sharing",
+    "Elite Sharing",
+    "Elite Sharing"
+  ]
+}

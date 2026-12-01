@@ -1,0 +1,130 @@
+{
+  "experiment": "bench",
+  "dataset": "ranger_41027",
+  "variant": "cost_tier_random",
+  "seed": 6,
+  "task": "ranger_41027",
+  "scenario": "rbv2_ranger",
+  "instance": "41027",
+  "method": "evosynth",
+  "overrides": [
+    "bandit.reward=composite_per_cost",
+    "engine.tier_split=random"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 7.12,
+  "evals_used": 500,
+  "selected_score": 88.1383,
+  "selected_test": 87.4778,
+  "best_test_evaluated": 87.5028,
+  "overtuning": 0.5312,
+  "relative_overtuning": 0.0666,
+  "total_cost": 18212.82,
+  "incumbents": [
+    [
+      1,
+      80.0274,
+      79.4969,
+      7.57
+    ],
+    [
+      2,
+      82.0802,
+      82.2896,
+      51.72
+    ],
+    [
+      8,
+      83.8451,
+      83.9919,
+      331.02
+    ],
+    [
+      9,
+      84.5996,
+      84.0041,
+      359.62
+    ],
+    [
+      17,
+      85.0255,
+      84.4136,
+      709.69
+    ],
+    [
+      33,
+      85.2886,
+      85.431,
+      1314.56
+    ],
+    [
+      52,
+      85.5909,
+      85.1713,
+      2014.56
+    ],
+    [
+      64,
+      85.8535,
+      85.6239,
+      2395.46
+    ],
+    [
+      77,
+      87.5445,
+      87.0464,
+      3159.59
+    ],
+    [
+      109,
+      87.584,
+      86.9916,
+      5344.17
+    ],
+    [
+      161,
+      87.6592,
+      87.1463,
+      7419.97
+    ],
+    [
+      336,
+      87.6735,
+      87.4778,
+      13023.81
+    ],
+    [
+      408,
+      87.7104,
+      87.2811,
+      15452.85
+    ],
+    [
+      411,
+      87.9221,
+      87.4594,
+      15519.17
+    ],
+    [
+      497,
+      88.1383,
+      86.9466,
+      18168.58
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 86.9466,
+  "confirm_cost": 279.21,
+  "selected_search_rank": 5,
+  "winning_algorithm": "T2_CMAES",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Elite Sharing",
+    "Elite Sharing",
+    "Elite Sharing"
+  ]
+}

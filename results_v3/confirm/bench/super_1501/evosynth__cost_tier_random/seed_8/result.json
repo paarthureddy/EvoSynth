@@ -1,0 +1,131 @@
+{
+  "experiment": "bench",
+  "dataset": "super_1501",
+  "variant": "cost_tier_random",
+  "seed": 8,
+  "task": "super_1501",
+  "scenario": "rbv2_super",
+  "instance": "1501",
+  "method": "evosynth",
+  "overrides": [
+    "bandit.reward=composite_per_cost",
+    "engine.tier_split=random"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 3.09,
+  "evals_used": 500,
+  "selected_score": 96.4403,
+  "selected_test": 95.2485,
+  "best_test_evaluated": 95.6882,
+  "overtuning": 0.1952,
+  "relative_overtuning": 0.0029,
+  "total_cost": 5189.08,
+  "incumbents": [
+    [
+      1,
+      28.3428,
+      29.0122,
+      9.4
+    ],
+    [
+      2,
+      29.886,
+      29.6657,
+      17.46
+    ],
+    [
+      3,
+      83.5308,
+      83.2187,
+      18.24
+    ],
+    [
+      5,
+      91.2414,
+      91.3352,
+      35.23
+    ],
+    [
+      9,
+      94.834,
+      94.7261,
+      72.57
+    ],
+    [
+      32,
+      95.1443,
+      94.1124,
+      327.2
+    ],
+    [
+      70,
+      95.1514,
+      94.515,
+      3159.79
+    ],
+    [
+      78,
+      95.3551,
+      94.7923,
+      3197.76
+    ],
+    [
+      164,
+      95.4074,
+      94.8435,
+      3740.87
+    ],
+    [
+      176,
+      95.5222,
+      95.2894,
+      3779.99
+    ],
+    [
+      201,
+      95.798,
+      95.3899,
+      4045.03
+    ],
+    [
+      203,
+      95.8766,
+      95.0945,
+      4048.68
+    ],
+    [
+      249,
+      96.0738,
+      95.0925,
+      4210.69
+    ],
+    [
+      302,
+      96.1413,
+      95.4081,
+      4562.84
+    ],
+    [
+      311,
+      96.4403,
+      95.2129,
+      4600.02
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 95.2129,
+  "confirm_cost": 23.59,
+  "selected_search_rank": 4,
+  "winning_algorithm": "T2_DE",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Elite Sharing",
+    "Swap",
+    "Elite Sharing",
+    "Elite Sharing"
+  ]
+}

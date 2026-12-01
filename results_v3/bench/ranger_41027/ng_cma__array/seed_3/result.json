@@ -1,0 +1,142 @@
+{
+  "experiment": "bench",
+  "dataset": "ranger_41027",
+  "variant": "array",
+  "seed": 3,
+  "task": "ranger_41027",
+  "scenario": "rbv2_ranger",
+  "instance": "41027",
+  "method": "ng_cma",
+  "overrides": [
+    "optimizers.nevergrad.parametrization=array"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 13.2,
+  "evals_used": 500,
+  "selected_score": 87.5845,
+  "selected_test": 86.7223,
+  "best_test_evaluated": 87.2959,
+  "overtuning": 0.0019,
+  "relative_overtuning": 0.0003,
+  "total_cost": 4973.2,
+  "incumbents": [
+    [
+      1,
+      81.1814,
+      81.128,
+      28.69
+    ],
+    [
+      2,
+      81.3205,
+      81.5175,
+      61.36
+    ],
+    [
+      4,
+      81.6837,
+      81.9495,
+      94.08
+    ],
+    [
+      5,
+      81.7405,
+      81.5129,
+      118.56
+    ],
+    [
+      6,
+      82.7635,
+      82.3634,
+      151.22
+    ],
+    [
+      9,
+      83.0215,
+      82.712,
+      239.74
+    ],
+    [
+      21,
+      83.0968,
+      82.7874,
+      565.06
+    ],
+    [
+      25,
+      83.9632,
+      83.4353,
+      675.0
+    ],
+    [
+      28,
+      84.0914,
+      84.388,
+      753.05
+    ],
+    [
+      31,
+      84.2676,
+      84.121,
+      849.52
+    ],
+    [
+      42,
+      84.8806,
+      84.3286,
+      1128.72
+    ],
+    [
+      52,
+      85.3915,
+      85.3287,
+      1441.13
+    ],
+    [
+      57,
+      86.7663,
+      86.3225,
+      1638.34
+    ],
+    [
+      76,
+      87.1241,
+      86.6379,
+      2036.7
+    ],
+    [
+      92,
+      87.4297,
+      86.7242,
+      2210.68
+    ],
+    [
+      318,
+      87.5055,
+      86.7224,
+      3797.62
+    ],
+    [
+      346,
+      87.567,
+      86.7224,
+      3978.05
+    ],
+    [
+      355,
+      87.5845,
+      86.7223,
+      4036.24
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 86.7223,
+  "confirm_cost": 77.4,
+  "selected_search_rank": 1,
+  "nevergrad_optimizer": "CMA",
+  "ngopt_choice": "CMAbounded",
+  "nevergrad_parametrization": "array"
+}

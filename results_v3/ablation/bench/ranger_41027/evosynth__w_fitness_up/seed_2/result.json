@@ -1,0 +1,134 @@
+{
+  "experiment": "bench",
+  "dataset": "ranger_41027",
+  "variant": "w_fitness_up",
+  "seed": 2,
+  "task": "ranger_41027",
+  "scenario": "rbv2_ranger",
+  "instance": "41027",
+  "method": "evosynth",
+  "overrides": [
+    "composite.fitness=0.450000",
+    "composite.speed=0.196429",
+    "composite.efficiency=0.117857",
+    "composite.diversity=0.117857",
+    "composite.trend=0.117857"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 2.91,
+  "evals_used": 500,
+  "selected_score": 88.2075,
+  "selected_test": 87.1772,
+  "best_test_evaluated": 87.24,
+  "overtuning": 0.087,
+  "relative_overtuning": 0.0178,
+  "total_cost": 14340.97,
+  "incumbents": [
+    [
+      1,
+      82.0235,
+      82.3027,
+      23.3
+    ],
+    [
+      4,
+      83.7708,
+      83.411,
+      145.78
+    ],
+    [
+      17,
+      83.9445,
+      84.091,
+      761.8
+    ],
+    [
+      22,
+      84.1528,
+      83.6582,
+      953.69
+    ],
+    [
+      23,
+      84.5097,
+      84.424,
+      963.36
+    ],
+    [
+      42,
+      85.2565,
+      84.9535,
+      1562.65
+    ],
+    [
+      63,
+      85.707,
+      85.5603,
+      2001.32
+    ],
+    [
+      95,
+      86.0877,
+      85.8893,
+      3194.61
+    ],
+    [
+      107,
+      86.6005,
+      85.8124,
+      3734.4
+    ],
+    [
+      178,
+      86.6504,
+      86.2939,
+      5979.84
+    ],
+    [
+      189,
+      86.6914,
+      87.0243,
+      6098.05
+    ],
+    [
+      218,
+      86.9016,
+      86.6641,
+      7051.51
+    ],
+    [
+      219,
+      87.2672,
+      87.0651,
+      7063.96
+    ],
+    [
+      241,
+      87.5729,
+      87.2025,
+      7980.53
+    ],
+    [
+      243,
+      88.2075,
+      87.1155,
+      8017.14
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 87.1155,
+  "confirm_cost": 162.02,
+  "selected_search_rank": 3,
+  "winning_algorithm": "T2_PSO",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Swap",
+    "Elite Sharing",
+    "Elite Sharing",
+    "Elite Sharing"
+  ]
+}

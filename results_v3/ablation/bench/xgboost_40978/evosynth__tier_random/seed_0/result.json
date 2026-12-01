@@ -1,0 +1,118 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_40978",
+  "variant": "tier_random",
+  "seed": 0,
+  "task": "xgboost_40978",
+  "scenario": "rbv2_xgboost",
+  "instance": "40978",
+  "method": "evosynth",
+  "overrides": [
+    "engine.tier_split=random"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 2.06,
+  "evals_used": 500,
+  "selected_score": 99.5645,
+  "selected_test": 99.0265,
+  "best_test_evaluated": 99.1153,
+  "overtuning": 0.3806,
+  "relative_overtuning": 0.0183,
+  "total_cost": 118131.94,
+  "incumbents": [
+    [
+      1,
+      79.2077,
+      78.2798,
+      20.22
+    ],
+    [
+      2,
+      90.4449,
+      89.6943,
+      44.07
+    ],
+    [
+      11,
+      91.814,
+      91.8026,
+      785.14
+    ],
+    [
+      28,
+      95.0553,
+      94.9351,
+      1576.98
+    ],
+    [
+      85,
+      96.379,
+      96.4937,
+      9898.47
+    ],
+    [
+      102,
+      97.115,
+      96.9244,
+      15173.8
+    ],
+    [
+      218,
+      97.7753,
+      97.0806,
+      32497.46
+    ],
+    [
+      265,
+      98.3858,
+      98.7564,
+      39929.88
+    ],
+    [
+      364,
+      98.4345,
+      98.4294,
+      58055.19
+    ],
+    [
+      366,
+      98.4368,
+      98.577,
+      60754.85
+    ],
+    [
+      374,
+      98.6628,
+      98.8254,
+      67723.16
+    ],
+    [
+      379,
+      99.3972,
+      99.0713,
+      68866.07
+    ],
+    [
+      441,
+      99.5645,
+      98.6907,
+      88635.12
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 98.6907,
+  "confirm_cost": 8738.0,
+  "selected_search_rank": 3,
+  "winning_algorithm": "T2_PSO",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Swap",
+    "Elite Sharing",
+    "Elite Sharing",
+    "Elite Sharing"
+  ]
+}

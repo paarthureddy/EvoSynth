@@ -1,0 +1,118 @@
+{
+  "experiment": "bench",
+  "dataset": "super_375",
+  "variant": "array",
+  "seed": 2,
+  "task": "super_375",
+  "scenario": "rbv2_super",
+  "instance": "375",
+  "method": "ng_cma",
+  "overrides": [
+    "optimizers.nevergrad.parametrization=array"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 13.3,
+  "evals_used": 500,
+  "selected_score": 95.6883,
+  "selected_test": 94.6304,
+  "best_test_evaluated": 94.9532,
+  "overtuning": 0.0186,
+  "relative_overtuning": 0.0006,
+  "total_cost": 4742.99,
+  "incumbents": [
+    [
+      1,
+      65.2724,
+      64.74,
+      1.32
+    ],
+    [
+      2,
+      66.2238,
+      66.2666,
+      2.73
+    ],
+    [
+      4,
+      66.6149,
+      67.3896,
+      5.33
+    ],
+    [
+      5,
+      93.1902,
+      93.0323,
+      14.97
+    ],
+    [
+      6,
+      93.9394,
+      93.5526,
+      24.94
+    ],
+    [
+      9,
+      94.0987,
+      93.4955,
+      37.46
+    ],
+    [
+      31,
+      94.2311,
+      93.6683,
+      183.72
+    ],
+    [
+      38,
+      94.3267,
+      93.9245,
+      237.85
+    ],
+    [
+      57,
+      94.4324,
+      93.9257,
+      400.4
+    ],
+    [
+      58,
+      94.6657,
+      94.2417,
+      411.79
+    ],
+    [
+      59,
+      94.9384,
+      94.1298,
+      421.38
+    ],
+    [
+      64,
+      95.0823,
+      94.2728,
+      455.3
+    ],
+    [
+      81,
+      95.6525,
+      94.6304,
+      615.7
+    ],
+    [
+      315,
+      95.6883,
+      94.6118,
+      2911.1
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 94.6118,
+  "confirm_cost": 124.97,
+  "selected_search_rank": 3,
+  "nevergrad_optimizer": "CMA",
+  "ngopt_choice": "CMAbounded",
+  "nevergrad_parametrization": "array"
+}

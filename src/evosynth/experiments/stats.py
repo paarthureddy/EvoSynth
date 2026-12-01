@@ -44,6 +44,7 @@ import numpy as np
 
 PORTFOLIO = ("ga", "pso", "de", "cmaes")
 TIE = 0.05            # score points: seed means closer than this count as a tie in win/tie/loss
+MAX_REFS = 6         # with more EvoSynth variants than this (ablations), only "evosynth" is a W/T/L reference
 MIN_GAP = 0.05        # normalised units: smallest virtual-best − single-best gap for which gap closed is reported
 
 
@@ -225,6 +226,8 @@ def build_bench_stats(root, out):
     targets = {t: _target(runs, t, methods) for t in tasks}
     hard = {t: _hard_target(runs, t, methods) for t in tasks}
     refs = [m for m in methods if m.startswith("evosynth")]
+    if len(refs) > MAX_REFS:                                   # an ablation folder: compare with the default only
+        refs = [m for m in refs if m == "evosynth"]
     port = [m for m in PORTFOLIO if m in methods]
     oracle = M[:, [methods.index(m) for m in port]].max(axis=1) if port else None
 
@@ -346,6 +349,75 @@ def build_bench_stats(root, out):
     lines.append(__doc__[__doc__.index("Definitions"):])
     (out / "bench_tests.md").write_text("\n".join(lines), encoding="utf-8")
 
+    if any("__" in m for m in methods):
+        build_ablation_table(runs, tasks, methods, hard, out)
     _cd_plot(out / "bench_cd.png", methods, avg_rank, cd)
     _anytime(out, runs, tasks, methods)
+    return len(rows)
+
+
+def build_ablation_table(runs, tasks, methods, hard, out):
+    """bench_ablation.md / .csv: every <method>__<variant> against its own <method> (same tasks, seeds).
+
+    Paired per task on seed means: mean change of the selected test score (points), win/tie/loss over
+    tasks, Wilcoxon p over tasks (Holm over all variants of the same method), and the change of mean
+    overtuning, mean total cost (%) and median evaluations to the hard target.
+    """
+    from scipy.stats import wilcoxon
+
+    def seedmean(t, m, key):
+        return float(np.mean([r[key] for r in runs[(t, m)]]))
+
+    rows = []
+    for m in methods:
+        if "__" not in m:
+            continue
+        base = m.split("__", 1)[0]
+        if base not in methods:
+            continue
+        a = np.array([seedmean(t, m, "selected_test") for t in tasks])
+        b = np.array([seedmean(t, base, "selected_test") for t in tasks])
+        d = a - b
+        try:
+            p = float(wilcoxon(a, b).pvalue) if np.any(d != 0) else 1.0
+        except ValueError:
+            p = 1.0
+        def ev_hard(mm):
+            e = [_to_target(r, hard[t])[0] for t in tasks for r in runs[(t, mm)]]
+            e = [x for x in e if x is not None]
+            return (np.median(e) if e else np.nan), len(e)
+        eh_m, n_m = ev_hard(m)
+        eh_b, n_b = ev_hard(base)
+        cost_m = np.mean([r["total_cost"] for t in tasks for r in runs[(t, m)]])
+        cost_b = np.mean([r["total_cost"] for t in tasks for r in runs[(t, base)]])
+        rows.append({"variant": m, "against": base, "delta_test_mean": round(float(d.mean()), 4),
+                     "wtl": f"{int((d > TIE).sum())}/{int((abs(d) <= TIE).sum())}/{int((d < -TIE).sum())}",
+                     "p": p,
+                     "delta_overtuning": round(float(np.mean([seedmean(t, m, "overtuning") - seedmean(t, base, "overtuning")
+                                                              for t in tasks])), 4),
+                     "delta_total_cost_pct": round(float(100 * (cost_m / cost_b - 1)), 1) if cost_b > 0 else "-",
+                     "evals_to_hard": f"{eh_m:.0f} ({n_m}) vs {eh_b:.0f} ({n_b})"})
+    for base in {r["against"] for r in rows}:
+        idx = [i for i, r in enumerate(rows) if r["against"] == base]
+        for i, q in zip(idx, _holm(np.array([rows[i]["p"] for i in idx]))):
+            rows[i]["p_holm"] = round(float(q), 4)
+            rows[i]["p"] = round(rows[i]["p"], 4)
+    rows.sort(key=lambda r: (r["against"], -r["delta_test_mean"]))
+    header = ["variant", "against", "delta_test_mean", "wtl", "p", "p_holm", "delta_overtuning",
+              "delta_total_cost_pct", "evals_to_hard"]
+    with open(out / "bench_ablation.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(header)
+        for r in rows:
+            w.writerow([r.get(h, "") for h in header])
+    with open(out / "bench_ablation.md", "w", encoding="utf-8") as f:
+        f.write(f"# Ablations: each variant against its own default ({len(tasks)} tasks)\n\n"
+                "Paired per task on seed means. delta_test_mean: mean change of the selected test score in "
+                f"points (> 0 = the variant is better); W/T/L over tasks, tie within {TIE} points; p: Wilcoxon "
+                "over tasks, Holm-corrected over the variants of the same method; delta_overtuning: change of "
+                "mean overtuning (< 0 = less); delta_total_cost_pct: change of mean total evaluation cost; "
+                "evals_to_hard: median evaluations to the hard target (runs reaching it) for variant vs default.\n\n")
+        f.write("| " + " | ".join(header) + " |\n|" + "|".join(" --- " for _ in header) + "|\n")
+        for r in rows:
+            f.write("| " + " | ".join(str(r.get(h, "")) for h in header) + " |\n")
     return len(rows)

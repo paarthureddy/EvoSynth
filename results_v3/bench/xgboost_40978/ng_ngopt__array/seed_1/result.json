@@ -1,0 +1,148 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_40978",
+  "variant": "array",
+  "seed": 1,
+  "task": "xgboost_40978",
+  "scenario": "rbv2_xgboost",
+  "instance": "40978",
+  "method": "ng_ngopt",
+  "overrides": [
+    "optimizers.nevergrad.parametrization=array"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 6.23,
+  "evals_used": 500,
+  "selected_score": 97.6065,
+  "selected_test": 96.6127,
+  "best_test_evaluated": 96.9601,
+  "overtuning": 0.0007,
+  "relative_overtuning": 0.0001,
+  "total_cost": 88612.84,
+  "incumbents": [
+    [
+      1,
+      88.0239,
+      88.1348,
+      21.1
+    ],
+    [
+      5,
+      89.3119,
+      89.4188,
+      129.63
+    ],
+    [
+      6,
+      89.5447,
+      89.308,
+      163.9
+    ],
+    [
+      7,
+      90.2136,
+      90.4335,
+      199.54
+    ],
+    [
+      9,
+      91.2991,
+      90.6001,
+      278.23
+    ],
+    [
+      11,
+      91.8047,
+      91.2209,
+      373.4
+    ],
+    [
+      17,
+      93.9488,
+      93.4205,
+      643.04
+    ],
+    [
+      18,
+      94.9032,
+      94.7057,
+      720.89
+    ],
+    [
+      19,
+      95.9645,
+      95.819,
+      859.76
+    ],
+    [
+      21,
+      96.1641,
+      95.8722,
+      1145.93
+    ],
+    [
+      24,
+      96.541,
+      96.3907,
+      1492.23
+    ],
+    [
+      27,
+      96.5514,
+      96.2867,
+      1941.72
+    ],
+    [
+      28,
+      96.8604,
+      96.5256,
+      2131.74
+    ],
+    [
+      32,
+      97.0951,
+      96.5606,
+      2893.97
+    ],
+    [
+      48,
+      97.1966,
+      96.5736,
+      5684.0
+    ],
+    [
+      71,
+      97.2438,
+      96.6132,
+      9965.34
+    ],
+    [
+      90,
+      97.29,
+      96.6127,
+      13414.86
+    ],
+    [
+      111,
+      97.2995,
+      96.6127,
+      17233.64
+    ],
+    [
+      134,
+      97.6065,
+      96.6125,
+      21415.08
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 96.6125,
+  "confirm_cost": 2272.37,
+  "selected_search_rank": 2,
+  "nevergrad_optimizer": "NGOpt",
+  "ngopt_choice": "Cobyla",
+  "nevergrad_parametrization": "array"
+}

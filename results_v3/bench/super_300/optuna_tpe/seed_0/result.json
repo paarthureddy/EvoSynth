@@ -1,0 +1,89 @@
+{
+  "experiment": "bench",
+  "dataset": "super_300",
+  "variant": "default",
+  "seed": 0,
+  "task": "super_300",
+  "scenario": "rbv2_super",
+  "instance": "300",
+  "method": "optuna_tpe",
+  "overrides": [],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 170.33,
+  "evals_used": 500,
+  "selected_score": 99.2012,
+  "selected_test": 98.5646,
+  "best_test_evaluated": 98.7419,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 47410.94,
+  "incumbents": [
+    [
+      1,
+      81.5294,
+      81.7239,
+      5.98
+    ],
+    [
+      2,
+      96.9519,
+      96.9407,
+      75.22
+    ],
+    [
+      6,
+      97.0488,
+      97.2301,
+      1780.77
+    ],
+    [
+      23,
+      97.4296,
+      98.0757,
+      10812.13
+    ],
+    [
+      27,
+      98.2308,
+      97.8821,
+      12308.83
+    ],
+    [
+      48,
+      98.6609,
+      98.078,
+      16965.75
+    ],
+    [
+      114,
+      98.8305,
+      98.0273,
+      28401.92
+    ],
+    [
+      123,
+      98.9057,
+      98.0322,
+      29245.43
+    ],
+    [
+      197,
+      99.0077,
+      98.1356,
+      35368.49
+    ],
+    [
+      402,
+      99.2012,
+      98.6519,
+      44690.26
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 98.6519,
+  "confirm_cost": 251.28,
+  "selected_search_rank": 4
+}

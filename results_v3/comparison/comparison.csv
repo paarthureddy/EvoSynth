@@ -1,0 +1,49 @@
+dataset,method,metric,test_before,test_after,test_change,search_s_before,search_s_after,ms_before,ms_after,mb_before,mb_after
+adult,Default ExtraTrees,roc_auc,89.1532,,-,,,5.156,,205.58,
+adult,Default LightGBM,roc_auc,92.9161,,-,,,0.451,,0.35,
+adult,Default RandomForest,roc_auc,90.742,,-,,,5.08,,84.34,
+adult,Default XGBoost,roc_auc,92.6955,,-,,,0.48,,0.32,
+adult,EvoSynth (cost),roc_auc,,92.9561,-,,176.1,,0.269,,0.4
+adult,EvoSynth (nofe),roc_auc,,93.0615,-,,116.5,,0.33,,2.21
+adult,EvoSynth (search_full),roc_auc,92.9561,,-,178.8,,0.26,,0.4,
+adult,EvoSynth (shared),roc_auc,,93.0015,-,,121.3,,0.269,,0.54
+adult,FLAML,roc_auc,93.1312,,-,181.8,,1.514,,6.82,
+adult,Nevergrad NGOpt,roc_auc,,92.9349,-,,829.2,,0.417,,0.52
+adult,Optuna TPE,roc_auc,92.9479,,-,195.3,,0.266,,0.33,
+adult,Random Search,roc_auc,92.9839,,-,1145.0,,0.916,,2.24,
+covertype,Default ExtraTrees,accuracy,89.77,,-,,,5.363,,595.96,
+covertype,Default LightGBM,accuracy,84.69,,-,,,0.457,,2.4,
+covertype,Default RandomForest,accuracy,89.095,,-,,,4.924,,217.17,
+covertype,Default XGBoost,accuracy,85.585,,-,,,0.55,,1.96,
+covertype,EvoSynth (cost),accuracy,,93.895,-,,705.4,,12.831,,470.51
+covertype,EvoSynth (nofe),accuracy,,92.63,-,,422.8,,17.885,,870.55
+covertype,EvoSynth (search_full),accuracy,93.895,,-,729.1,,12.462,,470.51,
+covertype,EvoSynth (shared),accuracy,,93.895,-,,613.3,,9.57,,360.79
+covertype,FLAML,accuracy,92.53,,-,778.7,,5.101,,128.03,
+covertype,Nevergrad NGOpt,accuracy,,93.945,-,,2929.2,,17.173,,567.44
+covertype,Optuna TPE,accuracy,93.87,,-,2987.1,,10.387,,456.11,
+covertype,Random Search,accuracy,93.89,,-,2546.9,,16.742,,702.07,
+higgs,Default ExtraTrees,roc_auc,,76.6549,-,,,,4.737,,412.28
+higgs,Default LightGBM,roc_auc,,80.1608,-,,,,0.42,,0.35
+higgs,Default RandomForest,roc_auc,,78.9846,-,,,,4.646,,135.92
+higgs,Default XGBoost,roc_auc,,79.5016,-,,,,0.279,,0.46
+higgs,EvoSynth (cost),roc_auc,,79.7702,-,,740.7,,0.521,,1.11
+higgs,EvoSynth (nofe),roc_auc,,79.9341,-,,496.2,,0.46,,1.41
+higgs,EvoSynth (search_full),roc_auc,,79.9168,-,,770.4,,0.453,,1.1
+higgs,EvoSynth (shared),roc_auc,,79.314,-,,404.0,,0.445,,1.31
+higgs,FLAML,roc_auc,,80.8741,-,,813.8,,3.888,,146.69
+higgs,Nevergrad NGOpt,roc_auc,,79.5922,-,,2240.8,,0.265,,0.56
+higgs,Optuna TPE,roc_auc,,79.3403,-,,494.8,,0.441,,0.88
+higgs,Random Search,roc_auc,,79.7229,-,,2492.5,,0.455,,1.49
+poker_hand,Default ExtraTrees,accuracy,,60.825,-,,,,5.251,,1036.51
+poker_hand,Default LightGBM,accuracy,,60.585,-,,,,0.479,,2.98
+poker_hand,Default RandomForest,accuracy,,65.005,-,,,,4.67,,512.76
+poker_hand,Default XGBoost,accuracy,,75.92,-,,,,0.621,,2.71
+poker_hand,EvoSynth (cost),accuracy,,80.64,-,,587.7,,0.438,,0.49
+poker_hand,EvoSynth (nofe),accuracy,,69.75,-,,274.4,,0.51,,4.16
+poker_hand,EvoSynth (search_full),accuracy,,81.225,-,,564.5,,0.421,,0.34
+poker_hand,EvoSynth (shared),accuracy,,98.675,-,,557.4,,0.533,,3.37
+poker_hand,FLAML,accuracy,,94.96,-,,602.4,,7.628,,89.64
+poker_hand,Nevergrad NGOpt,accuracy,,99.25,-,,1403.7,,0.582,,4.21
+poker_hand,Optuna TPE,accuracy,,99.385,-,,861.7,,0.863,,4.22
+poker_hand,Random Search,accuracy,,99.145,-,,1792.4,,0.534,,2.83

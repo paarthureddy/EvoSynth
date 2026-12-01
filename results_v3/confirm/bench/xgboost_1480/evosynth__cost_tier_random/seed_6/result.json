@@ -1,0 +1,132 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_1480",
+  "variant": "cost_tier_random",
+  "seed": 6,
+  "task": "xgboost_1480",
+  "scenario": "rbv2_xgboost",
+  "instance": "1480",
+  "method": "evosynth",
+  "overrides": [
+    "bandit.reward=composite_per_cost",
+    "engine.tier_split=random"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 2.28,
+  "evals_used": 500,
+  "selected_score": 80.3921,
+  "selected_test": 79.7072,
+  "best_test_evaluated": 79.8857,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 2080.78,
+  "incumbents": [
+    [
+      1,
+      72.4038,
+      72.3587,
+      0.99
+    ],
+    [
+      2,
+      72.7058,
+      72.5088,
+      86.04
+    ],
+    [
+      8,
+      74.0153,
+      74.1698,
+      98.76
+    ],
+    [
+      9,
+      74.1294,
+      73.8045,
+      101.28
+    ],
+    [
+      23,
+      75.1395,
+      75.263,
+      135.03
+    ],
+    [
+      63,
+      75.3412,
+      75.1161,
+      301.4
+    ],
+    [
+      77,
+      76.0009,
+      75.7863,
+      316.32
+    ],
+    [
+      79,
+      76.3893,
+      75.9578,
+      321.23
+    ],
+    [
+      98,
+      76.6274,
+      75.5204,
+      342.2
+    ],
+    [
+      235,
+      76.7384,
+      76.7605,
+      1063.55
+    ],
+    [
+      261,
+      78.8751,
+      79.0539,
+      1115.99
+    ],
+    [
+      349,
+      79.4977,
+      79.3294,
+      1447.95
+    ],
+    [
+      390,
+      79.7142,
+      79.5137,
+      1761.01
+    ],
+    [
+      417,
+      79.9607,
+      79.3889,
+      1903.18
+    ],
+    [
+      470,
+      80.3921,
+      79.7072,
+      2043.45
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 79.7072,
+  "confirm_cost": 11.98,
+  "selected_search_rank": 1,
+  "winning_algorithm": "T2_PSO",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Swap",
+    "Elite Sharing",
+    "Elite Sharing",
+    "Swap",
+    "Elite Sharing"
+  ]
+}

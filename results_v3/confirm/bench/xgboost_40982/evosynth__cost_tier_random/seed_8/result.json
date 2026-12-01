@@ -1,0 +1,150 @@
+{
+  "experiment": "bench",
+  "dataset": "xgboost_40982",
+  "variant": "cost_tier_random",
+  "seed": 8,
+  "task": "xgboost_40982",
+  "scenario": "rbv2_xgboost",
+  "instance": "40982",
+  "method": "evosynth",
+  "overrides": [
+    "bandit.reward=composite_per_cost",
+    "engine.tier_split=random"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 2.64,
+  "evals_used": 500,
+  "selected_score": 86.1399,
+  "selected_test": 85.6983,
+  "best_test_evaluated": 85.7119,
+  "overtuning": 0.1865,
+  "relative_overtuning": 0.0089,
+  "total_cost": 61313.48,
+  "incumbents": [
+    [
+      1,
+      64.0781,
+      64.5718,
+      7.24
+    ],
+    [
+      5,
+      69.2402,
+      69.1595,
+      1565.48
+    ],
+    [
+      10,
+      74.68,
+      74.7411,
+      2631.82
+    ],
+    [
+      17,
+      76.9246,
+      77.4088,
+      4434.03
+    ],
+    [
+      41,
+      80.1617,
+      79.7709,
+      8579.71
+    ],
+    [
+      44,
+      81.6831,
+      81.9061,
+      8614.55
+    ],
+    [
+      74,
+      81.8868,
+      82.0703,
+      15762.67
+    ],
+    [
+      75,
+      82.1999,
+      82.2942,
+      15775.28
+    ],
+    [
+      90,
+      83.0497,
+      82.6986,
+      17768.29
+    ],
+    [
+      145,
+      83.3253,
+      82.2239,
+      20340.26
+    ],
+    [
+      232,
+      83.8662,
+      83.497,
+      23220.31
+    ],
+    [
+      242,
+      83.918,
+      83.7446,
+      23396.92
+    ],
+    [
+      270,
+      84.5841,
+      84.661,
+      23905.25
+    ],
+    [
+      321,
+      85.3254,
+      84.7193,
+      36533.71
+    ],
+    [
+      403,
+      85.6522,
+      84.8899,
+      43432.58
+    ],
+    [
+      447,
+      85.8658,
+      85.0837,
+      55703.6
+    ],
+    [
+      453,
+      85.9583,
+      85.5804,
+      55748.57
+    ],
+    [
+      492,
+      86.1399,
+      85.3939,
+      61256.88
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 85.3939,
+  "confirm_cost": 92.86,
+  "selected_search_rank": 4,
+  "winning_algorithm": "T2_PSO",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Swap",
+    "Elite Sharing",
+    "Swap",
+    "Elite Sharing",
+    "Elite Sharing"
+  ]
+}

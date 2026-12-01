@@ -1,0 +1,136 @@
+{
+  "experiment": "bench",
+  "dataset": "super_1475",
+  "variant": "shared",
+  "seed": 4,
+  "task": "super_1475",
+  "scenario": "rbv2_super",
+  "instance": "1475",
+  "method": "evosynth",
+  "overrides": [
+    "engine.population_mode=shared"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 2.7,
+  "evals_used": 500,
+  "selected_score": 70.9702,
+  "selected_test": 70.134,
+  "best_test_evaluated": 70.1568,
+  "overtuning": 0.2184,
+  "relative_overtuning": 0.0149,
+  "total_cost": 22084.36,
+  "incumbents": [
+    [
+      1,
+      55.7962,
+      55.3628,
+      1508.75
+    ],
+    [
+      14,
+      56.1768,
+      55.9496,
+      2567.99
+    ],
+    [
+      16,
+      59.6104,
+      59.1248,
+      2836.22
+    ],
+    [
+      19,
+      61.9419,
+      61.3868,
+      2995.97
+    ],
+    [
+      34,
+      63.0088,
+      62.8702,
+      5031.53
+    ],
+    [
+      54,
+      63.0883,
+      63.8118,
+      6939.3
+    ],
+    [
+      58,
+      65.1322,
+      64.7891,
+      7061.54
+    ],
+    [
+      64,
+      66.2068,
+      65.5221,
+      9077.61
+    ],
+    [
+      91,
+      67.4583,
+      67.4985,
+      9594.49
+    ],
+    [
+      141,
+      69.5147,
+      69.0358,
+      10541.42
+    ],
+    [
+      179,
+      69.5642,
+      69.6183,
+      15182.91
+    ],
+    [
+      184,
+      69.9616,
+      69.5854,
+      15238.12
+    ],
+    [
+      215,
+      70.1735,
+      69.6042,
+      15646.74
+    ],
+    [
+      322,
+      70.2179,
+      69.8382,
+      19396.22
+    ],
+    [
+      323,
+      70.8739,
+      70.0155,
+      19411.44
+    ],
+    [
+      376,
+      70.9702,
+      69.7971,
+      20254.91
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 69.7971,
+  "confirm_cost": 220.33,
+  "selected_search_rank": 5,
+  "winning_algorithm": "S_PSO",
+  "population_mode": "shared",
+  "decisions": [],
+  "evals_by_algorithm": {
+    "GA": 133,
+    "PSO": 151,
+    "DE": 100,
+    "CMAES": 76
+  }
+}

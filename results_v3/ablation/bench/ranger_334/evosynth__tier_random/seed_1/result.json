@@ -1,0 +1,137 @@
+{
+  "experiment": "bench",
+  "dataset": "ranger_334",
+  "variant": "tier_random",
+  "seed": 1,
+  "task": "ranger_334",
+  "scenario": "rbv2_ranger",
+  "instance": "334",
+  "method": "evosynth",
+  "overrides": [
+    "engine.tier_split=random"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 4.01,
+  "evals_used": 500,
+  "selected_score": 99.3606,
+  "selected_test": 98.7523,
+  "best_test_evaluated": 98.9698,
+  "overtuning": 0.0,
+  "relative_overtuning": 0.0,
+  "total_cost": 1635.93,
+  "incumbents": [
+    [
+      1,
+      64.1291,
+      64.4516,
+      3.4
+    ],
+    [
+      2,
+      75.367,
+      75.4824,
+      8.27
+    ],
+    [
+      17,
+      81.2656,
+      80.9934,
+      54.73
+    ],
+    [
+      84,
+      82.3696,
+      82.4823,
+      260.42
+    ],
+    [
+      139,
+      83.5719,
+      84.0496,
+      412.54
+    ],
+    [
+      143,
+      85.3212,
+      85.3886,
+      429.64
+    ],
+    [
+      145,
+      93.9237,
+      94.3806,
+      437.56
+    ],
+    [
+      179,
+      97.3636,
+      96.9848,
+      541.23
+    ],
+    [
+      186,
+      98.2141,
+      98.073,
+      572.8
+    ],
+    [
+      219,
+      98.3547,
+      98.3648,
+      670.11
+    ],
+    [
+      222,
+      98.556,
+      98.2444,
+      686.71
+    ],
+    [
+      231,
+      98.5671,
+      98.4319,
+      713.93
+    ],
+    [
+      251,
+      98.7315,
+      98.4093,
+      772.02
+    ],
+    [
+      252,
+      98.9246,
+      98.3849,
+      775.13
+    ],
+    [
+      311,
+      99.2941,
+      98.4612,
+      960.69
+    ],
+    [
+      386,
+      99.3606,
+      98.9698,
+      1253.42
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 98.9698,
+  "confirm_cost": 34.6,
+  "selected_search_rank": 3,
+  "winning_algorithm": "T2_DE",
+  "population_mode": "islands",
+  "decisions": [
+    "Promotion",
+    "Swap",
+    "Elite Sharing",
+    "Elite Sharing",
+    "Swap",
+    "Elite Sharing"
+  ]
+}

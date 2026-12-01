@@ -48,3 +48,19 @@ Basis of the shared-population variant (Phase 4.4): one population, several algo
 - `timetrain` (predicted training seconds) is the cost signal.
 - Both rbv2 sources must be cited (YAHPO prints this request).
 - yahpo-gym 1.0.2 pins numpy < 2 and ConfigSpace ≤ 0.6.1. It runs with numpy 2.4 and ConfigSpace 1.2 after one compatibility shim (`ConfigurationSpace._sort_hyperparameters` as a no-op; the order it sets is never used). Installed without dependencies in `.venv/`.
+
+## Confirmation run (fixed 2026-11-30, before running)
+
+The ablation (results_v3/ablation, seeds 0-2) picked out one setting after looking at the results:
+`engine.tier_split = "random"` beat the default (stratified) on 9/0/3 tasks, +0.35 points, −37 % compute,
+not significant after Holm (p 0.59). Because it was chosen after looking, it is tested again on fresh seeds.
+
+- Plan `v3-confirm`: all 12 tasks, seeds 5-9 (never run before), EvoSynth default, tier_random, cost
+  (the new default chosen by the user), cost + tier_random. Folder results_v3/confirm.
+- Primary test (one test, no correction): tier_random vs default, two-sided Wilcoxon signed-rank over
+  the 12 tasks on seed means of the selected test score, alpha 0.05.
+- Secondary (reported, not decisive): cost + tier_random vs cost, same test; change of total cost and
+  overtuning.
+- Decision rule: the random tier split becomes the default only if the primary test is significant AND
+  the mean change is positive. Otherwise the paper reports it as an exploratory, unconfirmed finding and
+  the default stays stratified.

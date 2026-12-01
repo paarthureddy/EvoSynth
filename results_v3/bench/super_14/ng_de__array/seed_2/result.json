@@ -1,0 +1,142 @@
+{
+  "experiment": "bench",
+  "dataset": "super_14",
+  "variant": "array",
+  "seed": 2,
+  "task": "super_14",
+  "scenario": "rbv2_super",
+  "instance": "14",
+  "method": "ng_de",
+  "overrides": [
+    "optimizers.nevergrad.parametrization=array"
+  ],
+  "budget": 500,
+  "metric": "acc",
+  "sigma": 0.36,
+  "wall_seconds": 10.26,
+  "evals_used": 500,
+  "selected_score": 91.6031,
+  "selected_test": 91.1449,
+  "best_test_evaluated": 91.3041,
+  "overtuning": 0.2713,
+  "relative_overtuning": 0.0064,
+  "total_cost": 3426.01,
+  "incumbents": [
+    [
+      1,
+      48.9975,
+      49.2308,
+      3.63
+    ],
+    [
+      2,
+      63.7917,
+      63.6494,
+      7.17
+    ],
+    [
+      6,
+      69.5086,
+      69.812,
+      29.58
+    ],
+    [
+      8,
+      81.3648,
+      81.214,
+      42.98
+    ],
+    [
+      22,
+      82.5901,
+      83.0477,
+      115.97
+    ],
+    [
+      30,
+      82.8971,
+      83.3006,
+      174.96
+    ],
+    [
+      57,
+      84.7568,
+      84.9931,
+      390.61
+    ],
+    [
+      64,
+      86.2453,
+      85.4128,
+      422.97
+    ],
+    [
+      70,
+      86.44,
+      86.1222,
+      485.75
+    ],
+    [
+      82,
+      87.3047,
+      87.644,
+      576.16
+    ],
+    [
+      95,
+      89.4772,
+      89.9542,
+      658.0
+    ],
+    [
+      134,
+      89.7078,
+      89.3878,
+      943.13
+    ],
+    [
+      147,
+      89.7226,
+      89.3598,
+      1036.98
+    ],
+    [
+      164,
+      90.8238,
+      90.6801,
+      1194.13
+    ],
+    [
+      395,
+      91.1396,
+      90.5352,
+      2740.63
+    ],
+    [
+      399,
+      91.2191,
+      91.1449,
+      2766.7
+    ],
+    [
+      459,
+      91.3177,
+      91.3041,
+      3072.25
+    ],
+    [
+      465,
+      91.6031,
+      91.0328,
+      3100.02
+    ]
+  ],
+  "selection_strategy": "confirm_topk",
+  "reserved_evals": 0,
+  "raw_selected_test": 91.0328,
+  "confirm_cost": 46.66,
+  "selected_search_rank": 4,
+  "nevergrad_optimizer": "TwoPointsDE",
+  "ngopt_choice": null,
+  "nevergrad_parametrization": "array"
+}

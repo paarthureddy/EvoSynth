@@ -23,7 +23,19 @@ yahpo-gym and nevergrad):
   v3-pilot   5 tasks x 3 seeds: EvoSynth (islands, shared, rank, per-cost), each EA alone, Nevergrad
              (NGOpt, DE, PSO, CMA), Random Search, Optuna TPE      (use --results-dir results_v3/pilot)
 
+  v3-main      all 12 tasks x 5 seeds: the same methods, plus the Nevergrad baselines on the plain
+               array parametrization (ng_*__array)                                (results_v3/)
+  v3-ablation  12 tasks x 3 seeds: EvoSynth with one setting changed (weights x1.5 / x0.5, bandit c,
+               swap margin, tier split, selection strategy) and Random Search's selection strategies,
+               each paired with its default                            (--results-dir results_v3/ablation)
+
     .venv/Scripts/python tools/run_experiments.py v3-pilot --results-dir results_v3/pilot
+
+Real case study (Phase 6.3; seed 42, 10,000 search rows, 500 evaluations; .venv python for NGOpt):
+
+  v3-real-before  Poker Hand, HIGGS: the v2-equivalent main comparison (no v2 run exists for them)
+  v3-real-after   Covertype, Adult, Poker Hand, HIGGS: EvoSynth shared, EvoSynth without the
+                  feature-engineering gene (nofe), Nevergrad NGOpt (REAL_VARIANTS)
 
 Output folder: --results-dir (default results_v3/). results/ holds the v2 runs published on
 Zenodo v2.1.0 and is frozen (results/FROZEN.md), so the runner can no longer write there.
@@ -56,6 +68,22 @@ PLANS = {
              "splits": "stratified,random,elite"},
     "core": {"seeds": [42, 43, 44], "datasets": ["covertype", "higgs", "adult", "airlines", "poker_hand",
                                                   "miniboone", "jannis"], "splits": "stratified,random,elite"},
+    # Phase 6.3 real case study, seed 42, 10,000 search rows, 500 evaluations (as v2).
+    # before: Poker Hand and HIGGS have no v2 run, so they get the v2-equivalent main comparison
+    # (EvoSynth with the default settings, which are unchanged since v2, and the baselines).
+    "v3-real-before": {"seeds": [42], "datasets": ["poker_hand", "higgs"], "parts": ["main"]},
+    # after: the new variants on all four datasets (raw-best refit and inference cost are recorded in
+    # every search's result.json). The new EvoSynth default joins REAL_VARIANTS once the main
+    # surrogate study has chosen it.
+    "v3-real-after": {"seeds": [42], "datasets": ["covertype", "adult", "poker_hand", "higgs"],
+                      "parts": ["variants", "ngopt"]},
+}
+
+# EvoSynth variants of the real case study: run-folder name -> --set overrides
+REAL_VARIANTS = {
+    "cost": ["bandit.reward=composite_per_cost"],          # the new EvoSynth default (user, 2026-11-30)
+    "shared": ["engine.population_mode=shared"],
+    "nofe": ['search_space.tabular.fe_strategies=["none"]'],
 }
 
 
@@ -67,12 +95,36 @@ BENCH_VARIANTS = {
     "rank": ["composite.normalisation=rank"],
     "cost": ["bandit.reward=composite_per_cost"],
 }
+# Ablations (to-do plan 6.2, N8). Composite weights: one weight x1.5 or x0.5, the other four rescaled
+# proportionally so the five still sum to 1.
+WEIGHTS = {"fitness": 0.30, "speed": 0.25, "efficiency": 0.15, "diversity": 0.15, "trend": 0.15}
+
+
+def _weight_variant(name, factor):
+    new = WEIGHTS[name] * factor
+    rest = (1.0 - new) / (1.0 - WEIGHTS[name])
+    return [f"composite.{k}={(new if k == name else v * rest):.6f}" for k, v in WEIGHTS.items()]
+
+
+ABLATION_VARIANTS = {
+    **{f"w_{k}_{tag}": _weight_variant(k, f) for k in WEIGHTS for tag, f in (("up", 1.5), ("down", 0.5))},
+    **{f"c_{c}": [f"bandit.c={c}"] for c in ("0.03", "0.3", "1.0")},
+    **{f"swap_{m}": [f"safeguards.swap_margin={m}"] for m in ("0.05", "0.20")},
+    **{f"tier_{t}": [f"engine.tier_split={t}"] for t in ("random", "elite")},
+    **{f"sel_{x}": [f"selection.strategy={x}"] for x in ("raw", "confirm_in_budget")},
+}
+BENCH_VARIANTS.update(ABLATION_VARIANTS)
+BENCH_VARIANTS["cost_tier_random"] = BENCH_VARIANTS["cost"] + ["engine.tier_split=random"]
+
 BENCH_BASELINES = ["ga", "pso", "de", "cmaes", "ng_ngopt", "ng_de", "ng_pso", "ng_cma", "random", "optuna_tpe"]
 # Extra runs of baseline methods under a variant: name -> (methods, overrides). ng_array: the Nevergrad
 # baselines on the plain [0,1]^d array (the default is the typed parametrization; neither is uniformly
 # better in the pilot check, so both run and the paper reports each method's better one).
 BENCH_EXTRAS = {
     "ng_array": (["ng_ngopt", "ng_de", "ng_pso", "ng_cma"], ["optimizers.nevergrad.parametrization=array"]),
+    "random_default": (["random"], []),
+    "random_sel_raw": (["random"], ["selection.strategy=raw"]),
+    "random_sel_confirm_in_budget": (["random"], ["selection.strategy=confirm_in_budget"]),
 }
 ALL_TASKS = ["super_14", "super_300", "super_375", "super_1475", "super_1501", "super_40975",
              "xgboost_1480", "xgboost_40978", "xgboost_40982", "ranger_31", "ranger_334", "ranger_41027"]
@@ -83,14 +135,27 @@ BENCH_PLANS = {
     # Phase 6 main surrogate study: every task in [benchmarks.tasks], 5 seeds
     "v3-main": {"tasks": ALL_TASKS, "seeds": [0, 1, 2, 3, 4], "variants": ["default", "shared", "rank", "cost"],
                 "extras": ["ng_array"]},
+    # Confirmation of the one ablation finding picked out after looking (random tier split, 9/0/3 on
+    # seeds 0-2), on FRESH seeds 5-9, fixed before running (plans/paper-notes.md, "Confirmation run").
+    "v3-confirm": {"tasks": ALL_TASKS, "seeds": [5, 6, 7, 8, 9],
+                   "variants": ["default", "tier_random", "cost", "cost_tier_random"], "baselines": False},
+    # Phase 6.2 ablations, run into their own folder (--results-dir results_v3/ablation) so they do not
+    # enter the main ranking: EvoSynth with one setting changed, paired with the default EvoSynth and
+    # Random Search runs (identical to v3-main's seeds 0-2). Islands vs shared and our EAs vs Nevergrad
+    # come from v3-main.
+    "v3-ablation": {"tasks": ALL_TASKS, "seeds": [0, 1, 2], "variants": ["default", *ABLATION_VARIANTS],
+                    "extras": ["random_default", "random_sel_raw", "random_sel_confirm_in_budget"],
+                    "baselines": False},
 }
 
 
 def bench_jobs(plan, root):
     p = BENCH_PLANS[plan]
     common = ["--tasks", ",".join(p["tasks"]), "--seeds", ",".join(map(str, p["seeds"])), "--results-dir", str(root)]
-    out = [(f"bench baselines ({len(BENCH_BASELINES)} methods)", None,
-            ["bench", "--methods", ",".join(BENCH_BASELINES)] + common)]
+    out = []
+    if p.get("baselines", True):
+        out.append((f"bench baselines ({len(BENCH_BASELINES)} methods)", None,
+                    ["bench", "--methods", ",".join(BENCH_BASELINES)] + common))
     for v in p["variants"]:
         sets = [x for o in BENCH_VARIANTS[v] for x in ("--set", o)]
         out.append((f"bench evosynth [{v}]", None,
@@ -98,9 +163,10 @@ def bench_jobs(plan, root):
     for name in p.get("extras", []):
         methods, overrides = BENCH_EXTRAS[name]
         sets = [x for o in overrides for x in ("--set", o)]
-        variant = name.split("_", 1)[1]
+        variant = name.split("_", 1)[1]                  # ng_array -> array, random_sel_raw -> sel_raw
+        vflag = [] if variant == "default" else ["--variant", variant]
         out.append((f"bench {','.join(methods)} [{variant}]", None,
-                    ["bench", "--methods", ",".join(methods), "--variant", variant] + sets + common))
+                    ["bench", "--methods", ",".join(methods)] + vflag + sets + common))
     return out
 
 
@@ -116,11 +182,22 @@ def _evosynth_seconds(dataset, seed, root):
 def jobs(plan, root=RESULTS_V3_DIR):
     """(label, (experiment, dataset, variant, seed), args) for every job of a plan, writing under root."""
     p = PLANS[plan]
+    parts = p.get("parts", ["main", "ablation", "speedup", "nas"])
     out = []
     for seed in p["seeds"]:
         s = ["--seed", str(seed)]
         for ds in p["datasets"]:
             sub = ["--dataset", ds, "--subsample", str(SUBSAMPLE)]
+            if "variants" in parts:
+                for v, overrides in REAL_VARIANTS.items():
+                    sets = [x for o in overrides for x in ("--set", o)]
+                    out.append((f"EvoSynth [{v}] {ds} s{seed}", ("search", ds, v, seed),
+                                ["run", "--full", "--variant", v] + sub + s + sets))
+            if "ngopt" in parts:
+                out.append((f"Nevergrad NGOpt {ds} s{seed}", ("baselines", ds, "ng_ngopt", seed),
+                            ["baselines", "--test", "ngopt", "--trials", str(BUDGET)] + sub + s))
+            if "main" not in parts:
+                continue
             out.append((f"EvoSynth search {ds} s{seed}", ("search", ds, "search_full", seed),
                         ["run", "--full"] + sub + s))
             out.append((f"Random Search {ds} s{seed}", ("baselines", ds, "random_search", seed),
@@ -132,6 +209,8 @@ def jobs(plan, root=RESULTS_V3_DIR):
             out.append((f"FLAML {ds} s{seed}", ("baselines", ds, "flaml", seed),
                         lambda ds=ds, seed=seed, s=s: ["baselines", "--test", "flaml", "--dataset", ds, "--time-budget",
                                                        str(_evosynth_seconds(ds, seed, root) or 600)] + s))
+        if "ablation" not in parts:
+            continue
         out.append((f"Ablation CVGS-500 covertype s{seed}", ("ablation", "covertype", "CVGS-500", seed),
                     ["ablation", "--setup", "CVGS-500", "--dataset", "covertype", "--subsample", str(SUBSAMPLE),
                      "--max-workers", str(WORKERS), "--splits", p["splits"]] + s))
