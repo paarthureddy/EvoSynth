@@ -59,3 +59,14 @@ Executes the full optimization lifecycle:
 6. Returns the best `Individual` found.
 
 After `run()`, `optimizer.evaluated` holds every evaluated individual (used by confirm-before-select), `optimizer.scoring_history` every scoring call with each island's metrics, composite and UCB score, and `optimizer.decisions` every promotion, SWAP, rollback, injection and elite exchange.
+
+## Choosing the controller: `make_controller`
+
+```python
+from evosynth.engine.shared import make_controller
+
+opt = make_controller(search_space, evaluator, budget=500, pop_size=40)
+best = opt.run()
+```
+
+`make_controller` returns `SharedPopulationController` when `[engine] population_mode = "shared"`, and `DynamicOptimizer` (the island mode) otherwise. Both take the same arguments, use the same evaluator interface and budget, and record `evaluated`, `scoring_history` and `decisions`, so every command works with either. The shared controller also records `shares_history` (every generation's shares, survival rates and scores).

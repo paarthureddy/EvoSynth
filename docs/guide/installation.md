@@ -70,3 +70,17 @@ evosynth settings check      # validates the settings/ folder
 evosynth datasets list       # registered datasets
 evosynth run                 # quick search + refit (preset search_demo)
 ```
+
+## Benchmark environment (surrogate benchmark and Nevergrad baselines)
+
+The surrogate benchmark and the Nevergrad baselines need YAHPO Gym, ONNX Runtime and Nevergrad. `yahpo-gym` pins old versions of numpy and ConfigSpace, so they go into a second environment that reuses the main installation and adds them without their dependency pins:
+
+```bash
+py -3.14 -m venv --system-site-packages .venv
+.venv\Scripts\python -m pip install nevergrad==1.0.12 onnxruntime==1.32.0
+.venv\Scripts\python -m pip install --no-deps yahpo-gym==1.0.2
+git clone --filter=blob:none --sparse https://github.com/slds-lmu/yahpo_data.git .data/yahpo
+git -C .data/yahpo sparse-checkout set rbv2_super rbv2_xgboost rbv2_ranger
+```
+
+Then run benchmark commands with that environment, e.g. `.venv\Scripts\python -m evosynth bench --tasks super_14 --methods evosynth,de --seeds 0`. See [Commands](./commands.md).

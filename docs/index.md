@@ -3,8 +3,8 @@ layout: home
 
 hero:
   name: "EvoSynth"
-  text: "Dynamic Multi-Armed Bandit Meta-Optimizer"
-  tagline: "Automated Model Selection and Hyperparameter Tuning using Competitive Evolutionary Swarms"
+  text: "Online Selection Among Evolutionary Optimizers"
+  tagline: "As accurate as the best single optimizer, without knowing in advance which one it is, and with about a quarter less training compute"
   image:
     src: /logo.png
     alt: EvoSynth Logo
@@ -13,29 +13,29 @@ hero:
       text: Get Started
       link: /guide/introduction
     - theme: alt
-      text: Comparative Analysis
-      link: /research/comparative_analysis
+      text: Results
+      link: /guide/results
     - theme: alt
       text: GitHub
       link: https://github.com/paarthureddy/EvoSynth
 
 features:
   - icon: 🎯
-    title: Dynamic Multi-Armed Bandit (UCB1)
-    details: Intelligently allocates computational budget to the most effective search algorithm in real time, balancing exploration and exploitation.
+    title: UCB1 Bandit over Four Optimizers
+    details: GA, PSO, DE and CMA-ES search the same space; a UCB1 bandit moves the evaluation budget online to whichever is making progress.
   - icon: 🧬
-    title: Multi-Algorithm Metaheuristic Portfolio
-    details: Simultaneously deploys Genetic Algorithm, Particle Swarm Optimization, Differential Evolution, and CMA-ES in a tiered island architecture.
-  - icon: 🌐
-    title: Universal Latent Space Continuous Mapping
-    details: Projects mixed continuous, discrete, and categorical hyperparameters into an n-dimensional [0, 1] hypercube, enabling continuous velocity physics across all data types.
-  - icon: 🔀
-    title: Automated Model & Architecture Selection
-    details: Dynamically switches model families (XGBoost, LightGBM, Random Forest, ExtraTrees) and Neural Network architectures (PyTorch CNN) within the same search loop.
-  - icon: ⚡
-    title: High-Throughput Parallel Evaluations
-    details: Candidate configurations are evaluated in parallel threads, and boosted models stop early on a slice of the training data, so unpromising configurations cost less.
+    title: Islands or a Shared Population
+    details: The optimizers either compete on islands in two tiers, with promotion, swaps and rollback, or create offspring from one shared population, AMALGAM-style.
+  - icon: 💰
+    title: Cost-Aware Reward
+    details: An optional reward divides each optimizer's progress by its relative cost per evaluation, so cheaper progress ranks higher.
+  - icon: ✅
+    title: Confirm Before Select
+    details: The five best configurations are re-scored with 5-fold cross-validation before the final pick, guarding against overtuning on noisy scores.
   - icon: 📊
+    title: Measured, Not Claimed
+    details: 12 benchmark tasks × 5 seeds × 18 methods, per-task statistics, a pre-registered replication, and a real-data case study on four datasets.
+  - icon: 🔭
     title: Glass-Box Observability
-    details: Real-time telemetry via FastAPI Server-Sent Events (SSE) and an interactive React dashboard for live inspection of bandit decisions.
+    details: Every promotion, swap, rollback and share decision is logged and streamed live to a React dashboard.
 ---

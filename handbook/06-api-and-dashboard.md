@@ -150,8 +150,8 @@ The `composite` event is received but has no handler, so it is ignored. The init
 | Standalone | Comparative Analysis (`research/comparative_analysis.md`) |
 
 - **Local build:** `cd docs && npm install && npm run docs:dev`.
-- **Deployment:** the public site, `https://evosynth-2027.github.io/evosynth-docs/`, is built from a **separate repository**, `EVOSYNTH-2027/evosynth-docs` (cloned locally as `evosynth-docs/`, `base: "/evosynth-docs/"`); its `.github/workflows/deploy.yml` builds VitePress and deploys to GitHub Pages on every push. The `docs/` folder in this repository is the working copy of the same pages, and the two have drifted apart; changes have to be copied across.
-- **Content status:** the docs pages still describe v2 apart from the v3 architecture figure on the System Architecture page; bringing them to v3 is Phase 8.5.
+- **Deployment:** the public site, `https://evosynth-2027.github.io/evosynth-docs/`, is built from a **separate repository**, `EVOSYNTH-2027/evosynth-docs` (cloned locally as `evosynth-docs/`, `base: "/evosynth-docs/"`); its `.github/workflows/deploy.yml` builds VitePress and deploys to GitHub Pages on every push. The `docs/` folder in this repository is the **master copy** of the pages (decided in Phase 8.5, 1 December 2026): edit them there, then copy the page folders and `index.md` into `evosynth-docs/`, keeping the website's own `.vitepress/` config, `public/` folder and hero image (`/evo.png`). The website has no research page.
+- **Content status:** the pages describe v3 (Phase 8.5): introduction, results, architecture with the v3 figure, the cost-aware reward, rank normalisation, the shared-population mode, `make_controller`, the benchmark environment and every command.
 - **Long-form documents in `docs/research/`:**
   - `comparative_analysis.md` (published as the Comparative Analysis page);
   - `AutoML_Relevant_Papers.txt`.

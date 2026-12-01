@@ -44,6 +44,8 @@ EvoSynth System Architecture
 * **`CompositeScoringEngine`:** Scores every island on 5 min-max normalised metrics (see [Composite Scoring](../concepts/composite-scoring.md)):
   $$\text{Composite} = 0.30\,\text{Fitness} + 0.25\,\text{Speed} + 0.15\,\text{Efficiency} + 0.15\,\text{Diversity} + 0.15\,\text{Trend}$$
 * **`TierManager`:** Splits the initial population (40% to four Tier 1 islands, 60% to two reserve groups, stratified by fitness rank) and performs pairwise elite sharing between the two Tier 2 islands.
+* **`SharedPopulationController`** (`engine/shared.py`): the shared-population mode. One population is shared by all four optimizers; each generation they create offspring in shares set by the bandit, the best survive, and each optimizer's credit is the share of its offspring that survived ([Cooperative Co-evolution](../concepts/cooperative-coevolution.md)). `make_controller` returns it when `[engine] population_mode = "shared"`, and `DynamicOptimizer` otherwise.
+* **Reward options:** the bandit's reward is the composite, or with `[bandit] reward = "composite_per_cost"` the composite divided by the optimizer's relative cost per evaluation ([Meta-Optimizer](../concepts/meta-optimizer.md)); the composite's metrics are min-max or rank normalised.
 
 ---
 
@@ -53,6 +55,8 @@ All optimizers conform to a decoupled **Ask / Tell** interface:
 * `ask(n)`: Generates $n$ candidate latent vectors $\mathbf{z} \in [0, 1]^d$.
 * `tell(individuals)`: Ingests evaluated candidate solutions with their fitness scores to update internal populations, velocity vectors, or covariance matrices.
 * `inject(individuals)`: Replaces the worst members with already-evaluated individuals (random injection, elite sharing) and keeps the optimizer's internal state consistent.
+
+Nevergrad's NGOpt, DE, PSO and CMA (`optimizers/external.py`) follow the same shape, but they are **baselines** for comparison, not members of the portfolio.
 
 Each optimizer draws all randomness from its own seeded generator, so a run is reproducible from `run.seed`.
 
@@ -64,3 +68,4 @@ Each optimizer draws all randomness from its own seeded generator, so a run is r
 * **Asynchronous Parallelism:** Evaluates candidate configurations across multi-core workers via `concurrent.futures.ThreadPoolExecutor`.
 * **Early Stopping:** XGBoost and LightGBM stop after 10 rounds without improvement on a slice of the *training* fold; the scored fold is never used for early stopping.
 * **Fixed splits:** Every dataset's held-out test rows are split off first; the search cross-validates on search rows, and the selected configuration is refitted on train rows and scored once on the test rows.
+* **Surrogate benchmark** (`src/evosynth/benchmarks`): `BenchmarkProblem` stands in for the tabular evaluator with the same interface. It wraps a YAHPO Gym surrogate, adds noise calibrated on real data to give the search score, keeps the noise-free prediction as the test score, and reports the predicted training time as the cost of each evaluation.

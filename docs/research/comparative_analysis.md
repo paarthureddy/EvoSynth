@@ -4,6 +4,11 @@
   > **Target Audience:** Academic Review Panels, Machine Learning Engineers, and Researchers  
   > **Focus:** Theoretical Foundations, Architectural Trade-offs, Production Latency, and Empirical Benchmarks  
 
+
+  ::: tip The v3 positioning (read this first)
+  This page is the v2 comparison of EvoSynth as an AutoML system against AutoML tools and ensembling; its claims about other tools are qualitative arguments from that time. v3 positions EvoSynth as **online selection among evolutionary optimizers** for hyperparameter optimization and measures the comparison instead (see [Results](../guide/results.md)). Combining optimizers is not new: population-based algorithm portfolios (Peng et al. 2010) and AMALGAM (Vrugt & Robinson 2007) are the prior designs of EvoSynth's island and shared-population modes. Measured on 12 benchmark tasks with 5 seeds, EvoSynth is level in accuracy with the best single optimizer (DE) and with PSO, significantly more accurate than Optuna TPE, random search, GA alone and NGOpt, uses about a quarter less training compute than DE, and has no wall-clock advantage at equal parallelism.
+  :::
+
   ---
 
   ## Table of Contents

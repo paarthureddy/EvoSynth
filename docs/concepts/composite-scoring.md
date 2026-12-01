@@ -35,3 +35,9 @@ $$\text{composite}_i = 0.30\,F_i + 0.25\,S_i + 0.15\,E_i + 0.15\,D_i + 0.15\,T_i
 The weights live in `settings/engine.toml` (`[composite]`) and must sum to 1. Because the score is relative to the islands scored at the same moment, it compares algorithms against each other; it is not an absolute quality measure.
 
 The composite then enters the [UCB1 formula](./meta-optimizer.md#ucb1-formulation), which adds an exploration bonus for families that have used fewer evaluations.
+
+## Changes in v3
+
+* **Efficiency per unit of cost.** Efficiency is the improvement per unit of the evaluator's reported cost when it has one (on the surrogate benchmark: the predicted training seconds), otherwise per evaluation-second.
+* **Rank normalisation.** With `[composite] normalisation = "rank"`, each metric is replaced by its rank among the islands scored together, scaled to 0–1 (ties share their average rank), so one extreme value cannot squeeze the others together. On the benchmark it made no significant difference.
+* **Cost-aware reward.** The composite can be divided by each optimizer's relative cost per evaluation before the bandit uses it; see [Meta-Optimizer](./meta-optimizer.md).
