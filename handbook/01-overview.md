@@ -220,7 +220,7 @@ The full v3 results, with every table and how they were produced, are in [chapte
 | **Compute to reach a target score** | **Win.** EvoSynth reaches the target scores with 2.5–4× less training compute than DE. A cost-aware variant cuts total compute by 15–29%, for at most 0.3 points of accuracy. |
 | **Evaluations to reach a target score** | No win; mixed. |
 | **Cost of the final model** | Mixed: smaller and faster on Covertype, slower on Poker Hand, similar on Adult and HIGGS. |
-| **Wall-clock time** | Being measured fairly: in the earlier runs EvoSynth evaluated 8 candidates in parallel and the baselines one at a time, so a comparison with one evaluation thread for every method is in progress. |
+| **Wall-clock time** | No win. With one evaluation thread for every method, EvoSynth's search time is in the middle of the four tuners on real data; its shorter times in the earlier runs came from evaluating 8 candidates in parallel. |
 
 **In one sentence:** EvoSynth reaches the same accuracy as the best single optimizer with clearly less training compute, but it does not reach a higher accuracy, and it does not yet choose the best optimizer per task better than always using DE.
 

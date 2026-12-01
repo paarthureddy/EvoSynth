@@ -9,13 +9,14 @@
 | 3 | EvoSynth (search_full) | 92.96 | EvoSynth (shared) | 93.00 |
 | 4 | Optuna TPE | 92.95 | Random Search (carried over) | 92.98 |
 | 5 | Default LightGBM | 92.92 | EvoSynth (cost) | 92.96 |
-| 6 | Default XGBoost | 92.70 | EvoSynth (search_full) (carried over) | 92.96 |
-| 7 | Default RandomForest | 90.74 | Optuna TPE (carried over) | 92.95 |
-| 8 | Default ExtraTrees | 89.15 | Nevergrad NGOpt | 92.93 |
-| 9 |  |  | Default LightGBM (carried over) | 92.92 |
-| 10 |  |  | Default XGBoost (carried over) | 92.70 |
-| 11 |  |  | Default RandomForest (carried over) | 90.74 |
-| 12 |  |  | Default ExtraTrees (carried over) | 89.15 |
+| 6 | Default XGBoost | 92.70 | EvoSynth (cost_seq) | 92.96 |
+| 7 | Default RandomForest | 90.74 | EvoSynth (search_full) (carried over) | 92.96 |
+| 8 | Default ExtraTrees | 89.15 | Optuna TPE (carried over) | 92.95 |
+| 9 |  |  | Nevergrad NGOpt | 92.93 |
+| 10 |  |  | Default LightGBM (carried over) | 92.92 |
+| 11 |  |  | Default XGBoost (carried over) | 92.70 |
+| 12 |  |  | Default RandomForest (carried over) | 90.74 |
+| 13 |  |  | Default ExtraTrees (carried over) | 89.15 |
 
 ## covertype (accuracy)
 
@@ -27,12 +28,13 @@
 | 4 | FLAML | 92.53 | EvoSynth (shared) | 93.89 |
 | 5 | Default ExtraTrees | 89.77 | Random Search (carried over) | 93.89 |
 | 6 | Default RandomForest | 89.09 | Optuna TPE (carried over) | 93.87 |
-| 7 | Default XGBoost | 85.58 | EvoSynth (nofe) | 92.63 |
-| 8 | Default LightGBM | 84.69 | FLAML (carried over) | 92.53 |
-| 9 |  |  | Default ExtraTrees (carried over) | 89.77 |
-| 10 |  |  | Default RandomForest (carried over) | 89.09 |
-| 11 |  |  | Default XGBoost (carried over) | 85.58 |
-| 12 |  |  | Default LightGBM (carried over) | 84.69 |
+| 7 | Default XGBoost | 85.58 | EvoSynth (cost_seq) | 93.85 |
+| 8 | Default LightGBM | 84.69 | EvoSynth (nofe) | 92.63 |
+| 9 |  |  | FLAML (carried over) | 92.53 |
+| 10 |  |  | Default ExtraTrees (carried over) | 89.77 |
+| 11 |  |  | Default RandomForest (carried over) | 89.09 |
+| 12 |  |  | Default XGBoost (carried over) | 85.58 |
+| 13 |  |  | Default LightGBM (carried over) | 84.69 |
 
 ## higgs (roc_auc)
 
@@ -44,12 +46,13 @@
 | 4 |  |  | EvoSynth (search_full) | 79.92 |
 | 5 |  |  | EvoSynth (cost) | 79.77 |
 | 6 |  |  | Random Search | 79.72 |
-| 7 |  |  | Nevergrad NGOpt | 79.59 |
-| 8 |  |  | Default XGBoost | 79.50 |
-| 9 |  |  | Optuna TPE | 79.34 |
-| 10 |  |  | EvoSynth (shared) | 79.31 |
-| 11 |  |  | Default RandomForest | 78.98 |
-| 12 |  |  | Default ExtraTrees | 76.65 |
+| 7 |  |  | EvoSynth (cost_seq) | 79.66 |
+| 8 |  |  | Nevergrad NGOpt | 79.59 |
+| 9 |  |  | Default XGBoost | 79.50 |
+| 10 |  |  | Optuna TPE | 79.34 |
+| 11 |  |  | EvoSynth (shared) | 79.31 |
+| 12 |  |  | Default RandomForest | 78.98 |
+| 13 |  |  | Default ExtraTrees | 76.65 |
 
 ## poker_hand (accuracy)
 
@@ -60,10 +63,11 @@
 | 3 |  |  | Random Search | 99.30 |
 | 4 |  |  | Nevergrad NGOpt | 99.27 |
 | 5 |  |  | EvoSynth (shared) | 99.26 |
-| 6 |  |  | EvoSynth (search_full) | 99.22 |
-| 7 |  |  | FLAML | 94.96 |
-| 8 |  |  | Default XGBoost | 75.92 |
-| 9 |  |  | EvoSynth (nofe) | 69.25 |
-| 10 |  |  | Default RandomForest | 65.00 |
-| 11 |  |  | Default ExtraTrees | 60.83 |
-| 12 |  |  | Default LightGBM | 60.59 |
+| 6 |  |  | EvoSynth (cost_seq) | 99.22 |
+| 7 |  |  | EvoSynth (search_full) | 99.22 |
+| 8 |  |  | FLAML | 94.96 |
+| 9 |  |  | Default XGBoost | 75.92 |
+| 10 |  |  | EvoSynth (nofe) | 69.25 |
+| 11 |  |  | Default RandomForest | 65.00 |
+| 12 |  |  | Default ExtraTrees | 60.83 |
+| 13 |  |  | Default LightGBM | 60.59 |

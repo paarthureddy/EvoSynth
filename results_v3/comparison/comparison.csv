@@ -4,6 +4,7 @@ adult,Default LightGBM,roc_auc,92.9161,,-,,,0.451,,0.35,
 adult,Default RandomForest,roc_auc,90.742,,-,,,5.08,,84.34,
 adult,Default XGBoost,roc_auc,92.6955,,-,,,0.48,,0.32,
 adult,EvoSynth (cost),roc_auc,,92.9561,-,,176.1,,0.269,,0.4
+adult,EvoSynth (cost_seq),roc_auc,,92.9561,-,,383.1,,0.508,,0.4
 adult,EvoSynth (nofe),roc_auc,,93.0615,-,,116.5,,0.33,,2.21
 adult,EvoSynth (search_full),roc_auc,92.9561,,-,178.8,,0.26,,0.4,
 adult,EvoSynth (shared),roc_auc,,93.0015,-,,121.3,,0.269,,0.54
@@ -16,6 +17,7 @@ covertype,Default LightGBM,accuracy,84.69,,-,,,0.457,,2.4,
 covertype,Default RandomForest,accuracy,89.095,,-,,,4.924,,217.17,
 covertype,Default XGBoost,accuracy,85.585,,-,,,0.55,,1.96,
 covertype,EvoSynth (cost),accuracy,,93.895,-,,705.4,,12.831,,470.51
+covertype,EvoSynth (cost_seq),accuracy,,93.85,-,,2936.3,,23.175,,848.27
 covertype,EvoSynth (nofe),accuracy,,92.63,-,,422.8,,17.885,,870.55
 covertype,EvoSynth (search_full),accuracy,93.895,,-,729.1,,12.462,,470.51,
 covertype,EvoSynth (shared),accuracy,,93.895,-,,613.3,,9.57,,360.79
@@ -28,6 +30,7 @@ higgs,Default LightGBM,roc_auc,,80.1608,-,,,,0.42,,0.35
 higgs,Default RandomForest,roc_auc,,78.9846,-,,,,4.646,,135.92
 higgs,Default XGBoost,roc_auc,,79.5016,-,,,,0.279,,0.46
 higgs,EvoSynth (cost),roc_auc,,79.7702,-,,740.7,,0.521,,1.11
+higgs,EvoSynth (cost_seq),roc_auc,,79.663,-,,1999.4,,0.549,,1.96
 higgs,EvoSynth (nofe),roc_auc,,79.9341,-,,496.2,,0.46,,1.41
 higgs,EvoSynth (search_full),roc_auc,,79.9168,-,,770.4,,0.453,,1.1
 higgs,EvoSynth (shared),roc_auc,,79.314,-,,404.0,,0.445,,1.31
@@ -40,6 +43,7 @@ poker_hand,Default LightGBM,accuracy,,60.585,-,,,,0.479,,2.98
 poker_hand,Default RandomForest,accuracy,,65.005,-,,,,4.67,,512.76
 poker_hand,Default XGBoost,accuracy,,75.92,-,,,,0.621,,2.71
 poker_hand,EvoSynth (cost),accuracy,,99.315,-,,1010.9,,1.501,,4.01
+poker_hand,EvoSynth (cost_seq),accuracy,,99.225,-,,2183.3,,0.547,,3.56
 poker_hand,EvoSynth (nofe),accuracy,,69.245,-,,514.1,,0.486,,2.81
 poker_hand,EvoSynth (search_full),accuracy,,99.225,-,,1090.5,,1.773,,3.56
 poker_hand,EvoSynth (shared),accuracy,,99.26,-,,1145.3,,1.091,,4.07

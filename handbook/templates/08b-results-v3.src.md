@@ -21,7 +21,7 @@ Every number is generated from the `result.json` files under `results_v3/` (and,
 | **Compute to target** | Training seconds (YAHPO-predicted) summed over all evaluations until the target is reached; independent of parallel threads | **Win.** EvoSynth default needs 1,001 s (easy) and 2,555 s (hard) against DE's 4,167 s and 6,261 s: 2.5–4× less. Lowest of all methods on the easy target; on the hard target Nevergrad CMA (1,804 s) and Optuna (2,494 s) need less, but reach it in fewer runs (36 and 32 of 60, against EvoSynth's 48) | Table A2 |
 | **Total compute** | Training seconds summed over the whole 500-evaluation run | **Win, with a trade-off.** The cost-aware variant uses 15% less than the EvoSynth default and 20% less than DE at the same mean accuracy (seeds 0–4); on fresh seeds 5–9 it used 29% less but lost 0.32 points | Tables A2, C |
 | **Final model cost** | Prediction latency (ms per row, one thread) and pickled model size (MB) of the delivered model | **Mixed.** Smallest and fastest tuned model on Covertype; slower on Poker Hand; similar on Adult and HIGGS | Table B |
-| **Wall-clock time** | Seconds of search on real data | **Pending.** EvoSynth ran with 8 evaluation threads, the baselines with 1, so the raw times are not comparable. A 1-worker EvoSynth rerun is running (§ 5, step 13) | Table B |
+| **Wall-clock time** | Seconds of search on real data, with one evaluation thread for every method | **No win.** EvoSynth is never the fastest: 2nd of 4 tuners on three datasets and 3rd on Covertype. Over the four datasets its total is level with NGOpt, above Optuna and below Random Search. Its shorter times in the earlier runs came from evaluating 8 candidates in parallel | § 5, step 13 |
 
 **In one sentence:** EvoSynth reaches the same accuracy as the best single optimizer with clearly less training compute, but it does not reach a higher accuracy.
 
@@ -107,7 +107,7 @@ Rows are in the same order as Table A1. In bold: the lowest value of each column
 | Test | Held-out test score of the retrained selected configuration | %, ↑ |
 | CV | 2-fold cross-validation score of the selected configuration on the 10,000 search rows: the score the search optimised. FLAML and the untuned models do not have one | % |
 | Selected model | Model family chosen, plus the feature-engineering strategy if any (`interactions`: pairwise products of the top features) | — |
-| Search time | Real elapsed time of the search. **Not a fair comparison** while EvoSynth uses 8 evaluation threads and Random Search, Optuna and NGOpt use 1; FLAML was given a time budget equal to EvoSynth's search time | seconds, ↓ |
+| Search time | Real elapsed time of the search. EvoSynth's 8-thread rows are **not comparable** with Random Search, Optuna and NGOpt, which use 1 thread; compare the "EvoSynth cost-aware, 1 worker" row instead (§ 5, step 13). FLAML was given a time budget equal to EvoSynth's 8-thread search time | seconds, ↓ |
 | Threads | Candidates evaluated at the same time during the search | count |
 | ms / row | Single-row prediction latency of the final model, on one thread | milliseconds, ↓ |
 | MB | Size of the pickled final model | megabytes, ↓ |
@@ -262,16 +262,23 @@ Each row compares one change against the same method's own default, paired on th
 - `evosynth summary --results-dir results_v3` builds all tables and figures in `results_v3/summary/` (the data behind Tables A1–A3 and B).
 - `evosynth compare` builds `results_v3/comparison/`, which places v2 and v3 side by side.
 
-### Step 13 — Fair wall-clock timing (running)
-- EvoSynth's raw search times on real data are 2–4× shorter than the baselines', but EvoSynth evaluated 8 candidates at a time and the baselines one.
-- To measure time fairly, EvoSynth (cost-aware) is being rerun on all four datasets with **one evaluation thread** (`run.max_workers=1`). It started on 1 December 2026, 17:54, and takes about 4–5 hours.
-- Its rows will appear in Table B as "EvoSynth cost-aware, 1 worker" and should select the same model as the 8-thread run. This section will be updated with the result.
+### Step 13 — Fair wall-clock timing
+- EvoSynth's raw search times on real data looked 2–4× shorter than the baselines', but EvoSynth evaluated 8 candidates at a time and the baselines one.
+- So EvoSynth (cost-aware) was rerun on all four datasets with **one evaluation thread** (`run.max_workers=1`), like Random Search, Optuna and NGOpt (1 December 2026, 17:54–20:02). Its rows are also in Table B.
+- Search time and held-out test score, one evaluation thread each; the fastest per dataset in bold:
+
+<!-- TABLE T -->
+
+- **There is no time win.** With equal parallelism EvoSynth is never the fastest tuner. Its total over the four datasets is about the same as NGOpt's, about 11% more than Optuna's and about 12% less than Random Search's.
+- **Search time depends heavily on which models a search tries.** Forests with interaction features, as on Covertype, are slow to train whatever the search method.
+- **The 1-worker runs chose a different model on three of the four datasets** (Covertype, Poker Hand and HIGGS; the test scores differ by 0.05–0.11 points). The cause is the cost-aware reward: it divides by the *measured* evaluation time, which changes with the number of threads. The bandit's decisions, and with them the search path, therefore depend on the machine. The default reward's efficiency term also uses measured time. A cost signal that does not depend on the machine, such as a predicted training cost (as in the benchmark), would make runs reproducible across machines.
 
 ---
 
 ## 6. Limitations
 
-- **Real-data wall time** is not comparable until the 1-worker rerun finishes (step 13).
+- **Wall-clock time** was compared with one evaluation thread per method (step 13). EvoSynth's parallel evaluation is an engineering speed-up that other tuners can also use, so it is not counted as a win.
+- **Rewards that use measured time make runs machine-dependent.** With the cost-aware reward, the same seed followed a different search path with 1 and 8 threads (step 13).
 - **The real case study uses one seed.** Differences between tuners under about 0.2 points are within run-to-run variation.
 - **The benchmark is a surrogate.** Scores and costs are YAHPO model predictions of real training runs, plus calibrated noise. Compute is predicted training time, not measured time.
 - **EvoSynth does not beat its best member.** Its gap closed is negative, and against the per-task best isolated optimizer it rarely wins (Table A1, last column). Its advantage is reaching the same level with less compute, not reaching a higher level.
@@ -303,7 +310,7 @@ Every runner job is skipped if its `manifest.json` already says `completed`, so 
 
 <details><summary>Answer</summary>
 
-Compute to target sums the training cost of every evaluation, so it does not depend on how many evaluations run in parallel; on it, EvoSynth needs 2.5–4× less than DE. Wall time on real data is shorter for EvoSynth mainly because it evaluates 8 candidates in parallel and the baselines one, so it is not a fair comparison until the 1-worker rerun.
+Compute to target sums the training cost of every evaluation, so it does not depend on how many evaluations run in parallel; on it, EvoSynth needs 2.5–4× less than DE. Wall time on real data looked shorter for EvoSynth only because it evaluated 8 candidates in parallel and the baselines one. With one evaluation thread for every method, EvoSynth's wall time is in the middle of the four tuners, so there is no time win.
 </details>
 
 **2.** Why does the benchmark add noise to the surrogate's prediction?

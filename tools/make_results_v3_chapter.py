@@ -234,6 +234,38 @@ for r in rows:
                + " | ".join(cells) + f" | {NAMES[best_m][0]}<br>{float(r[best_m + '_mean']):.2f} |")
 TABLES += "\n".join(out) + "\n"
 
+# ------------------------------------------------------------------ fair wall-clock timing (one evaluation thread each)
+TIMED = [("cost_seq", "EvoSynth cost-aware, 1 worker"), ("optuna_tpe", "Optuna TPE"),
+         ("random_search", "Random Search"), ("ng_ngopt", "Nevergrad NGOpt")]
+out = ["<!-- TABLE T -->",
+       "| Dataset | " + " | ".join(f"{label}: time (s) / test (%)" for _, label in TIMED) + " | EvoSynth's place (of 4) ↓ |",
+       "| --- | " + " | ".join("---:" for _ in TIMED) + " | :---: |"]
+totals = {m: 0.0 for m, _ in TIMED}
+places = []
+for ds, metric, label in DS:
+    vals = {}
+    for m, _ in TIMED:
+        d, _root = load(ds, m)
+        if d is None or not d.get("search_seconds"):
+            break
+        t = d["refit"]["test_score"] if "refit" in d else d["test_score"]
+        vals[m] = (float(d["search_seconds"]), t)
+    if len(vals) < len(TIMED):
+        continue                                   # the 1-worker run is not there yet
+    order = sorted(vals, key=lambda m: vals[m][0])
+    place = order.index("cost_seq") + 1
+    places.append(place)
+    for m in vals:
+        totals[m] += vals[m][0]
+    out.append(f"| {label} ({metric}) | " + " | ".join(
+        bold(f"{vals[m][0]:,.0f}", m == order[0]) + f" / {vals[m][1]:.2f}" for m, _ in TIMED) + f" | {place} |")
+if places:
+    best_total = min(totals.values())
+    out.append("| **All four datasets** | " + " | ".join(
+        bold(f"{totals[m]:,.0f}", totals[m] == best_total) for m, _ in TIMED)
+        + f" | mean {sum(places) / len(places):.2f} |")
+TABLES += "\n".join(out) + "\n"
+
 # ------------------------------------------------------------------ fill the chapter template
 blocks = dict(re.findall(r"<!-- (TABLE \w+) -->\n(.*?)(?=<!-- TABLE|\Z)", TABLES, re.S))
 chapter = open(TEMPLATE, encoding="utf-8").read()
