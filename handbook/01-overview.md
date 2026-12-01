@@ -217,12 +217,13 @@ The full v3 results, with every table and how they were produced, are in [chapte
 | Measure | Result |
 |---|---|
 | **Accuracy** | **Tie with the best.** On 12 benchmark tasks EvoSynth is statistically level with the best single optimizer (DE) and significantly better than Optuna TPE, Random Search, GA alone and Nevergrad's NGOpt. On four real datasets it is within 0.12 points of the best other tuner. |
-| **Compute to reach a target score** | **Win.** EvoSynth reaches the target scores with 2.5–4× less training compute than DE. A cost-aware variant cuts total compute by 15–29%, for at most 0.3 points of accuracy. |
+| **Total compute** | **Win against the best single optimizer.** With a cost-aware reward, EvoSynth reaches the same accuracy as DE with about a quarter less training compute over the whole search, compared task by task; this held on a second, fresh set of seeds. Against PSO alone there is no consistent difference. |
+| **Compute to reach a target score** | No significant win once compared task by task. |
 | **Evaluations to reach a target score** | No win; mixed. |
 | **Cost of the final model** | Mixed: smaller and faster on Covertype, slower on Poker Hand, similar on Adult and HIGGS. |
 | **Wall-clock time** | No win. With one evaluation thread for every method, EvoSynth's search time is in the middle of the four tuners on real data; its shorter times in the earlier runs came from evaluating 8 candidates in parallel. |
 
-**In one sentence:** EvoSynth reaches the same accuracy as the best single optimizer with clearly less training compute, but it does not reach a higher accuracy, and it does not yet choose the best optimizer per task better than always using DE.
+**In one sentence:** EvoSynth reaches the same accuracy as the best single optimizer (DE) with about a quarter less training compute, but it does not reach a higher accuracy, and it does not yet choose the best optimizer per task better than always using DE.
 
 ---
 
@@ -230,7 +231,7 @@ The full v3 results, with every table and how they were produced, are in [chapte
 
 1. **Escape from premature convergence.** On Covertype, GA was promoted to Tier 2 but stalled. PSO, still in Tier 1, overtook it on UCB score (0.720 vs 0.547), and a live swap promoted PSO, which then found the winning configuration ([08](08-results.md) § 5).
 2. **Dataset-agnostic feature engineering.** With no column names, generic row statistics and pairwise interactions lift Covertype test accuracy into the 93–94% range and are essential on Poker Hand (99.3% with them, 69.3% without).
-3. **Efficiency.** The accuracy of the strongest tuners from a single model, with less search compute than the best single optimizer ([08b](08b-results-v3.md)).
+3. **Efficiency.** The accuracy of the best single optimizer (DE), with about a quarter less search compute, on two independent sets of seeds ([08b](08b-results-v3.md), Table A4).
 4. **Throughput.** Parallel evaluation gives a measured 6.1× speed-up on 12 threads ([08](08-results.md) § 6). This is an engineering gain that other tuners can also use, not a property of the search method.
 5. **Cross-domain.** The same engine performs CNN architecture search, on Fashion-MNIST (28×28 images, 10 classes).
 
@@ -341,4 +342,4 @@ An interactive [walkthrough of one run](run-walkthrough.html) shows the 20 steps
 <details><summary>Answer</summary>v1 is the system presented at the 19 November panel review; v2 is the corrected system and its first full run; v3 adds the improvements agreed on 30 November and a much larger evaluation. v1's numbers came from one unseeded run with optimizer bugs, possible test/search overlap and unequal retraining of the baselines.</details>
 
 **8.** What is EvoSynth's main measured advantage in v3, and what is it not?
-<details><summary>Answer</summary>It reaches the same accuracy as the best single optimizer with 2.5–4× less training compute. It is not a higher accuracy.</details>
+<details><summary>Answer</summary>With a cost-aware reward, it reaches the same accuracy as the best single optimizer (DE) with about a quarter less training compute, compared task by task and confirmed on fresh seeds. It is not a higher accuracy, and it is not faster to a target.</details>

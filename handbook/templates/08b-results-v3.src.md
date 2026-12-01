@@ -18,12 +18,14 @@ Every number is generated from the `result.json` files under `results_v3/` (and,
 |---|---|---|---|
 | **Accuracy** | Test accuracy (%) of the configuration each method finally selects; ranks over 12 tasks; held-out test score (%) on real data | **Tie with the best.** Statistically level with DE and PSO alone (Holm p ≥ 0.24); significantly better than Optuna TPE, Random Search, GA and NGOpt (Holm p 0.017–0.038) | Tables A1, A3, B |
 | **Evaluations to target** | Number of evaluations until the incumbent reaches the target score | **No win.** Mixed: the shared variant needs fewer than DE for the hard target (163 vs 240), but PSO and Optuna need fewer than any EvoSynth variant | Table A2 |
-| **Compute to target** | Training seconds (YAHPO-predicted) summed over all evaluations until the target is reached; independent of parallel threads | **Win.** EvoSynth default needs 1,001 s (easy) and 2,555 s (hard) against DE's 4,167 s and 6,261 s: 2.5–4× less. Lowest of all methods on the easy target; on the hard target Nevergrad CMA (1,804 s) and Optuna (2,494 s) need less, but reach it in fewer runs (36 and 32 of 60, against EvoSynth's 48) | Table A2 |
-| **Total compute** | Training seconds summed over the whole 500-evaluation run | **Win, with a trade-off.** The cost-aware variant uses 15% less than the EvoSynth default and 20% less than DE at the same mean accuracy (seeds 0–4); on fresh seeds 5–9 it used 29% less but lost 0.32 points | Tables A2, C |
+| **Compute to target** | Expected running time (ERT): training seconds (YAHPO-predicted) spent per run that reaches the target, compared task by task; independent of parallel threads | **No significant win.** Per task, EvoSynth needs 0.68–0.83× DE's compute to the easy target and 0.87–0.98× to the hard one, but no difference is significant, and PSO alone needs about the same | Table A4 |
+| **Total compute** | Training seconds summed over the whole 500-evaluation run, compared task by task | **Win against DE, the best single optimizer.** The cost-aware variant uses 0.77× DE's compute at the same score (seeds 0–4: less on 11 of 12 tasks, p = 0.002; score −0.01 points, p = 0.62), **replicated on fresh seeds 5–9** (0.73×, 10 of 12 tasks, p = 0.034; score −0.06 points, p = 0.11). No consistent difference against PSO alone | Table A4 |
 | **Final model cost** | Prediction latency (ms per row, one thread) and pickled model size (MB) of the delivered model | **Mixed.** Smallest and fastest tuned model on Covertype; slower on Poker Hand; similar on Adult and HIGGS | Table B |
 | **Wall-clock time** | Seconds of search on real data, with one evaluation thread for every method | **No win.** EvoSynth is never the fastest: 2nd of 4 tuners on three datasets and 3rd on Covertype. Over the four datasets its total is level with NGOpt, above Optuna and below Random Search. Its shorter times in the earlier runs came from evaluating 8 candidates in parallel | § 5, step 13 |
 
-**In one sentence:** EvoSynth reaches the same accuracy as the best single optimizer with clearly less training compute, but it does not reach a higher accuracy.
+**In one sentence:** cost-aware EvoSynth reaches the same accuracy as DE, the best single optimizer on average, with about a quarter less total training compute, and this held on fresh seeds; it does not reach a higher accuracy, is not faster to a target, and is not cheaper than PSO alone.
+
+> **Correction (1 December 2026, evening).** The first version of this chapter claimed "2.5–4× less compute to target than DE" and a "15–29%" saving for the cost-aware variant. Both came from figures pooled over all 12 tasks, which a few tasks with expensive models dominate; the medians also left out runs that never reached the target. Compared task by task (Table A4), those claims do not hold. The claims in this version are per task.
 
 ---
 
@@ -63,6 +65,8 @@ Every number is generated from the `result.json` files under `results_v3/` (and,
 
 Rows are in the same order as Table A1. In bold: the lowest value of each column among methods that reached that target in at least 30 of 60 runs. A method that rarely reaches the target can show a low median only because it reached it on easy tasks.
 
+> **Descriptive only.** The medians and totals in Table A2 pool all 12 tasks, whose compute differs by orders of magnitude, so a few expensive tasks dominate them. Methods are compared task by task in Table A4.
+
 <!-- TABLE AS -->
 
 **Statistical tests over all 18 methods.**
@@ -73,6 +77,27 @@ Rows are in the same order as Table A1. In bold: the lowest value of each column
 **Gap closed.**
 - Of the four isolated optimizers, DE is the single best (mean normalised score 0.906). Picking the best of the four per task, which needs an oracle, would give 0.980.
 - Every EvoSynth variant scores below DE on this measure, so its gap closed is negative: from −0.28 for cost-aware to −0.74 for the default. EvoSynth does **not** yet pick the right optimizer per task better than simply always using DE.
+
+### Table A4 — Compute and score compared task by task
+
+Each row compares one EvoSynth variant with one other method over the 12 tasks, on the main seeds (0–4) and on the fresh seeds (5–9), where only DE, PSO and EvoSynth ran.
+
+| Column | Meaning | Unit and direction |
+|---|---|---|
+| Total compute: ratio | Per task, EvoSynth's mean total compute per run ÷ the other method's; the geometric mean over the 12 tasks. In bold if p < 0.05 | ratio, ↓ (below 1 = EvoSynth uses less) |
+| Tasks less / more | Tasks on which EvoSynth used less / more total compute | count |
+| p, p (Holm) | Wilcoxon signed-rank test over the tasks on the log ratios; Holm-corrected over all the methods EvoSynth is compared with | probability |
+| ERT easy / hard: ratio | The same ratio for the expected running time to the easy and hard targets: compute spent by all seeds until the target, a run that never reaches it counting with its whole budget, divided by the number of seeds that reached it. On seeds 5–9 there is no Random Search run, so both targets are the median method's score | ratio, ↓ |
+| Score difference | Mean over tasks of EvoSynth's selected test score minus the other method's | points, ↑ |
+| Score W/T/L, p | EvoSynth's wins / ties / losses in score over the tasks (tie within 0.05 points); Wilcoxon over the tasks, not corrected | count; probability |
+
+<!-- TABLE K -->
+
+**What Table A4 shows.**
+- **Against DE, cost-aware EvoSynth uses about a quarter less total compute at the same score, on both seed sets.** On the fresh seeds this was tested with a decision rule written down before DE and PSO were run (step 9b). DE wins more tasks by small margins, so "same score" means no significant or practically relevant difference (under 0.2 points), not a tie on every task.
+- **Against PSO alone there is no consistent difference:** EvoSynth used less compute on seeds 0–4 and more on seeds 5–9.
+- **The saving comes mostly from the portfolio, not from the cost-aware reward.** The default EvoSynth also used 0.78× DE's compute on seeds 0–4, and the cost-aware reward saved compute against the default only on seeds 5–9.
+- **Reaching a target (ERT) is not significantly cheaper** for EvoSynth than for DE, PSO or Optuna TPE.
 
 ![Critical-difference diagram: methods joined by a bar are not significantly different](../results_v3/summary/bench_cd.png)
 
@@ -140,7 +165,8 @@ Each row compares one change against the same method's own default, paired on th
 - **W/T/L:** over the 12 tasks.
 - **Holm p:** Wilcoxon over the 12 tasks, Holm-corrected over all the changes of the same study.
 - **Overtuning change:** < 0 means less overtuning.
-- **Total compute change:** in %.
+- **Total compute, pooled:** change of the total compute summed over all tasks, in %. A few expensive tasks dominate it.
+- **Total compute per task:** the geometric-mean ratio over the tasks (below 1 = the change saves compute), the tasks where it is cheaper / dearer, and the Wilcoxon p. Use this column, not the pooled one.
 
 <!-- TABLE C -->
 
@@ -207,6 +233,7 @@ Each row compares one change against the same method's own default, paired on th
   - Wilcoxon signed-rank tests with Holm correction;
   - win/tie/loss with a tie threshold of 0.05 points.
 - Easy and hard targets, evaluations and compute to target, overtuning, and gap closed (only reported when the oracle gap is at least 0.05). The definitions are in `results_v3/summary/bench_tests.md`.
+- Compute is compared task by task (added after the first version of this report, see step 9b): the expected running time (ERT) to each target and the total compute per run, as geometric-mean ratios with Wilcoxon tests over the tasks (`bench_compute.md`).
 
 ### Step 6 — Pilot study, then fixes
 - **The pilot:** 5 tasks × 3 seeds × 14 methods (`results_v3/pilot/`).
@@ -229,7 +256,15 @@ Each row compares one change against the same method's own default, paired on th
 - The one promising ablation (random tier split) was picked after looking at the data. It was therefore re-tested on **new seeds 5–9**, with the decision rule written down before running (`plans/paper-notes.md`).
 - **The rule:** two-sided Wilcoxon over the 12 tasks, α = 0.05; the change becomes the default only if it is significant and positive.
 - The cost-aware variant was re-tested alongside it: **240 runs** (`results_v3/confirm/`).
-- **Result:** the random tier split was rejected, and the cost-aware variant was confirmed as a compute–accuracy trade-off (last rows of Table C).
+- **Result:** the random tier split was rejected. Against the EvoSynth default, the cost-aware variant saved compute on these seeds (0.84× per task) but lost 0.32 points (not significant, p = 0.064) (Table C).
+
+### Step 9b — Compute claim checked task by task, and replicated on fresh seeds
+- Writing the paper's claims, the earlier compute figures turned out to be pooled over the tasks, so a few expensive tasks dominated them. Compared task by task, the "2.5–4× less compute to target" claim did not hold. `evosynth summary` now writes the per-task comparison (`bench_compute.md`, Table A4).
+- One claim remained on seeds 0–4: cost-aware EvoSynth uses less total compute than DE at the same score. Because it was found after looking at the data, it was re-tested on the fresh seeds 5–9, where EvoSynth had already run. DE and PSO alone were run there too (plan `v3-confirm-iso`, **120 runs**).
+- **The decision rule, written down before the run** (`plans/paper-notes.md`):
+  - compute: Wilcoxon over the 12 tasks on the log ratio of total compute, p < 0.05 and ratio below 1;
+  - score: no significant difference and a mean difference within ±0.2 points.
+- **Result:** both conditions met. Ratio 0.73 (less on 10 of 12 tasks, p = 0.034); score −0.06 points (p = 0.11).
 
 ### Step 10 — Real case study
 - The protocol is the same as v2 (chapter 08, § 1):
@@ -281,7 +316,9 @@ Each row compares one change against the same method's own default, paired on th
 - **Rewards that use measured time make runs machine-dependent.** With the cost-aware reward, the same seed followed a different search path with 1 and 8 threads (step 13).
 - **The real case study uses one seed.** Differences between tuners under about 0.2 points are within run-to-run variation.
 - **The benchmark is a surrogate.** Scores and costs are YAHPO model predictions of real training runs, plus calibrated noise. Compute is predicted training time, not measured time.
-- **EvoSynth does not beat its best member.** Its gap closed is negative, and against the per-task best isolated optimizer it rarely wins (Table A1, last column). Its advantage is reaching the same level with less compute, not reaching a higher level.
+- **EvoSynth does not beat its best member.** Its gap closed is negative, and against the per-task best isolated optimizer it rarely wins (Table A1, last column). Its advantage is reaching DE's level with less total compute, not reaching a higher level.
+- **The compute advantage is against DE only.** PSO alone, the second-best single optimizer, is not significantly different from EvoSynth in score or compute. Which single optimizer is best is only known after running them all; that is the case for a portfolio, but the evidence for it is modest.
+- **Twelve tasks give the tests little power.** Most per-task differences in compute to target are not significant; more tasks would be needed to settle them.
 
 ---
 
@@ -292,6 +329,7 @@ Each row compares one change against the same method's own default, paired on th
 .venv/Scripts/python tools/run_experiments.py v3-main      --results-dir results_v3
 .venv/Scripts/python tools/run_experiments.py v3-ablation  --results-dir results_v3/ablation
 .venv/Scripts/python tools/run_experiments.py v3-confirm   --results-dir results_v3/confirm
+.venv/Scripts/python tools/run_experiments.py v3-confirm-iso --results-dir results_v3/confirm
 # real case study (hours; the runner logs each job's time in results_v3/runner.log)
 .venv/Scripts/python tools/run_experiments.py v3-real-before --results-dir results_v3
 .venv/Scripts/python tools/run_experiments.py v3-real-after  --results-dir results_v3
@@ -310,7 +348,7 @@ Every runner job is skipped if its `manifest.json` already says `completed`, so 
 
 <details><summary>Answer</summary>
 
-Compute to target sums the training cost of every evaluation, so it does not depend on how many evaluations run in parallel; on it, EvoSynth needs 2.5–4× less than DE. Wall time on real data looked shorter for EvoSynth only because it evaluated 8 candidates in parallel and the baselines one. With one evaluation thread for every method, EvoSynth's wall time is in the middle of the four tuners, so there is no time win.
+Compute sums the training cost of every evaluation, so it does not depend on how many evaluations run in parallel; on it, cost-aware EvoSynth uses about a quarter less than DE at the same score, on two seed sets. Wall time on real data looked shorter for EvoSynth only because it evaluated 8 candidates in parallel and the baselines one. With one evaluation thread for every method, EvoSynth's wall time is in the middle of the four tuners, so there is no time win.
 </details>
 
 **2.** Why does the benchmark add noise to the surrogate's prediction?

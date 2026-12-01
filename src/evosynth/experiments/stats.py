@@ -15,6 +15,9 @@ comparison ("method" = run-folder name, e.g. evosynth, evosynth__rank, random). 
   bench_cd.png               critical-difference diagram
   bench_anytime.png / .csv   normalised incumbent test score vs evaluations (median and IQR over
                              task × seed)
+  bench_compute.md / .csv    compute compared per task: ERT to the easy and hard targets (compute and
+                             evaluations) and total compute per run, as the geometric-mean ratio of every
+                             EvoSynth variant to every other method, tasks better / worse, Wilcoxon p (Holm)
 
 Definitions
   normalised score   per task: (score − lo) / (hi − lo), lo / hi = the worst / best method's seed mean
@@ -24,7 +27,16 @@ Definitions
   evals / cost to target   first evaluation at which the incumbent's test score reaches the target,
                      and the summed evaluation cost (YAHPO: predicted training seconds) up to then;
                      medians over the runs that reach it; runs that never reach it are counted as
-                     "not reached" (the reached column)
+                     "not reached" (the reached column). These medians pool all tasks and leave out
+                     failed runs, so tasks with expensive models dominate them: descriptive only.
+                     Compare methods with the per-task ERT in bench_compute.md
+  ERT                expected running time (COCO's aRT), per task and method: (compute, or evaluations,
+                     spent by all seeds until the target, counting a run that never reaches it with
+                     its whole budget) / (number of seeds that reached it); infinite if none did
+  ratio (compute)    per task, EvoSynth variant ÷ other method (< 1 = EvoSynth needs less), aggregated
+                     as the geometric mean over the tasks where both are finite; better / worse count
+                     all tasks (a finite ERT beats an infinite one); p: Wilcoxon signed-rank on the
+                     log ratios, Holm-corrected per EvoSynth variant and measure
   confirm gain       mean over runs of (test score of the configuration the selection strategy picked −
                      test score of the raw best search score): > 0 means confirming helped
   gap closed         (EvoSynth − single best) / (virtual best − single best) on mean normalised scores,
@@ -349,10 +361,114 @@ def build_bench_stats(root, out):
     lines.append(__doc__[__doc__.index("Definitions"):])
     (out / "bench_tests.md").write_text("\n".join(lines), encoding="utf-8")
 
+    build_compute_table(runs, tasks, methods, targets, hard, refs, out)
     if any("__" in m for m in methods):
         build_ablation_table(runs, tasks, methods, hard, out)
     _cd_plot(out / "bench_cd.png", methods, avg_rank, cd)
     _anytime(out, runs, tasks, methods)
+    return len(rows)
+
+
+def ert(rs, target, unit="cost"):
+    """Expected running time of the runs rs to target: spent / successes (inf if no run reaches it)."""
+    spent, ok = 0.0, 0
+    for r in rs:
+        ev, c = _to_target(r, target)
+        if ev is None:
+            spent += r["total_cost"] if unit == "cost" else r.get("evals_used", r.get("budget", 0))
+        else:
+            spent += c if unit == "cost" else ev
+            ok += 1
+    return spent / ok if ok else float("inf")
+
+
+def compare_per_task(a, b):
+    """Per-task values a (EvoSynth variant) vs b (other method), lower = better, inf allowed.
+
+    Returns geometric-mean ratio a/b over tasks where both are finite, tasks better / worse, n finite,
+    and the two-sided Wilcoxon p on the log ratios (None if fewer than 5 finite pairs)."""
+    from scipy.stats import wilcoxon
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    fin = np.isfinite(a) & np.isfinite(b) & (a > 0) & (b > 0)
+    lr = np.log(a[fin] / b[fin])
+    better, worse = int((a < b).sum()), int((a > b).sum())
+    if len(lr) == 0:
+        return float("nan"), better, worse, 0, None
+    p = None
+    if len(lr) >= 5:
+        p = float(wilcoxon(lr).pvalue) if np.any(lr != 0) else 1.0
+    return float(np.exp(lr.mean())), better, worse, int(fin.sum()), p
+
+
+COMPUTE_MEASURES = (
+    ("total_cost", "Total compute per run (seed mean)"),
+    ("ert_cost_easy", "ERT in compute to the easy target"),
+    ("ert_cost_hard", "ERT in compute to the hard target"),
+    ("ert_evals_easy", "ERT in evaluations to the easy target"),
+    ("ert_evals_hard", "ERT in evaluations to the hard target"),
+)
+
+
+def build_compute_table(runs, tasks, methods, targets, hard, refs, out):
+    """bench_compute.md / .csv: compute of every EvoSynth variant against every other method, per task."""
+    def values(m, measure):
+        if measure == "total_cost":
+            return [float(np.mean([r["total_cost"] for r in runs[(t, m)]])) for t in tasks]
+        _, unit, level = measure.split("_")
+        tg = targets if level == "easy" else hard
+        return [ert(runs[(t, m)], tg[t], unit) for t in tasks]
+
+    vals = {(m, key): values(m, key) for m in methods for key, _ in COMPUTE_MEASURES}
+    rows = []
+    for key, _ in COMPUTE_MEASURES:
+        for e in refs:
+            block = []
+            for m in methods:
+                if m == e:
+                    continue
+                g, b, w, n, p = compare_per_task(vals[(e, key)], vals[(m, key)])
+                block.append({"measure": key, "evosynth": e, "against": m, "ratio_geomean": g,
+                              "better": b, "worse": w, "n_finite": n, "p": p})
+            idx = [i for i, r in enumerate(block) if r["p"] is not None]
+            for i, q in zip(idx, _holm(np.array([block[i]["p"] for i in idx])) if idx else []):
+                block[i]["p_holm"] = float(q)
+            rows += block
+
+    def fmt(x, nd=3):
+        return "-" if x is None or (isinstance(x, float) and not np.isfinite(x)) else f"{x:.{nd}f}"
+
+    header = ["measure", "evosynth", "against", "ratio_geomean", "better", "worse", "n_finite", "p", "p_holm"]
+    with open(out / "bench_compute.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(header)
+        for r in rows:
+            w.writerow([fmt(r.get(h), 4) if h in ("ratio_geomean", "p", "p_holm") else r.get(h, "")
+                        for h in header])
+    with open(out / "bench_compute.md", "w", encoding="utf-8") as f:
+        f.write(f"# Compute per task: EvoSynth against every method ({len(tasks)} tasks)\n\n"
+                "Generated by `evosynth summary`. Each cell: geometric-mean ratio EvoSynth variant ÷ method over "
+                "the tasks (< 1 = EvoSynth needs less), tasks where EvoSynth needs less / more, and the "
+                "Holm-corrected Wilcoxon p (bold if < 0.05). Definitions of ERT and the targets: "
+                "bench_tests.md.\n")
+        for key, title in COMPUTE_MEASURES:
+            f.write(f"\n## {title}\n\n")
+            reach = {m: sum(np.isfinite(v) for v in vals[(m, key)]) for m in methods}
+            f.write("| method | tasks reached | " + " | ".join(refs) + " |\n|"
+                    + "|".join(" --- " for _ in range(len(refs) + 2)) + "|\n")
+            for m in methods:
+                cells = []
+                for e in refs:
+                    r = next((x for x in rows if x["measure"] == key and x["evosynth"] == e and x["against"] == m),
+                             None)
+                    if r is None:
+                        cells.append("")
+                        continue
+                    ph = r.get("p_holm")
+                    pt = fmt(ph) if ph is not None else "-"
+                    if ph is not None and ph < 0.05:
+                        pt = f"**{pt}**"
+                    cells.append(f"{fmt(r['ratio_geomean'], 2)} ({r['better']}/{r['worse']}) p {pt}")
+                f.write(f"| {m} | {reach[m]}/{len(tasks)} | " + " | ".join(cells) + " |\n")
     return len(rows)
 
 
@@ -367,6 +483,11 @@ def build_ablation_table(runs, tasks, methods, hard, out):
 
     def seedmean(t, m, key):
         return float(np.mean([r[key] for r in runs[(t, m)]]))
+
+    def _cost_ratio_cell(m, base):
+        g, b, w, _, p = compare_per_task([seedmean(t, m, "total_cost") for t in tasks],
+                                         [seedmean(t, base, "total_cost") for t in tasks])
+        return f"{g:.3f} ({b}/{w}, p {p:.3f})" if p is not None else f"{g:.3f} ({b}/{w})"
 
     rows = []
     for m in methods:
@@ -396,6 +517,7 @@ def build_ablation_table(runs, tasks, methods, hard, out):
                      "delta_overtuning": round(float(np.mean([seedmean(t, m, "overtuning") - seedmean(t, base, "overtuning")
                                                               for t in tasks])), 4),
                      "delta_total_cost_pct": round(float(100 * (cost_m / cost_b - 1)), 1) if cost_b > 0 else "-",
+                     "cost_ratio_tasks": _cost_ratio_cell(m, base),
                      "evals_to_hard": f"{eh_m:.0f} ({n_m}) vs {eh_b:.0f} ({n_b})"})
     for base in {r["against"] for r in rows}:
         idx = [i for i, r in enumerate(rows) if r["against"] == base]
@@ -404,7 +526,7 @@ def build_ablation_table(runs, tasks, methods, hard, out):
             rows[i]["p"] = round(rows[i]["p"], 4)
     rows.sort(key=lambda r: (r["against"], -r["delta_test_mean"]))
     header = ["variant", "against", "delta_test_mean", "wtl", "p", "p_holm", "delta_overtuning",
-              "delta_total_cost_pct", "evals_to_hard"]
+              "delta_total_cost_pct", "cost_ratio_tasks", "evals_to_hard"]
     with open(out / "bench_ablation.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(header)
@@ -415,7 +537,9 @@ def build_ablation_table(runs, tasks, methods, hard, out):
                 "Paired per task on seed means. delta_test_mean: mean change of the selected test score in "
                 f"points (> 0 = the variant is better); W/T/L over tasks, tie within {TIE} points; p: Wilcoxon "
                 "over tasks, Holm-corrected over the variants of the same method; delta_overtuning: change of "
-                "mean overtuning (< 0 = less); delta_total_cost_pct: change of mean total evaluation cost; "
+                "mean overtuning (< 0 = less); delta_total_cost_pct: change of the total evaluation cost pooled over "
+                "tasks (dominated by the expensive tasks); cost_ratio_tasks: per-task geometric-mean ratio of total "
+                "cost, variant ÷ default (< 1 = cheaper), tasks cheaper / dearer, Wilcoxon p on the log ratios; "
                 "evals_to_hard: median evaluations to the hard target (runs reaching it) for variant vs default.\n\n")
         f.write("| " + " | ".join(header) + " |\n|" + "|".join(" --- " for _ in header) + "|\n")
         for r in rows:

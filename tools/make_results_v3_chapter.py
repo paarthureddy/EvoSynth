@@ -198,8 +198,8 @@ def meaning(v):
             "cost_tier_random": "cost-aware reward and random tier split together"}[v]
 
 
-out.append("| Study | Change | What the change does | Compared with | Accuracy change (points) | W/T/L (12 tasks) | Holm p | Overtuning change (points) | Total compute change (%) |")
-out.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+out.append("| Study | Change | What the change does | Compared with | Accuracy change (points) | W/T/L (12 tasks) | Holm p | Overtuning change (points) | Total compute, pooled (%) | Total compute per task: ratio (cheaper/dearer tasks, p) |")
+out.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
 for study, path in (("Confirmation (seeds 5–9)", "results_v3/confirm/summary/bench_ablation.csv"),
                     ("Ablation (seeds 0–2)", "results_v3/ablation/summary/bench_ablation.csv")):
     rs = sorted(csv.DictReader(open(path, encoding="utf-8")), key=lambda r: -float(r["delta_test_mean"]))
@@ -208,7 +208,8 @@ for study, path in (("Confirmation (seeds 5–9)", "results_v3/confirm/summary/b
         sig = float(r["p_holm"]) < 0.05
         out.append(" | ".join([f"| {study}", f"`{r['variant'].split('__', 1)[1]}`", meaning(r['variant'].split('__', 1)[1]), base,
                                f"{float(r['delta_test_mean']):+.2f}", r["wtl"], bold(f(r["p_holm"], 3), sig),
-                               f"{float(r['delta_overtuning']):+.3f}", f"{float(r['delta_total_cost_pct']):+.1f}"]) + " |")
+                               f"{float(r['delta_overtuning']):+.3f}", f"{float(r['delta_total_cost_pct']):+.1f}",
+                               r.get("cost_ratio_tasks", "")]) + " |")
 TABLES = "\n".join(out) + "\n"
 
 # ------------------------------------------------------------------ per-task table
@@ -264,6 +265,39 @@ if places:
     out.append("| **All four datasets** | " + " | ".join(
         bold(f"{totals[m]:,.0f}", totals[m] == best_total) for m, _ in TIMED)
         + f" | mean {sum(places) / len(places):.2f} |")
+TABLES += "\n".join(out) + "\n"
+
+# ------------------------------------------------------------------ compute and score per task (both seed sets)
+from scipy.stats import wilcoxon
+
+KVARIANTS = [("evosynth__cost", "EvoSynth cost-aware"), ("evosynth", "EvoSynth default")]
+KREFS = ["de", "pso", "cmaes", "ga", "optuna_tpe", "random", "ng_ngopt"]
+out = ["<!-- TABLE K -->",
+       "| EvoSynth variant | Seeds | Against | Total compute: ratio ↓ | Tasks less / more | p | p (Holm) "
+       "| ERT easy: ratio ↓ | ERT hard: ratio ↓ | Score difference (points) ↑ | Score W/T/L | p |",
+       "| --- | --- | --- | ---: | :---: | ---: | ---: | ---: | ---: | ---: | :---: | ---: |"]
+for var, vlabel in KVARIANTS:
+    for seeds, root in (("0–4", "results_v3/summary"), ("5–9", "results_v3/confirm/summary")):
+        comp = {(r["measure"], r["against"]): r for r in csv.DictReader(open(f"{root}/bench_compute.csv", encoding="utf-8"))
+                if r["evosynth"] == var}
+        pt = list(csv.DictReader(open(f"{root}/bench_per_task.csv", encoding="utf-8")))
+        for ref in KREFS + (["evosynth"] if var != "evosynth" else []):
+            if ("total_cost", ref) not in comp:
+                continue
+            tc, ee, eh = comp[("total_cost", ref)], comp[("ert_cost_easy", ref)], comp[("ert_cost_hard", ref)]
+            a = [float(r[var + "_mean"]) for r in pt]
+            b = [float(r[ref + "_mean"]) for r in pt]
+            d = [x - y for x, y in zip(a, b)]
+            ps = wilcoxon(a, b).pvalue if any(abs(x) > 0 for x in d) else 1.0
+            wtl = f"{sum(x > 0.05 for x in d)}/{sum(abs(x) <= 0.05 for x in d)}/{sum(x < -0.05 for x in d)}"
+            p_c = float(tc["p"]) if tc["p"] not in ("", "-") else None
+            out.append(" | ".join([
+                f"| {vlabel}", seeds, NAMES[ref][0] if ref in NAMES else ref,
+                bold(f"{float(tc['ratio_geomean']):.2f}", p_c is not None and p_c < 0.05),
+                f"{tc['better']} / {tc['worse']}", f(tc["p"], 3) if p_c is not None else "–",
+                f(tc["p_holm"], 3) if tc["p_holm"] not in ("", "-") else "–",
+                f(ee["ratio_geomean"]), f(eh["ratio_geomean"]),
+                f"{sum(d) / len(d):+.2f}", wtl, f(ps, 3)]) + " |")
 TABLES += "\n".join(out) + "\n"
 
 # ------------------------------------------------------------------ fill the chapter template
