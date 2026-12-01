@@ -45,6 +45,8 @@ Example `switch` payloads emitted by the code:
 {"action":"Elite Sharing","algo":"Tier 2 Only","details":"Swapped top individuals between T2 islands"}
 ```
 
+**Shared-population mode (v3).** `SharedPopulationController` has no tiers, so it emits no `step`, `tier_state` or `composite` events. It emits `progress` after every generation, `metric` when an optimizer finds a new best (from the same evaluation path as the island mode), and one `switch` per generation with `action: "Shares"` and the offspring split, e.g. `{"action":"Shares","algo":"System","details":"GA:9 PSO:14 DE:11 CMAES:6"}`. The dashboard therefore shows the budget, the best scores and the share decisions in its log, but its tier chips stay empty in this mode. The dashboard was built for the island mode.
+
 ## 3. FastAPI relay (`src/evosynth/telemetry/server.py`; command `evosynth serve`)
 
 ```mermaid
@@ -148,7 +150,8 @@ The `composite` event is received but has no handler, so it is ignored. The init
 | Standalone | Comparative Analysis (`research/comparative_analysis.md`) |
 
 - **Local build:** `cd docs && npm install && npm run docs:dev`.
-- **Deployment:** `.github/workflows/deploy-docs.yml` runs on pushes to `main` or `PostReview2` that touch `docs/**` (or on manual dispatch). It installs Node 20, builds VitePress and deploys to GitHub Pages. The public docs link is `https://evosynth-2027.github.io/evosynth-docs/`.
+- **Deployment:** the public site, `https://evosynth-2027.github.io/evosynth-docs/`, is built from a **separate repository**, `EVOSYNTH-2027/evosynth-docs` (cloned locally as `evosynth-docs/`, `base: "/evosynth-docs/"`); its `.github/workflows/deploy.yml` builds VitePress and deploys to GitHub Pages on every push. The `docs/` folder in this repository is the working copy of the same pages, and the two have drifted apart; changes have to be copied across.
+- **Content status:** the docs pages still describe v2 apart from the v3 architecture figure on the System Architecture page; bringing them to v3 is Phase 8.5.
 - **Long-form documents in `docs/research/`:**
   - `comparative_analysis.md` (published as the Comparative Analysis page);
   - `AutoML_Relevant_Papers.txt`.

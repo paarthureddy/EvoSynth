@@ -1,27 +1,41 @@
 # 13 — Panel Defence & Viva Q&A
 
-This chapter is the single place to prepare a review or viva. It merges the earlier Q&A chapter and the separate "Master Panel Defense Guide" (which is retired), and every number in it is from the Phase 5 smoke run ([08](08-results.md)). Where older defence material overstated something, the answer here gives the accurate version: a panel that checks a claim and finds it false will distrust everything else.
+This chapter is the single place to prepare a review or viva. Sections 1–2, 5F and 6–8 are for **v3**, the version the paper reports ([08b](08b-results-v3.md), [10](10-paper.md)). Sections 3–5 A–E answer questions about the **v2 real-data run** ([08](08-results.md)), which a panel can still ask about; where v3 changed an answer, it says so. Where older defence material overstated something, the answer here gives the accurate version: a panel that checks a claim and finds it false will distrust everything else.
 
 ---
 
 ## 1. The 30-second pitch
 
-> EvoSynth is an AutoML meta-optimizer built on evolutionary algorithms. Most tuners bet the whole budget on one search algorithm chosen in advance, but no algorithm is best everywhere. EvoSynth runs four (GA, PSO, DE and CMA-ES) in a two-tier island model. A UCB1 bandit scores each one on fitness, improvement, efficiency and diversity, promotes the strongest two, swaps in a challenger when one stalls (and rolls the swap back if it does not pay off), and shares elite solutions between them. Model family and feature engineering are genes of the same search, so it also chooses the model. It confirms the best candidates with 5-fold CV and ships one model, scored once on held-out data. On Covertype and Adult it matches Random Search and Optuna under an identical protocol, picks the right model family for each, matches the best single optimizer without knowing which one that is, and is the fastest on Covertype; every decision is visible live on a dashboard.
+> Which optimizer suits a tuning problem is known only after trying them all. EvoSynth runs four evolutionary optimizers, GA, PSO, DE and CMA-ES, on the same search space and lets a UCB1 bandit move the evaluation budget to whichever is making progress, either between islands or within one shared population, and it re-scores its best candidates before the final pick. On 12 benchmark tasks with 5 seeds and 18 methods, it is as accurate as the best single optimizer, DE, without knowing in advance that DE is best, and significantly more accurate than Optuna, random search, GA and Nevergrad's NGOpt. Against DE it uses about a quarter less training compute, and a pre-registered replication on fresh seeds confirmed that. It is not faster in wall-clock time and not cheaper than PSO, and we say so.
 
 ## 2. Key numbers to remember
+
+**v3 (the paper's results).**
+
+| Item | Value |
+|---|---|
+| Benchmark | 12 YAHPO Gym tasks (6 `rbv2_super` 39-D, 3 `rbv2_xgboost` 15-D, 3 `rbv2_ranger` 9-D), noise σ = 0.36 points, 500 evaluations, seeds 0–4, 18 methods, 1,080 runs |
+| Accuracy | Mean rank: DE alone 3.83, EvoSynth variants 4.83–5.75, PSO alone 5.25, Optuna 10.75, random 12.92, NGOpt 14.92. EvoSynth (cost-aware) vs DE and PSO: no significant difference; vs Optuna, random, GA, NGOpt: Holm p 0.008–0.029 |
+| Compute vs DE (main result) | 0.77× DE's total compute, lower on 11 of 12 tasks (p = 0.002), score −0.01 points. **Replicated** on seeds 5–9: 0.73×, 10 of 12 (p = 0.034), score −0.06 (p = 0.11) |
+| Not shown | No significant saving to reach a target (ERT); no consistent difference against PSO; no per-task selection better than always using DE |
+| Real data (seed 42, one thread each) | Test: Covertype 93.85, Adult 92.96, Poker Hand 99.22, HIGGS 79.66 (within 0.21 of the best other tuner). Total search time 125 min vs Optuna 113, NGOpt 126, random 142 |
+| Ablations | 20 changes, none significant; random tier split rejected on fresh seeds; raw selection hurts random search (Holm p = 0.020) |
+| Correction | An earlier claim of "2.5–4× less compute to target" came from medians pooled over tasks; per task it does not hold |
+
+**v2 (the real-data run of 26 November, still asked about).**
 
 | Item | Value |
 |---|---|
 | Datasets | **Covertype**: 581,012 rows, 54 features (10 continuous, 44 binary), 7 classes, two classes > 84%; accuracy. **Adult**: 48,842 rows, 14 features, binary; ROC AUC. Eight datasets are registered |
-| Protocol | Test rows split off first (20,000 / 12,000), never searched, scored once. Search on 10,000 rows with 2-fold CV. Top 5 confirmed with 5-fold CV. Refit on train rows (60,000 / 36,000). Splits on Zenodo (EvoSynth-Bench v2.0.0) |
+| Protocol | Test rows split off first (20,000 / 12,000), never searched, scored once. Search on 10,000 rows with 2-fold CV. Top 5 confirmed with 5-fold CV. Refit on train rows (60,000 / 36,000). Splits on Zenodo (EvoSynth-Bench) |
 | Budget | 500 evaluations, population 40, seed 42 |
 | Covertype test accuracy | **EvoSynth 93.89**, Random Search 93.89, Optuna 93.87, FLAML 92.53, untuned 84.69–89.77 |
 | Adult test ROC AUC | FLAML **93.13**, Random Search 92.98, **EvoSynth 92.96**, Optuna 92.95, untuned 89.15–92.92 |
-| Search time (Covertype / Adult) | EvoSynth 12.2 / 3.0 min; Random Search 42.4 / 19.1; Optuna 49.8 / 3.3 |
+| Search time (Covertype / Adult) | EvoSynth 12.2 / 3.0 min with 8 threads; Random Search 42.4 / 19.1 and Optuna 49.8 / 3.3 with one. Not comparable: see Q20 |
 | Selected models | Covertype: ExtraTrees + interactions (by T2_CMAES). Adult: XGBoost, no FE (by T2_PSO) |
 | Ablation (Covertype, 500 each) | EvoSynth 82.35 = PSO 82.35 = CMA-ES 82.35 > DE 82.34 > GA 82.21 (search CV) |
 | Covertype run decisions | DE + CMA-ES promoted; GA swapped in (UCB 0.592 vs 0.369); rolled back after 5 iterations; 3 elite exchanges |
-| Speed-up (40 configs, 12 threads) | 6.10× (parallel 5.85×, early stopping alone 1.17×) |
+| Speed-up (40 configs, 12 threads) | 6.10× (parallel 5.85×, early stopping alone 1.17×), an engineering gain |
 | Inference | Covertype ExtraTrees 12.5 ms/row, 470 MB; Adult XGBoost 0.26 ms/row, 0.4 MB |
 | NAS | Fashion-MNIST, 160 evaluations, 81.8% validation |
 | Constants | 40/60 split; c = 0.1; swap margin 0.10; grace 5 iterations; cooldown 2k; elite 20%; injection 50% (T1) / 20% (T2); stagnation limit 3 |
@@ -150,7 +164,7 @@ Yes, all four stay alive and a demoted one can be swapped back after its cooldow
 No. The budget is a fixed number of evaluations shared by all optimizers. Scoring and swapping cost microseconds; almost all the time is model training, as in any tuner. In the ablation, EvoSynth's 500 evaluations took about as long as GA's 500 alone.
 
 **Q20. How did you speed it up, and by how much?**
-Batches are evaluated in a thread pool (model libraries release the GIL), boosted models stop early, and forests are capped at 150 trees during the search. Measured on 40 Covertype configurations with 12 threads: **6.1×**, almost all from parallelism (early stopping alone gives 1.17×). The old "11.5×" was never measured by code and should not be quoted. Note that Optuna can also run trials in parallel, so this is an engineering gain, not a property of the search method.
+Batches are evaluated in a thread pool (model libraries release the GIL), boosted models stop early, and forests are capped at 150 trees during the search. Measured on 40 Covertype configurations with 12 threads: **6.1×**, almost all from parallelism (early stopping alone gives 1.17×). The old "11.5×" was never measured by code and should not be quoted. Note that Optuna can also run trials in parallel, so this is an engineering gain, not a property of the search method. **v3:** with one evaluation thread for every tuner, EvoSynth's search time is in the middle of the four tuners on real data, so there is no wall-clock win (Q33).
 
 **Q21. Default models score 85–90% in seconds. Why spend 12 minutes?**
 On Covertype the gain is 4.1 points over the best untuned model (about 820 more test rows correct), and the cost is paid once, offline. On Adult the gain is only 0.03–0.06 points, and saying so is part of a credible answer: tuning pays off on some datasets and barely on others.
@@ -158,7 +172,7 @@ On Covertype the gain is 4.1 points over the best untuned model (about 820 more 
 ### E. The hard questions (answer honestly)
 
 **Q22. Random Search and Optuna scored the same as EvoSynth. Isn't EvoSynth unnecessary?**
-On Covertype, yes, the methods tie, and for a structural reason: the five best configurations decode to *the same effective model* (forests capped at 150 trees, the same depth and the same number of features), so every competent search hits the same 82.35% plateau and nothing can beat it. That makes Covertype a poor test for separating optimizers. EvoSynth's measurable advantages are elsewhere: it was 3.5–4× faster on Covertype through parallel evaluation, and it matches the best single optimizer without knowing which one that is. Harder datasets (HIGGS, Poker Hand), more seeds and surrogate benchmarks are the planned next step.
+On Covertype, yes, the methods tie, and for a structural reason: the five best configurations decode to *the same effective model* (forests capped at 150 trees, the same depth and the same number of features), so every competent search hits the same 82.35% plateau and nothing can beat it. That makes Covertype a poor test for separating optimizers. Its shorter Covertype time came from 8 parallel threads, so it is not an advantage of the method (Q33). **v3** ran the planned next step, 12 benchmark tasks with 5 seeds plus HIGGS and Poker Hand, and the answer there is Q28–Q31.
 
 **Q23. FLAML won Adult. Why?**
 FLAML searched on all 36,000 train rows with its own holdout (EvoSynth searched on 10,000) and found a 1,861-tree XGBoost with a very low learning rate. On an easy dataset where boosting with defaults is already near the top, a fast, cost-frugal tool with more training data wins. EvoSynth's design targets harder, multi-modal landscapes, which Adult is not.
@@ -177,10 +191,47 @@ The v1 results had bugs and an unfair protocol: the test rows could overlap the 
 - Tabular data and small CNNs only; single machine; no successive halving.
 - Boosting-only genes are inactive for forests.
 
-**Future work:** the multi-seed `lean` plan; HIGGS and Poker Hand; an NGOpt baseline and surrogate benchmarks; rank-normalised rewards; a latency- or size-aware objective; Ray workers.
+**v3 limitations** are in Q36. Most of the v2 future work (HIGGS and Poker Hand, NGOpt, surrogate benchmarks, rank-normalised rewards) was done in v3.
 
 **Q27. Why SSE rather than WebSockets? What does the dashboard show?**
 Telemetry flows one way; SSE is simpler, reconnects automatically and passes through firewalls. The dashboard shows the workflow step and budget, which optimizers are in each tier, each family's best score, every promotion, swap, rollback, injection and elite exchange, and the full log with the UCB scoring tables.
+
+### F. Questions on v3 (since the 30 November review)
+
+**Q28. Combining optimizers is not new. What is your contribution?**
+Agreed, and the paper says so: population-based algorithm portfolios (Peng et al. 2010) and AMALGAM (Vrugt & Robinson 2007) share a budget among evolutionary algorithms. Our contribution is the evaluation for HPO: whether an online, training-free portfolio of four evolutionary optimizers matches the best single one, and in what currency it pays, measured on 12 tasks with 5 seeds, per-task statistics and a pre-registered replication. The answer is: same accuracy as the best one, about a quarter less compute than it, no time win.
+
+**Q29. Why islands? Why not one shared population?**
+Both are implemented now. The shared-population mode (AMALGAM-style) has all four optimizers create offspring from one population, with shares set by the bandit and credit equal to the share of each optimizer's offspring that survives. On the benchmark the two modes are statistically level; the shared mode had the lowest overtuning (0.050 vs DE's 0.087) and the best anytime curve from about 150 to 450 evaluations, but neither difference is significant.
+
+**Q30. Is EvoSynth better than DE?**
+Not in accuracy: DE alone has the best mean rank, and the difference to EvoSynth is not significant. The advantage is compute: cost-aware EvoSynth used 0.77× DE's training compute at the same accuracy, and 0.73× on fresh seeds under a rule fixed before running. And DE being best is known only after running all four; PSO was the best single optimizer on 6 of the 12 tasks, DE on 5.
+
+**Q31. And against PSO?**
+No consistent difference in accuracy or compute: EvoSynth used less compute than PSO on seeds 0–4 and more on seeds 5–9, neither significant. We state this as a limitation.
+
+**Q32. You first claimed 2.5–4× less compute. What happened?**
+That figure came from medians pooled over all 12 tasks, counting only runs that reached the target. Compute differs by orders of magnitude between tasks, so a few expensive tasks dominated it. When we compared task by task, with the expected running time used by the COCO platform, the claim did not hold, so we corrected the report, re-ran DE and PSO on fresh seeds to test what remained, and the paper uses only per-task figures. Finding and correcting it ourselves is part of the answer.
+
+**Q33. Is EvoSynth faster?**
+No. With one evaluation thread for every tuner, its total search time over the four real datasets is 125 minutes, against Optuna's 113, NGOpt's 126 and random search's 142. The earlier 3–4× shorter times came from evaluating 8 candidates in parallel, which other tuners can also do.
+
+**Q34. Why trust surrogate benchmarks?**
+YAHPO's surrogates were trained on a large collection of real training runs and are a standard HPO benchmark; they make 12 tasks × 5 seeds × 18 methods affordable (a run takes seconds). We added noise calibrated on our own real datasets (σ = 0.36 points), so methods can be fooled by noise as on real data, and the true test score of every configuration is known, which makes overtuning measurable. The real-data case study checks that the picture carries over; it does, within one seed.
+
+**Q35. Why is the cost-aware reward not the default?**
+The paper reports it as a named setting because it is the configuration whose accuracy stayed level with DE on both seed sets. But its own saving against the default reward is inconsistent (0.99× and 0.84× on the two seed sets), and on real data it uses measured time, which makes the search path depend on the machine. So the code default stays unchanged until a predicted cost removes that problem.
+
+**Q36. What are the v3 limitations?**
+- Surrogate scores and costs, not real training.
+- 12 tasks give the tests little power; most compute-to-target differences are not significant.
+- The compute advantage is against DE only, not against PSO.
+- EvoSynth does not pick the best optimizer per task better than always using DE (the gap to the per-task oracle is negative).
+- No wall-clock advantage at equal parallelism.
+- One seed on real data; measured-time rewards make real-data runs machine-dependent.
+
+**Q37. What is pre-registration, and why did you use it?**
+Writing the decision rule down before running the test (`plans/paper-notes.md`). With 22 ablations and several variants, some differences look large by chance; re-testing a finding chosen after looking on fresh seeds under a fixed rule guards against that. It rejected one finding (the random tier split, +0.35 on seeds 0–2, −0.52 on seeds 5–9) and confirmed another (compute against DE).
 
 ---
 
@@ -193,7 +244,8 @@ Telemetry flows one way; SSE is simpler, reconnects automatically and passes thr
 | Knowledge sharing between algorithms | No | No | No | **Pairwise elite migration** |
 | Feature engineering | Manual | Limited | Fixed preprocessors | **Searchable gene** |
 | Output | One model | One model | Ensemble | **One model** |
-| Measured test (Covertype / Adult) | 93.87 / 92.95 | 92.53 / 93.13 | not run | **93.89 / 92.96** |
+| Measured test (Covertype / Adult, v2) | 93.87 / 92.95 | 92.53 / 93.13 | not run | **93.89 / 92.96** |
+| Mean rank on 12 benchmark tasks (v3; 18 methods) | 10.75 | not run | not run | **5.17** (DE alone 3.83, NGOpt 14.92) |
 | Observability | Dashboard (polling) | Logs | Tables | **Live SSE dashboard** |
 
 The longer matrix, with AutoGluon and H2O, is in [09](09-comparative-analysis.md) §4.
@@ -203,24 +255,24 @@ The longer matrix, with AutoGluon and H2O, is in [09](09-comparative-analysis.md
 ## 7. Strengths and limitations to state yourself
 
 **Emphasise:**
-1. A portfolio of four evolutionary and swarm optimizers with online budget allocation, which matches the best single optimizer without choosing it in advance.
-2. Model family and feature engineering searched together; the right family on both datasets.
-3. A fair, reproducible protocol: held-out test rows, confirm before select, identical refit, published splits.
-4. Measured speed-up (6.1×) and measured inference cost.
+1. A portfolio of four evolutionary optimizers with online budget allocation, in two designs (islands, shared population), that matches the best single optimizer without choosing it in advance.
+2. About a quarter less training compute than the best single optimizer (DE) at the same accuracy, replicated on fresh seeds under a pre-registered rule.
+3. Significantly more accurate than Optuna TPE, random search, GA and NGOpt on 12 tasks.
+4. A rigorous protocol: surrogate tasks with calibrated noise, per-task statistics, pre-registered confirmations; on real data, held-out test rows, confirm before select, identical refit, published splits.
 5. Every meta-decision visible live and recorded in the run's decision log.
 
-**Acknowledge before you are asked:** the ties with Random Search and Optuna, FLAML winning Adult, one seed, the Covertype plateau, and the size of the Covertype model.
+**Acknowledge before you are asked:** not better than DE or PSO in accuracy, not cheaper than PSO, no wall-clock win, no per-task selection advantage, the corrected compute claim, surrogate benchmarks, one seed on real data.
 
 ---
 
 ## 8. Checklist before a review
 
-- [ ] `py -3.14 -m pytest -q` passes (88 tests).
-- [ ] `results/summary/` is current (`evosynth summary`); the numbers on your slides match `main_table.md`.
-- [ ] `paper/figures/approval.png` for this review is in place.
+- [ ] `py -3.14 -m pytest -q` passes (145 tests; the 9 YAHPO tests run in the `.venv`).
+- [ ] `results_v3/summary/` is current (`evosynth summary --results-dir results_v3`); the numbers on your slides match chapter 08b and `plans/paper-notes.md`.
+- [ ] `paper/figures/approval.png` for this review is in place, and the slides build on Overleaf.
 - [ ] `.data/covertype/` and `.data/adult/` are cached (`evosynth datasets download covertype adult`), so a live demo does not wait on a download.
 - [ ] Demo command tested: `evosynth run --full --dataset adult --subsample 10000` (about 3 minutes) with the dashboard open.
-- [ ] You can explain the Covertype plateau, the rollback in the Covertype run, and why FLAML won Adult.
+- [ ] You can explain Q28 (what is new), Q30–Q31 (DE and PSO), Q32 (the corrected claim) and Q33 (no time win) without notes.
 
 ---
 

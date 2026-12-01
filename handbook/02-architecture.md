@@ -10,17 +10,18 @@ EvoSynth/
 ├── settings/                    # ── EVERY TUNABLE VALUE ── (TOML, merged into one set of settings)
 │   ├── README.md                # Index: which file holds what, rules, how a value is chosen
 │   ├── run.toml                 # [run] seed, data_seed, max_workers
-│   ├── engine.toml              # [engine] [bandit] [composite] [safeguards]
-│   ├── optimizers.toml          # [optimizers.ga|pso|de|cmaes]
+│   ├── engine.toml              # [engine] (incl. population_mode) [shared] [bandit] (incl. reward) [composite] (incl. normalisation) [safeguards]
+│   ├── optimizers.toml          # [optimizers.ga|pso|de|cmaes|nevergrad]
 │   ├── search_spaces.toml       # [search_space.tabular|nas|toy]
-│   ├── evaluation.toml          # [evaluation] [selection] [features] [refit] [inference]
+│   ├── evaluation.toml          # [evaluation] (incl. lgbm_min_child_weight) [selection] (incl. strategy) [features] [refit] [inference]
 │   ├── datasets.toml            # [datasets.<name>]
+│   ├── benchmarks.toml          # [benchmarks] the 12 YAHPO tasks, budget, seeds, workers; [benchmarks.noise] σ (v3)
 │   ├── telemetry.toml           # [telemetry]
 │   └── experiments.toml         # [experiments.search_demo|search_full|scaling|ablation|baselines|nas|speedup]
 ├── src/evosynth/                # ── THE FRAMEWORK ──
 │   ├── __main__.py / cli.py     # `evosynth <command>` (= `python -m evosynth`)
 │   ├── config.py                # read_settings, load_config (preset + overrides), validate, get/set_settings
-│   ├── paths.py                 # PROJECT_ROOT, DATA_DIR (.data/), RESULTS_DIR (results/), SETTINGS_DIR
+│   ├── paths.py                 # PROJECT_ROOT, DATA_DIR (.data/), RESULTS_DIR (results/, frozen), RESULTS_V3_DIR, assert_writable
 │   ├── seeding.py               # run_seed / data_seed, stream(*names): one independent generator per component
 │   ├── core/
 │   │   ├── individual.py        # Individual(vector, fitness, source_algorithm)
@@ -34,16 +35,18 @@ EvoSynth/
 │   │   ├── metrics.py           # score(model, X, y, metric): accuracy / balanced_accuracy / roc_auc
 │   │   ├── inference.py         # measure(model, X): latency per row, rows/s, model size
 │   │   └── cnn.py               # DynamicCNN
+│   ├── benchmarks/              # v3 surrogate benchmark: base.py (BenchmarkProblem, noise model, trace), yahpo.py (YAHPO rbv2 wrapper), registry.py (tasks)
 │   ├── evaluators/
 │   │   ├── tabular.py           # TabularEvaluator(dataset, subsample_size)
 │   │   ├── image.py             # ImageCNNEvaluator (PyTorch NAS)
 │   │   └── toy.py               # DummyObjectiveFunction (fast test function)
 │   ├── engine/
-│   │   ├── controller.py        # DynamicOptimizer: the whole meta-optimization loop
-│   │   ├── scoring.py           # CompositeScoringEngine (5 weighted, min-max-normalised metrics)
+│   │   ├── controller.py        # DynamicOptimizer: the island-mode meta-optimization loop (incl. the cost-aware reward)
+│   │   ├── shared.py            # SharedPopulationController (AMALGAM-style shared mode); make_controller picks the mode
+│   │   ├── scoring.py           # CompositeScoringEngine (5 weighted metrics, min-max or rank normalised)
 │   │   ├── bandit.py            # UCB1Bandit: scores and ranks the families (promotion, SWAP)
 │   │   └── tiers.py             # TierManager: stratified / random / elite split, pairwise elite sharing
-│   ├── optimizers/              # base.py (ask / tell / inject, own rng), ga.py, pso.py, de.py, cmaes.py
+│   ├── optimizers/              # base.py (ask / tell / inject, own rng), ga.py, pso.py, de.py, cmaes.py; external.py (Nevergrad baselines, v3)
 │   ├── telemetry/
 │   │   ├── reporter.py          # EventReporter: events.jsonl + optional POST to the server
 │   │   ├── run_logger.py        # stdout mirror (run.log), PopulationLogger (population.csv)
@@ -55,22 +58,30 @@ EvoSynth/
 │       ├── scaling.py           # `evosynth scale`
 │       ├── ablation.py          # `evosynth ablation`
 │       ├── baselines.py         # `evosynth baselines`
-│       ├── selection.py         # confirm_best: confirm before select
+│       ├── selection.py         # confirm before select: raw / confirm_topk / confirm_in_budget
+│       ├── bench.py             # `evosynth bench`: surrogate benchmark runs (v3)
+│       ├── stats.py             # benchmark statistics: ranks, Friedman, Nemenyi, Wilcoxon + Holm, ERT, per-task compute (v3)
+│       ├── compare.py           # `evosynth compare`: before / after tables (v3)
 │       ├── summary.py           # `evosynth summary`: tables over seeds, convergence curves
 │       ├── speedup.py           # `evosynth speedup`
 │       └── nas.py               # `evosynth nas`
-├── tools/run_experiments.py     # Experiment plans (smoke / lean / core), resumable
+├── tools/run_experiments.py     # Experiment plans (smoke / lean / core; v3-pilot / main / ablation / confirm / confirm-iso / real-before / real-after), resumable
+├── tools/calibrate_noise.py     # Measures the benchmark noise σ on the real datasets (v3)
+├── tools/screen_tasks.py        # Screens benchmark tasks (drops saturated ones) (v3)
+├── tools/make_results_v3_chapter.py  # Generates handbook chapter 08b from results_v3/
 ├── tools/export_splits.py       # Exports the exact dataset splits (EvoSynth-Bench release)
-├── results/                     # One folder per run (see §4); archive/ holds the v1 panel-review results
+├── results/                     # v2 runs, frozen (FROZEN.md); archive/ holds the v1 panel-review results
+├── results_v3/                  # v3 runs (default --results-dir): bench/, search/, baselines/, summary/, ablation/, confirm/, comparison/, REPORT.md
 ├── dashboard/                   # React 19 + Vite 8 + Tailwind 4 live dashboard (src/App.jsx)
 ├── docs/                        # VitePress documentation site
 │   ├── guide/ concepts/ algorithms/ reference/ dashboard/ developer/  (site pages)
 │   ├── research/                # comparative_analysis.md, AutoML_Relevant_Papers.txt
 │   └── public/                  # logo.png, favicon.png, arch_v3.png (architecture), arch.png (v2)
-├── paper/                       # paper.tex, slides.tex, figures/, links.md
+├── paper/                       # paper.tex, report.tex, slides.tex, figures/ (arch.pdf, arch.drawio, bench_*.png), links.md
 ├── handbook/                    # This handbook (full and faculty HTML editions; not part of the docs site)
-├── .github/workflows/deploy-docs.yml  # Builds and deploys docs to GitHub Pages
-└── .data/                       # Downloaded datasets (git-ignored)
+├── evosynth-docs/                # Clone of the separate repository EVOSYNTH-2027/evosynth-docs: the live documentation site, deployed to GitHub Pages by its own .github/workflows/deploy.yml (git-ignored here)
+├── .venv/                       # Python 3.14 environment with the benchmark extras: yahpo-gym, onnxruntime, nevergrad (git-ignored)
+└── .data/                       # Downloaded datasets and the YAHPO surrogate data (yahpo/) (git-ignored)
 ```
 
 **Installation.** `pip install -e ".[all]"` installs the package in editable mode and the `evosynth` command. There are no root scripts: every experiment is a sub-command (see [12-setup-and-usage.md](12-setup-and-usage.md)).
@@ -237,6 +248,11 @@ Further constants, all in `settings/engine.toml`:
 | Composite weights | `composite.*` | 0.30 / 0.25 / 0.15 / 0.15 / 0.15 |
 | Trend window | `composite.trend_window` | 3 scoring calls |
 | Tier split method | `engine.tier_split` | `stratified` (also `random`, `elite`) |
+| Controller mode (v3) | `engine.population_mode` | `islands` (also `shared`) |
+| Shared mode: minimum share, reward memory (v3) | `shared.min_share`, `shared.reward_memory` | 0.1, 0.5 |
+| Bandit reward (v3) | `bandit.reward` | `composite` (also `composite_per_cost`, the configuration the paper reports) |
+| Normalisation (v3) | `composite.normalisation` | `minmax` (also `rank`) |
+| Final selection (v3) | `selection.strategy` | `confirm_topk` (also `raw`, `confirm_in_budget`) |
 | Automatic k | `engine.auto_k`, `engine.min_t2_checkpoints` | on, ≥ 2 Tier 2 checkpoints |
 
 The commands apply presets on top (e.g. `evosynth run` uses `[experiments.search_demo]`: budget 200, pop 40, t1 3, k 2; `--full` uses budget 500). Settings are validated when loaded (`config.validate`).

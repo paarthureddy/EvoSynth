@@ -121,8 +121,8 @@ These ten form the literature review in the report (one table row each), the cor
 |---|---|---|---|
 | **Blackard & Dean (1999)**, Computers and Electronics in Agriculture 24(3). Journal. | Origin of the **Forest Covertype** data. | Real case study: 581,012 rows, 54 features, 7 classes, accuracy. | P, R |
 | **Kohavi (1996)**, *Scaling Up the Accuracy of Naive-Bayes Classifiers*, KDD 1996. Conference. | Origin of the **Adult** (census income) data. | Real case study: 48,842 rows, binary, ROC AUC. | P, R |
-| **Cattral & Oppacher (2007)**, *Poker Hand*, UCI Machine Learning Repository. Dataset. | Poker hands described by five cards; 10 classes, some extremely rare. | Real case study (accuracy). Its rare classes exposed the LightGBM instability fixed in v3. *Check the DOI on the UCI page before submission.* | P, R |
-| **Baldi, Sadowski, Whiteson (2014)**, *Searching for Exotic Particles in High-Energy Physics with Deep Learning*, Nature Communications 5. Journal. | Origin of the **HIGGS** data: simulated collision events, binary signal vs background. | Real case study (ROC AUC); FLAML and untuned LightGBM beat every tuner there. | P, R |
+| **Cattral & Oppacher (2007)**, *Poker Hand*, UCI Machine Learning Repository. Dataset. | Poker hands described by five cards; 10 hand classes, some extremely rare. | Real case study (accuracy), in OpenML's version (task 1569): 1,025,000 rows and 9 classes, the rarest with 17 rows in the whole set. Its rare classes exposed the LightGBM instability fixed in v3. *Check the DOI on the UCI page before submission.* | P, R |
+| **Baldi, Sadowski, Whiteson (2014)**, *Searching for Exotic Particles in High-Energy Physics with Deep Learning*, Nature Communications 5. Journal. | Origin of the **HIGGS** data: 11 million simulated collision events, binary signal vs background. | Real case study (ROC AUC), on OpenML's 98,050-row subset (data set 23512); FLAML and untuned LightGBM beat every tuner there. | P, R |
 | **Xiao, Rasul, Vollgraf (2017)**, *Fashion-MNIST*, arXiv. Preprint. | 70,000 28×28 clothing images in 10 classes. | The NAS demonstration (81.8% validation accuracy with 160 evaluations). | P, R |
 
 ---

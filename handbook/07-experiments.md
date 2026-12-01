@@ -10,7 +10,11 @@ Every experiment is one `evosynth` command. All of them share the same dataset s
 | E4 | Ablation (+ tier-split ablation) | any tabular dataset | `evosynth ablation --setup CVGS-500 [--splits stratified,random,elite]` | `results/ablation/<dataset>/cvgs_<n>/seed_<k>/` |
 | E5 | Vision NAS | Fashion-MNIST | `evosynth nas` | `results/nas/fashion_mnist/default/seed_<k>/` |
 | E6 | Speed-up | any tabular dataset | `evosynth speedup` | `results/speedup/<dataset>/default/seed_<k>/` |
-| — | Summary tables | all completed runs | `evosynth summary` | `results/summary/` |
+| E7 | Surrogate benchmark (v3) | 12 YAHPO tasks | `evosynth bench` (in `.venv`) | `results_v3/bench/<task>/<method>[__<variant>]/seed_<k>/` |
+| — | Summary tables | all completed runs | `evosynth summary [--results-dir DIR]` | `<results-dir>/summary/` |
+| — | Before / after | two results folders | `evosynth compare` | `results_v3/comparison/` |
+
+**Results folders.** `results/` holds the v2 runs published on Zenodo v2.1.0 and is **frozen**: `results/FROZEN.md` makes every command refuse to write there, so they cannot be overwritten. New runs go to `results_v3/` (the default `--results-dir`); the paths in the table are relative to it. The v3 ablations and confirmations are separate folders (`results_v3/ablation/`, `results_v3/confirm/`) so they do not enter the main ranking.
 
 Every run folder contains `manifest.json`, `result.json`, `run.log` and `events.jsonl` (see [02-architecture.md](02-architecture.md) §4). `--seed N` sets the search seed; `--seeds 1,2,3` repeats a command once per seed. `--subsample N` (run, scale, ablation, baselines, speedup) searches on a stratified N-row subset of the dataset's search rows. The panel-review (19 November) outputs are archived unchanged in `results/archive/2026-11-19_covertype_v1/`; they were produced by the v1 code at git tag `v1-panel-review` and are not comparable with the new runs.
 
@@ -58,6 +62,7 @@ flowchart LR
 | Random Search (`random_search`) | `--trials` uniform random latent vectors, scored with the same evaluator | Confirm-before-select + the shared refit |
 | Optuna TPE (`optuna_tpe`) | `--trials` trials of `TPESampler(seed)` over the same latent space; SQLite study `optuna.db`, resumable | Confirm-before-select + the shared refit |
 | FLAML (`flaml`) | `AutoML.fit` on the train rows with `--time-budget` seconds, the dataset's metric, estimators lgbm, rf, extra_tree, xgboost | FLAML's own refit; scored on the test rows |
+| Nevergrad NGOpt (`ng_ngopt`, v3; `--test ngopt`, not part of `all`) | `--trials` candidates from NGOpt over the same space, typed parametrization; needs the `.venv` | Confirm-before-select + the shared refit |
 
 For a fair comparison, give Random Search and Optuna the same number of evaluations as the EvoSynth run they are compared with, and FLAML the same wall-clock time (the experiment runner does both).
 
@@ -82,9 +87,43 @@ For a fair comparison, give Random Search and Optuna the same number of evaluati
 - **Question:** how much do parallel workers and early stopping actually save? (The v1 paper's 11.5× came from a synthetic 50k × 25 dataset.)
 - **Method:** the same `configurations` (40) random configurations are evaluated four times: sequential with and without early stopping, and with `workers` threads (0 = all cores) with and without early stopping. Wall time, speed-up over the sequential no-early-stopping reference and mean CV score are reported (early stopping changes scores slightly).
 
+## E7 — Surrogate benchmark (`evosynth bench`, v3)
+
+- **Question:** across many tasks and seeds, how does EvoSynth compare in accuracy and compute with its own optimizers alone and with standard tuners? This is the paper's main evidence.
+- **Problems:** the 12 YAHPO tasks of `settings/benchmarks.toml`, with the noise model of [05](05-search-space-and-evaluators.md) §3.3. 500 evaluations per run, seeds 0–4.
+- **Methods** (`--methods`): `evosynth` (preset `search_full`, settings changed with `--set`, named with `--variant`), `ga`, `pso`, `de`, `cmaes` (one optimizer alone), `random`, `optuna_tpe`, `ng_ngopt`, `ng_de`, `ng_pso`, `ng_cma`. Every method goes through the same `[selection]` strategy.
+- **Speed:** one evaluation takes 1.6–3 ms, so a run takes 1.5–55 s; the 210 runs of the pilot took 7 minutes. Runs are spread over worker processes (`[benchmarks] workers`); each run is single-threaded.
+- **Outputs** per run: `manifest.json`, `run.log`, `result.json` (the selected configuration's test score, the raw best's test score, overtuning, total compute, the incumbent trajectory) and `trajectory.csv` (every evaluation: search score, noise-free test score, cost). A completed run folder is skipped.
+
+```
+.venv/Scripts/python -m evosynth bench                                    # every task × method × seed
+.venv/Scripts/python -m evosynth bench --tasks super_14 --methods evosynth,de --seeds 0,1
+.venv/Scripts/python -m evosynth bench --methods evosynth --variant cost --set bandit.reward=composite_per_cost
+```
+
 ## Summary tables (`evosynth summary`)
 
 Reads every completed run and writes `results/summary/`: `main_table` (held-out test score per dataset and method, mean ± std over seeds, latency and model size), `ablation_table` (score at the mark and at the full budget, and how often EvoSynth beat the best isolated optimizer), `nas_table`, and `convergence/` (best-so-far curves averaged over seeds). Nothing is typed in by hand.
+
+**Benchmark tables** (when `<results-dir>/bench/` exists; `experiments/stats.py`):
+
+| File | Contents |
+|---|---|
+| `bench_table.md / .csv` | Per method: mean rank, mean normalised and mean test score, overtuning, runs reaching the easy and hard targets with median evaluations and compute (descriptive only, see below), total compute, win/tie/loss and Holm-corrected Wilcoxon p of every EvoSynth variant against every method |
+| `bench_compute.md / .csv` | Compute compared **task by task** (added in Phase 8): total compute per run and ERT to the easy and hard targets, as the geometric-mean ratio of each EvoSynth variant to each method, tasks where it needs less / more, Wilcoxon p on the log ratios with Holm correction |
+| `bench_tests.md` | Friedman test, Nemenyi critical difference, gap closed to the per-task oracle, the targets per task, and every definition |
+| `bench_per_task.md / .csv` | Seed mean ± std per task and method |
+| `bench_ablation.md / .csv` | Every `<method>__<variant>` against its own default, paired per task, with a per-task compute ratio |
+| `bench_cd.png`, `bench_anytime.png / .csv` | Critical-difference diagram; normalised incumbent score against evaluations |
+
+**Definitions.**
+- **Easy target:** random search's mean final test score on the task. **Hard target:** the median over all methods of their mean final test score.
+- **ERT** (expected running time, from the COCO platform): the compute spent by all seeds until the target, counting a run that never reaches it with its whole budget, divided by the number of seeds that reached it.
+- **Why per task.** Compute differs by orders of magnitude between tasks. Medians pooled over all tasks are dominated by the expensive ones and leave out runs that failed; the first v3 report drew a "2.5–4× less compute" claim from them that did not hold task by task ([08b](08b-results-v3.md), step 9b).
+
+## Before / after (`evosynth compare`)
+
+Reads the completed runs of two folders (default `results/` and `results_v3/`) with the same code as `evosynth summary` and writes `results_v3/comparison/`: `comparison.md / .csv` (per dataset and method: test score, search time, latency and model size, before and after) and `ranking.md` (where each EvoSynth variant ranks among all methods, before and after). Baselines that v3 did not re-run are carried over and marked.
 
 ---
 
@@ -108,6 +147,18 @@ py -3.14 tools/run_experiments.py core --dry-run   # list its jobs and which are
 | `smoke` (the v2 run) | 42 | Covertype, Adult | CVGS-500 on Covertype, speed-up, NAS |
 | `lean` | 42–44 | Covertype, HIGGS, Adult, Poker Hand | CVGS-500 with the split ablation, speed-up, NAS |
 | `core` | 42–44 | all 7 tabular datasets | as `lean` |
+
+**v3 plans** (default `--results-dir results_v3`; the benchmark plans and the real-data plans need the `.venv`):
+
+| Plan | What | Runs |
+|---|---|---|
+| `v3-pilot` | 5 tasks × 3 seeds × 14 methods, before the main study (`--results-dir results_v3/pilot`) | 210 |
+| `v3-main` | The main study: 12 tasks × seeds 0–4 × 18 methods (EvoSynth default, shared, rank, cost; the four optimizers alone; Nevergrad typed and array; Optuna; random) | 1,080 |
+| `v3-ablation` | 20 one-factor changes of EvoSynth and 2 of random search, seeds 0–2, each with its default (`--results-dir results_v3/ablation`) | 828 |
+| `v3-confirm` | Fresh seeds 5–9: EvoSynth default, random tier split, cost, cost with random tier split; decision rule fixed beforehand (`--results-dir results_v3/confirm`) | 240 |
+| `v3-confirm-iso` | Fresh seeds 5–9: DE and PSO alone, for the compute replication (`--results-dir results_v3/confirm`) | 120 |
+| `v3-real-before` | Poker Hand and HIGGS: the v2-equivalent main comparison (no v2 run existed for them) | — |
+| `v3-real-after` | Covertype, Adult, Poker Hand, HIGGS: EvoSynth `cost`, `shared`, `nofe` (no feature engineering), `cost_seq` (cost-aware with one evaluation thread, for fair timing) and NGOpt | — |
 
 The main comparison per dataset and seed is: EvoSynth (`--full`, 500 evaluations), Random Search (500), Optuna TPE (500), untuned defaults, and FLAML with the same wall time as that EvoSynth search. Every search uses `--subsample 10000`. A job whose run folder is already `completed` is skipped, so the runner can be stopped and restarted; progress goes to `results/runner.log`, and `evosynth summary` runs at the end.
 
@@ -146,3 +197,15 @@ The main comparison per dataset and seed is: EvoSynth (`--full`, 500 evaluations
 
 **10.** Why does Random Search take about three times longer than EvoSynth for the same 500 evaluations?
 <details><summary>Answer</summary>It evaluates one configuration at a time; EvoSynth evaluates batches in parallel threads.</details>
+
+**11.** Where do new results go, and why can `results/` not be overwritten?
+<details><summary>Answer</summary>To `results_v3/` (the default `--results-dir`). `results/` holds the v2 runs published on Zenodo; `results/FROZEN.md` makes every command refuse to write there.</details>
+
+**12.** What does a benchmark run record that a real-data run cannot?
+<details><summary>Answer</summary>The noise-free test score of every evaluated configuration, so the overtuning of the final pick and the evaluations and compute to reach a target can be measured exactly.</details>
+
+**13.** Why does `bench_compute.md` compare compute per task instead of using the medians in `bench_table.md`?
+<details><summary>Answer</summary>Compute differs by orders of magnitude between tasks, so pooled medians are dominated by the expensive tasks and leave out runs that never reached the target. Per-task ratios with a geometric mean treat every task equally.</details>
+
+**14.** Why was there a `cost_seq` variant on real data?
+<details><summary>Answer</summary>To measure search time fairly: EvoSynth had evaluated with 8 threads and the baselines with 1. With one thread, EvoSynth's search time was in the middle of the four tuners, so there is no wall-clock win.</details>
