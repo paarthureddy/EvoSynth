@@ -36,7 +36,7 @@ dataset_release/
 docs/.vitepress/dist/
 *.tmp
 
-
+plans/
 
 # VitePress build cache
 docs/.vitepress/cache/
