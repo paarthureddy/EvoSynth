@@ -1,72 +1,100 @@
-# DynamicOptimizer API Reference
+# Controllers
 
-## Class: `DynamicOptimizer`
+## `make_controller`
 
-The primary engine class coordinating the multi-algorithm optimization loop.
-
-```python
-from evosynth.engine.controller import DynamicOptimizer
-
-optimizer = DynamicOptimizer(
-    search_space,
-    evaluator,
-    budget=2000,
-    pop_size=100,
-    t1_iters=30,
-    k_iters=10,
-    swap_margin=0.10,
-    stagnation_limit=3,
-    elite_pct=0.20,
-    inject_pct=0.20,
-    max_workers=None,
-    population_csv=None,
-)
-```
-
----
-
-## Parameters
-
-Every argument left as `None` takes its value from the active settings
-(`[engine]`, `[safeguards]`, `[run]` in [`settings/`](https://github.com/paarthureddy/EvoSynth/tree/main/settings)); the defaults below are those settings.
-
-| Parameter | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `search_space` | `ConfigSpace.ConfigurationSpace` | *Required* | The hyperparameter boundaries and distributions. |
-| `evaluator` | object | *Required* | Object with an `.evaluate(individual)` method returning a score in % (higher is better). |
-| `budget` | `int` | `2000` | Total number of candidate model evaluations before stopping. |
-| `pop_size` | `int` | `100` | Initial population N. 40% goes to Tier 1 (four islands, at least 4 members each, so N ≥ 40), 60% to the Tier 2 reserve. The command presets use 40. |
-| `t1_iters` | `int` | `30` | Number of iterations for the Tier 1 exploration tournament. |
-| `k_iters` | `int` | `10` | Checkpoint interval in Tier 2 iterations. With `engine.auto_k` it is an upper bound, lowered so Tier 2 reaches at least 2 checkpoints. |
-| `swap_margin` | `float` | `0.10` | A Tier 1 family replaces the weakest Tier 2 family when its UCB score is higher by more than this (absolute) margin. |
-| `stagnation_limit` | `int` | `3` | Consecutive checkpoints without improvement before a Tier 2 island gets random injection. |
-| `elite_pct` | `float` | `0.20` | Fraction of top solutions shared between Tier 2 islands. |
-| `inject_pct` | `float` | `0.20` | Fraction of stagnant population replaced by random vectors. |
-| `max_workers` | `int` or `None` | `None` | Max CPU threads for asynchronous parallel evaluations (`run.max_workers = 0` means `min(8, os.cpu_count())`). |
-| `population_csv` | `str` or `None` | `None` | If given, one CSV row per evaluation is written there (the commands pass the run folder's `population.csv`). |
-
----
-
-## Methods
-
-### `run() -> Individual`
-Executes the full optimization lifecycle:
-1. Generates and evaluates the initial population in parallel.
-2. Splits it into four Tier 1 islands and two reserve groups (stratified by fitness rank, `engine.tier_split`).
-3. Runs the Tier 1 competition across GA, PSO, DE and CMA-ES.
-4. Scores the islands (composite + UCB1) and promotes the top 2 families to Tier 2.
-5. Runs the Tier 2 loop until the budget is used; at every checkpoint: rescoring, SWAP with grace period and rollback, random injection on stagnation, pairwise elite sharing.
-6. Returns the best `Individual` found.
-
-After `run()`, `optimizer.evaluated` holds every evaluated individual (used by confirm-before-select), `optimizer.scoring_history` every scoring call with each island's metrics, composite and UCB score, and `optimizer.decisions` every promotion, SWAP, rollback, injection and elite exchange.
-
-## Choosing the controller: `make_controller`
+The recommended entry point. It returns the controller chosen by `[engine] population_mode`:
 
 ```python
 from evosynth.engine.shared import make_controller
 
 opt = make_controller(search_space, evaluator, budget=500, pop_size=40)
-best = opt.run()
+best = opt.run()                       # the best Individual
 ```
 
-`make_controller` returns `SharedPopulationController` when `[engine] population_mode = "shared"`, and `DynamicOptimizer` (the island mode) otherwise. Both take the same arguments, use the same evaluator interface and budget, and record `evaluated`, `scoring_history` and `decisions`, so every command works with either. The shared controller also records `shares_history` (every generation's shares, survival rates and scores).
+| `population_mode` | Returns |
+|---|---|
+| `islands` (default) | `DynamicOptimizer`, the [island mode](/concepts/island-mode) |
+| `shared` | `SharedPopulationController`, the [shared-population mode](/concepts/shared-population) |
+
+Every command builds its controller this way, so both modes share the budget, the evaluator interface, confirm-before-select, logging and the result fields.
+
+## `DynamicOptimizer`
+
+`src/evosynth/engine/controller.py`
+
+```python
+from evosynth.engine.controller import DynamicOptimizer
+
+opt = DynamicOptimizer(
+    search_space, evaluator,
+    budget=None, pop_size=None, t1_iters=None, k_iters=None,
+    swap_margin=None, stagnation_limit=None, elite_pct=None, inject_pct=None,
+    max_workers=None, population_csv=None,
+)
+```
+
+Every argument left as `None` is taken from the active settings:
+
+| Parameter | Setting | Default | Meaning |
+|---|---|---|---|
+| `search_space` | — | required | A `ConfigSpace.ConfigurationSpace`; its keys define the dimension order |
+| `evaluator` | — | required | Any object with `evaluate(individual) → float` (higher is better) |
+| `budget` | `engine.budget` | 2000 | Total evaluations (the command presets use 200 or 500) |
+| `pop_size` | `engine.pop_size` | 100 | Initial population N; at least 40, so each Tier 1 island has at least 4 members (the presets use 40) |
+| `t1_iters` | `engine.t1_iters` | 30 | Tier 1 iterations |
+| `k_iters` | `engine.k_iters` | 10 | Checkpoint interval; an upper bound when `engine.auto_k` is on |
+| `swap_margin` | `safeguards.swap_margin` | 0.10 | UCB margin (absolute) needed for a SWAP |
+| `stagnation_limit` | `safeguards.stagnation_limit` | 3 | Checkpoints without improvement before Tier 2 injection |
+| `elite_pct` | `safeguards.elite_pct` | 0.20 | Share exchanged between the Tier 2 islands |
+| `inject_pct` | `safeguards.t2_inject_pct` | 0.20 | Share replaced on Tier 2 stagnation |
+| `max_workers` | `run.max_workers` | 0 → min(8, CPUs) | Evaluation threads |
+| `population_csv` | — | `None` | If given, one CSV row per evaluation |
+
+Other constants (bandit, composite weights, tier split, grace period, cooldown) are in `settings/engine.toml`; see the [Settings Reference](/reference/settings#engine).
+
+### `run() → Individual`
+
+Runs Steps 0–6: initial population, stratified tier split, Tier 1 competition, scoring and promotion, the Tier 2 loop with checkpoints (SWAP with grace period and rollback, injection on stagnation, pairwise elite sharing), and returns the best `Individual` (`vector`, `fitness`, `source_algorithm`, e.g. `T2_PSO`).
+
+### Records kept after `run()`
+
+| Attribute | Contents |
+|---|---|
+| `evaluated` | Every evaluated `Individual` (used by confirm-before-select) |
+| `history` | One entry per evaluation: `eval_id`, `fitness`, `best_so_far`, `algo` |
+| `scoring_history` | Every scoring call: each island's fitness, speed, efficiency, diversity, trend, composite and UCB score |
+| `decisions` | Every promotion, SWAP, rollback, injection and elite exchange, with the evaluation count |
+| `best_individual`, `evals_used`, `algo_evals` | The global best, evaluations used, evaluations per optimizer |
+
+## `SharedPopulationController`
+
+`src/evosynth/engine/shared.py`. A subclass of `DynamicOptimizer` that replaces islands and tiers with one shared population.
+
+```python
+from evosynth.engine.shared import SharedPopulationController
+
+opt = SharedPopulationController(search_space, evaluator, budget=500, pop_size=40)
+```
+
+It accepts `budget`, `pop_size`, `max_workers` and `population_csv`; tier arguments are accepted and ignored, so callers can pass the same arguments to either controller. `[shared] min_share` (0.1) and `reward_memory` (0.5) come from the settings. It keeps the same records, named `S_GA`, `S_PSO`, `S_DE` and `S_CMAES`, plus:
+
+| Attribute | Contents |
+|---|---|
+| `shares_history` | Every generation's shares, survival rates and bandit scores |
+
+## Helper classes
+
+| Class | File | Role |
+|---|---|---|
+| `UCB1Bandit` | `engine/bandit.py` | `score(algo, reward, n_algo, n_total)`, `bonus(...)`, `rank(scores)`; makes every ranking decision |
+| `CompositeScoringEngine` | `engine/scoring.py` | `calculate_scores({island: metrics})`: normalised weighted sum of the five signals |
+| `TierManager` | `engine/tiers.py` | The stratified, random or elite split; `share_elites(a, b, pct)` for pairwise exchange |
+
+## Using it with settings
+
+```python
+from evosynth.config import load_config, set_settings
+set_settings(load_config(overrides=["bandit.reward=composite_per_cost", "engine.population_mode=shared"]))
+```
+
+Used this way, nothing is written to disk. Wrap the code in `evosynth.experiments.run_context.RunContext(...)` to get a run folder with `manifest.json`, `run.log` and `events.jsonl`.

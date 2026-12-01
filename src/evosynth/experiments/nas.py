@@ -6,7 +6,7 @@ hyperparameters for image data.
 Settings: [experiments.nas] (dataset, budget, pop_size, t1_iters, k_iters, epochs, batch_size, ...),
 [datasets.<dataset>] (search_train_rows, search_val_rows), [search_space.nas].
 
-Output: results/nas/<dataset>/<variant>/seed_<k>/ (default dataset: fashion_mnist).
+Output: results_v3/nas/<dataset>/<variant>/seed_<k>/ (default dataset: fashion_mnist).
 """
 from evosynth.config import get_settings
 from evosynth.experiments.run_context import RunContext

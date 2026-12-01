@@ -18,7 +18,7 @@ Every method gets the same budget, population, evaluator (search rows, CV folds,
                         tier split in evosynth_splits / --splits (split ablation, Phase 1.6).
   Conclusion (4.3)      generated from the numbers, whichever method wins.
 
-Output: results/ablation/<dataset>/<setup>/seed_<k>/: run.log, events.jsonl, manifest.json,
+Output: results_v3/ablation/<dataset>/<setup>/seed_<k>/: run.log, events.jsonl, manifest.json,
 result.json, summary.txt, individual_runs/<setup>_<method>.txt, isolated_population.csv,
 population[_<split>].csv (EvoSynth), checkpoints/ (resume state).
 """

@@ -1,32 +1,38 @@
 # Particle Swarm Optimization (PSO)
 
-## Overview
+**Role:** fast exploitation; particles accelerate toward the best regions found.
+**Code:** [`src/evosynth/optimizers/pso.py`](https://github.com/paarthureddy/EvoSynth/blob/main/src/evosynth/optimizers/pso.py) · constants in `[optimizers.pso]`.
 
-Particle Swarm Optimization mimics flocking birds or schooling fish. Each particle maintains a position vector $\mathbf{x}_i \in [0, 1]^d$ and a velocity vector $\mathbf{v}_i \in \mathbb{R}^d$.
+## How it works
 
-* **Implementation:** [`src/evosynth/optimizers/pso.py`](https://github.com/paarthureddy/EvoSynth/blob/main/src/evosynth/optimizers/pso.py) (constants in [`settings/optimizers.toml`](https://github.com/paarthureddy/EvoSynth/blob/main/settings/optimizers.toml))
-* **Primary Role:** Aggressive exploitation and high-speed gradient descent towards promising attractor basins.
+Each particle has a position **x**, a velocity **v** and the best position it has seen (personal best **p**); the swarm keeps its global best **g**. Every proposal moves one particle:
 
----
+> **v** ← w **v** + c<sub>1</sub> r<sub>1</sub> (**p** − **x**) + c<sub>2</sub> r<sub>2</sub> (**g** − **x**)
+> **x** ← clip(**x** + **v**, 0, 1)
 
-## Velocity & Position Update Equations
+with r<sub>1</sub>, r<sub>2</sub> drawn uniformly from [0, 1] per dimension. The first term keeps momentum, the second pulls toward the particle's own best, the third toward the swarm's best.
 
-At each iteration, particle velocities and positions are updated according to:
+| Setting | Default | Meaning |
+|---|---|---|
+| `w` | 0.5 | Inertia |
+| `c1` | 1.5 | Pull toward the personal best |
+| `c2` | 1.5 | Pull toward the global best |
+| `init_velocity` | 0.1 | Initial velocities drawn from U(−0.1, 0.1) |
 
-$$\mathbf{v}_i^{t+1} = w \cdot \mathbf{v}_i^t + c_1 r_1 (\mathbf{p}_i - \mathbf{x}_i^t) + c_2 r_2 (\mathbf{g} - \mathbf{x}_i^t)$$
+**Seeding.** The first `tell` stores the seed individuals. On the first `ask`, each becomes a particle (position = its vector, personal best = its score, a small random velocity), padded with random particles up to `pop_size`, and the swarm is **moved immediately**, so no evaluation is spent re-scoring the seeds.
 
-$$\mathbf{x}_i^{t+1} = \text{clip}(\mathbf{x}_i^t + \mathbf{v}_i^{t+1}, 0, 1)$$
+**Round robin.** A cursor moves to the next particle on every proposal, so every particle moves even when fewer candidates than the swarm size are asked for. `tell` maps each result back to the particle that proposed it and updates its personal best and the global best.
 
-Where:
-* $w = 0.5$ is the inertia weight controlling momentum (EvoSynth default).
-* $c_1 \approx 1.5$ is the cognitive coefficient pulling the particle towards its personal best $\mathbf{p}_i$.
-* $c_2 \approx 1.5$ is the social coefficient pulling the particle towards the global swarm best $\mathbf{g}$.
-* $r_1, r_2 \sim U(0, 1)$ are stochastic weights.
+**Injection.** `inject` resets the worst particles to the injected positions with new velocities, and updates the global best if a newcomer beats it.
 
-When PSO is seeded with an already-evaluated population, those members become the particles' starting positions and personal bests, and the first step already moves them, so no evaluation is spent re-scoring a known configuration. Particles are moved round-robin, so every particle moves even when the controller asks for fewer candidates than the swarm size. When members are injected (stagnation or elite sharing), the worst particles are reset to the injected positions.
+## Character
 
----
+PSO converges quickly toward the personal and global bests. It is the most exploitative of the four and the most prone to collapse on noisy landscapes: in the v2 Covertype run its island's diversity fell to 0.05 before promotion.
 
-## When PSO Dominates
+## How it did
 
-PSO dominates in the middle-to-late optimization phases when continuous hyperparameter regions (such as learning rate and regularization) are ready for fine-tuning.
+PSO alone had the highest mean test score on the benchmark (90.93) and mean rank 5.25, level with EvoSynth. It was the best single optimizer on 6 of 12 tasks. EvoSynth showed no consistent compute difference against it: 0.76× on seeds 0–4 but 1.30× on seeds 5–9, neither significant.
+
+## Corrections
+
+In v1, PSO re-evaluated its seed particles before moving them, and when asked for fewer candidates than its swarm size it only ever moved the first particles (in the ablation, 30 of 40 particles never moved). Both were fixed in v2 ([Corrections and History](/results/history)).

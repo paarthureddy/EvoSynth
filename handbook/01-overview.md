@@ -198,7 +198,7 @@ The figure (`paper/figures/arch_v3.png`; vector version `arch.pdf` in the paper,
 
 ## 5. Project timeline
 
-The handbook refers to three versions of the project. Each was evaluated separately, and only results of the same version are compared directly.
+The handbook refers to three versions of the project. Each was evaluated separately, and only results of the same version are compared directly. Every correction made between them, and why, is listed in [08c](08c-corrections-timeline.md) and explained in [08d](08d-corrections-explained.md).
 
 | Version | When | What it is | Results |
 |---|---|---|---|
@@ -261,6 +261,8 @@ The v1 claims (for example 94.05% on Covertype and a 4-point lead over Optuna) a
 | [07](07-experiments.md) Experiments | Every experiment: what it tests, its configuration, dataset, budget and protocol, and the command that produces it. |
 | [08](08-results.md) Results (v2) | The first full run of the corrected system on Covertype and Adult: test scores, search times, the optimizer ablation, the engine's decisions, speed-up, prediction cost, architecture search, and what changed since v1. |
 | [08b](08b-results-v3.md) Results (v3) | The latest results: the verdict on each measure, the 12-task benchmark with statistical tests, the real-data study on four datasets, ablations and the confirmation run, and step by step how they were produced. |
+| [08c](08c-corrections-timeline.md) Timeline of corrections | Every correction to the code, protocol, results and claims, from v1 to v3, in order, with dates and commits. |
+| [08d](08d-corrections-explained.md) The corrections explained | For each correction: what was wrong, how it was found, what changed and what it did to the results. |
 | [09](09-comparative-analysis.md) Comparative analysis | EvoSynth against Optuna, FLAML, H2O AutoML, AutoGluon and Auto-sklearn; ensembling vs search; strengths, limitations and related work. |
 | [10](10-paper.md) Paper, report and slides | The IEEE paper, the review report and the slide deck, section by section, and how to build them. |
 | [11](11-papers.md) Papers behind EvoSynth | All 47 references, grouped by topic: what each says and how EvoSynth uses it. |

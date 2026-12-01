@@ -5,7 +5,7 @@ refit (Step 6). Command: `evosynth run` (presets: search_demo [default], search_
 Settings: [engine] (budget / pop_size / t1_iters / k_iters, set by the preset or --set),
 [datasets.<name>] (metric, split sizes, display_name), [selection], [refit].
 
-Output: results/search/<dataset>/<variant>/seed_<k>/ (variant = preset name unless --variant).
+Output: results_v3/search/<dataset>/<variant>/seed_<k>/ (variant = preset name unless --variant).
 """
 import time
 

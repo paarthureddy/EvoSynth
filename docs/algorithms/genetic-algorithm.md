@@ -1,27 +1,31 @@
 # Genetic Algorithm (GA)
 
-## Overview
+**Role:** broad exploration by recombining good configurations, with light mutation.
+**Code:** [`src/evosynth/optimizers/ga.py`](https://github.com/paarthureddy/EvoSynth/blob/main/src/evosynth/optimizers/ga.py) · constants in `[optimizers.ga]`.
 
-The Genetic Algorithm component simulates biological natural selection using chromosomes of continuous latent vectors $\mathbf{z} \in [0, 1]^d$.
+## How it works
 
-* **Implementation:** [`src/evosynth/optimizers/ga.py`](https://github.com/paarthureddy/EvoSynth/blob/main/src/evosynth/optimizers/ga.py) (constants in [`settings/optimizers.toml`](https://github.com/paarthureddy/EvoSynth/blob/main/settings/optimizers.toml))
-* **Primary Role:** Global exploration and escaping deceptive basins through stochastic genetic operators.
+Each iteration, for every child requested:
 
----
+1. **Parent selection.** Binary tournament, twice: draw 2 members at random and keep the fitter one as parent 1; repeat for parent 2.
+2. **Arithmetic crossover.** Each gene of the child is a random blend of the parents: z<sub>j</sub> = α<sub>j</sub> p<sub>1,j</sub> + (1 − α<sub>j</sub>) p<sub>2,j</sub>, with α<sub>j</sub> drawn uniformly from [0, 1].
+3. **Gaussian mutation.** Each gene, with probability 0.1, gets noise from N(0, 0.1²) added.
+4. **Bounds.** The child is clipped to [0, 1].
 
-## Key Operators
+After evaluation, `tell` applies **(μ+λ) elitism**: parents and children are pooled, sorted by score, and the best `pop_size` survive. The best individual is therefore never lost.
 
-1. **Tournament Selection:**
-   * Samples $k = 2$ individuals at random and selects the fitter one as a parent.
-2. **Arithmetic Crossover:**
-   * Each gene of the child is a random blend of the two parents: $z_j = \alpha_j p_{1,j} + (1 - \alpha_j) p_{2,j}$ with $\alpha_j \sim U(0, 1)$.
-3. **Gaussian Mutation:**
-   * Each gene is perturbed with probability 0.1: $z_j' = \text{clip}(z_j + \mathcal{N}(0, 0.1^2), 0, 1)$.
-4. **Elitist Survival:**
-   * Parents and offspring are pooled and the best `pop_size` survive, so the best individual is never lost.
+| Setting | Default | Meaning |
+|---|---|---|
+| `mutation_rate` | 0.1 | Probability that a gene is mutated |
+| `mutation_sigma` | 0.1 | Standard deviation of the mutation noise |
+| `tournament_size` | 2 | Candidates per parent tournament |
 
----
+**Cold start.** With fewer than 2 members, `ask` returns uniform random vectors.
 
-## When GA Dominates
+## Character
 
-GA is the preferred strategy in early optimization phases on non-continuous, highly rugged, or discrete loss surfaces where velocity vectors from swarms become noisy or unstable.
+Blending parents explores the space between good configurations, and per-gene weights let a child take some genes mostly from one parent and others from the other. Strong elitism keeps progress, but with only light mutation the population can lose diversity: in the v2 Covertype ablation GA alone ended with the lowest diversity (0.085).
+
+## How it did
+
+GA alone was the weakest of the four on the benchmark: mean rank 11.5 of 18, significantly below EvoSynth (Holm p = 0.038). It was the best single optimizer on only 1 of 12 tasks. Inside the portfolio, the bandit gives it little budget when it stalls; on Covertype it won a SWAP into Tier 2 and was rolled back when it failed to improve.

@@ -1,6 +1,6 @@
-# Evaluators API Reference
+# Evaluators
 
-Evaluators bridge the continuous $[0, 1]^d$ latent vectors produced by the optimizers to concrete Machine Learning training and validation passes. Every evaluator exposes `evaluate(individual) -> score` (higher is better).
+Evaluators turn the latent vectors in [0,1]<sup>d</sup> produced by the optimizers into scores: they decode the configuration, train the model and measure it. Every evaluator exposes `evaluate(individual) -> score` (higher is better) and a `.space`. How scoring works is explained in [Evaluation and Datasets](/concepts/evaluation); the surrogate benchmark's evaluator is on [Benchmark Problems](/reference/benchmarks).
 
 All defaults below come from the [`settings/`](https://github.com/paarthureddy/EvoSynth/tree/main/settings) folder and can be changed there or per run with `--set section.key=value`.
 
@@ -26,6 +26,7 @@ confirmed = evaluator.evaluate_config(params, folds=5)            # used by conf
 * **Stratified Cross-Validation:** `evaluation.cv_folds` folds (default 2).
 * **Early Stopping:** boosting stops after `evaluation.early_stopping_rounds` stagnant rounds (default 10) on `evaluation.early_stopping_fraction` (15%) of the training fold.
 * **Failed fits:** a fold whose model raises an error scores 0; the error is printed and counted in `evaluator.failed_folds`.
+* **LightGBM:** `min_child_weight` 0.1 (`evaluation.lgbm_min_child_weight`), which keeps ultra-rare classes from destabilising training.
 * **Datasets:** Covertype, HIGGS, Adult, Airlines, Poker Hand, MiniBooNE, Jannis (registered in `settings/datasets.toml`, `evosynth datasets list`); downloaded once into `.data/`.
 
 ---

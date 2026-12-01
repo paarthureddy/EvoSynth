@@ -13,7 +13,7 @@ configurations (seeded) are evaluated four times, exactly as the search evaluate
 Reports wall time, speed-up over the reference, and mean CV score (early stopping changes the
 scores slightly, so the speed-up is not free). Settings: [experiments.speedup].
 
-Output: results/speedup/<dataset>/<variant>/seed_<k>/result.json (+ run.log, manifest.json).
+Output: results_v3/speedup/<dataset>/<variant>/seed_<k>/result.json (+ run.log, manifest.json).
 """
 import concurrent.futures
 import os

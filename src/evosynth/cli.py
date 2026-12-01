@@ -7,7 +7,7 @@
     evosynth baselines  [--test all|defaults|random|optuna|flaml] [--trials N] [--time-budget S]
     evosynth nas
     evosynth speedup    [--dataset covertype] [--configurations N] [--workers N]
-    evosynth summary    [--results-dir PATH]      tables (mean ± std over seeds) -> results/summary/
+    evosynth summary    [--results-dir PATH]      tables (mean ± std over seeds) -> results_v3/summary/
     evosynth compare    [--before results] [--after results_v3] [--out PATH]   before/after tables
     evosynth bench      [--tasks A,B] [--methods M,N] [--seeds 0,1] [--budget N] [--variant NAME] [--workers N]
                         surrogate benchmark runs (needs .venv: .venv/Scripts/python -m evosynth bench)
@@ -24,7 +24,7 @@ Commands that run experiments also accept:
     --seed N                  search seed for this run (sets run.seed)
     --seeds 1,2,3             repeat the run once per seed, one seed_<k> folder each
     --variant NAME            name of the run folder level (default: preset / budget_<N> / setup)
-    --results-dir PATH        write under PATH instead of results/
+    --results-dir PATH        write under PATH instead of results_v3/ (results/ is frozen)
 
 Each run writes to results/<experiment>/<dataset>/<variant>/seed_<run.seed>/
 (manifest.json, result.json, run.log, events.jsonl, ...).
@@ -326,7 +326,7 @@ def build_parser():
         seeds.add_argument("--seed", type=int, help="search seed (sets run.seed)")
         seeds.add_argument("--seeds", metavar="LIST", help="comma-separated seeds; one run (and folder) per seed")
         sp.add_argument("--results-dir", "--results_dir", dest="results_dir", metavar="PATH",
-                        help="write under PATH instead of results/")
+                        help="write under PATH instead of results_v3/ (results/ is frozen)")
     return p
 
 

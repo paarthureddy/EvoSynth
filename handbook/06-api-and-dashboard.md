@@ -28,7 +28,7 @@ SSE (server-sent events) was chosen over WebSockets because the traffic is one-w
 | `type` | `data` payload | Emitted when |
 |---|---|---|
 | `log` | `{text}` | Any printed output |
-| `step` | `{num, name}` | Start of each Step 0–6. Names: "Search Space Definition", "Initial Population (N=100)" (literal text, not the actual N), "Tier Split (4-Way)", "Tier 1 Competition (n iters)", "Composite Scoring + Top-2 Promotion", "Tier 2 [...] + Tier 1 [...]", "Final Results". |
+| `step` | `{num, name}` | Start of each Step 0–6. Names: "Search Space Definition", "Initial Population (N=40)" (the actual population size), "Tier Split (4-Way)", "Tier 1 Competition (n iters)", "Composite Scoring + Top-2 Promotion", "Tier 2 [...] + Tier 1 [...]", "Final Results". |
 | `progress` | `{evals, budget}` | After each init chunk and each T1/T2 iteration |
 | `tier_state` | `{T1: [...], T2: [...]}` | After the split (`T2: ["(Reserved)", "(Reserved)"]`), and after promotion, SWAP and rollback |
 | `metric` | `{algo, accuracy}` | A family's best fitness improves. `algo` is the bare family name, e.g. `PSO`. |
