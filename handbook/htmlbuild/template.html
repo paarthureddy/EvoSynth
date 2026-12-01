@@ -93,7 +93,9 @@ body { margin: 0; }
 .code, .table-wrap, .diagram { overflow-x: auto; margin: 1rem 0; max-width: 100%; }
 .code pre { margin: 0; padding: 0.9rem 1rem; background: var(--code-bg); border-radius: 8px; font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.55; }
 .diagram { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem; }
-.diagram pre { margin: 0; }
+.diagram pre { margin: 0; font-family: var(--font-mono); font-size: 0.8125rem; white-space: pre; }
+.diagram pre.mermaid[data-processed] { display: flex; justify-content: center; font-family: var(--font-body); white-space: normal; }
+.diagram pre.mermaid svg { max-width: 100%; height: auto; }
 table { border-collapse: collapse; font-size: 0.875rem; min-width: 60%; }
 th, td { text-align: left; vertical-align: top; padding: 0.45rem 0.75rem; border-bottom: 1px solid var(--rule); }
 td .sd { font-size: 0.78em; color: var(--muted); white-space: nowrap; }
@@ -339,4 +341,36 @@ main details[open] { background: var(--surface); }
   }, opts);
   Object.keys(subLinks).forEach(function (id) { var h = document.getElementById(id); if (h) subIo.observe(h); });
 })();
+</script>
+<script type="module">
+// diagrams: rendered by Mermaid from the CDN; without a connection the diagram source stays visible as text
+const blocks = document.querySelectorAll("pre.mermaid");
+if (blocks.length) {
+  try {
+    const { default: mermaid } = await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs");
+    const dark = matchMedia("(prefers-color-scheme: dark)");
+    const css = getComputedStyle(document.documentElement);
+    const v = (n) => css.getPropertyValue(n).trim();
+    blocks.forEach((b) => { b.dataset.src = b.textContent; });
+    const render = async () => {
+      mermaid.initialize({
+        startOnLoad: false, securityLevel: "strict",
+        theme: dark.matches ? "dark" : "base",
+        fontFamily: v("--font-body"),
+        flowchart: { htmlLabels: true, curve: "basis" },
+        themeVariables: dark.matches ? { fontFamily: v("--font-body") } : {
+          fontFamily: v("--font-body"), primaryColor: v("--accent-soft"), primaryBorderColor: v("--accent"),
+          primaryTextColor: v("--fg"), lineColor: v("--muted"), secondaryColor: v("--code-bg"),
+          tertiaryColor: v("--surface"), clusterBkg: v("--bg"), clusterBorder: v("--rule"),
+          noteBkgColor: v("--accent-soft"), noteBorderColor: v("--accent"),
+          actorBkg: v("--accent-soft"), actorBorder: v("--accent"), signalColor: v("--fg"), signalTextColor: v("--fg"),
+        },
+      });
+      blocks.forEach((b) => { b.removeAttribute("data-processed"); b.textContent = b.dataset.src; });
+      await mermaid.run({ nodes: blocks, suppressErrors: true });
+    };
+    await render();
+    if (dark.addEventListener) dark.addEventListener("change", render);
+  } catch (e) { console.warn("Mermaid not loaded; diagrams shown as text.", e); }
+}
 </script>

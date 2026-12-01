@@ -129,18 +129,18 @@ sequenceDiagram
     participant RC as RunContext
     participant EV as TabularEvaluator
     participant DO as DynamicOptimizer
-    participant OPT as GA / PSO / DE / CMA-ES
+    participant OP as GA / PSO / DE / CMA-ES
     U->>CLI: evosynth run --full
     CLI->>CLI: load and validate settings
     CLI->>RC: open run folder (manifest, run.log, seeds)
     RC->>EV: load dataset, partition, search rows
     RC->>DO: run()
     loop until the budget is used
-        DO->>OPT: ask(n)
-        OPT-->>DO: n vectors
+        DO->>OP: ask(n)
+        OP-->>DO: n vectors
         DO->>EV: evaluate (parallel threads)
         EV-->>DO: scores
-        DO->>OPT: tell(scored individuals)
+        DO->>OP: tell(scored individuals)
         DO->>DO: score islands, promote, SWAP, inject, share
     end
     DO-->>RC: evaluated individuals, best
