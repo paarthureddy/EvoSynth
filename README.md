@@ -325,9 +325,10 @@ npm run docs:dev
 ```
 Open [http://localhost:5173](http://localhost:5173) (or the displayed VitePress port) to view full guides, algorithm math, API references, and developer tutorials.
 
-The complete project handbook (architecture, engine internals, experiments, results, setup) is in
-[`handbook/`](handbook/README.md), starting with three prerequisite chapters for readers new to ML or
-evolutionary algorithms; every chapter ends with a quiz. The paper, review report and slides are in
+The complete project handbook (problem statement, architecture, engine internals, experiments, results,
+setup) is in [`handbook/`](handbook/README.md); start with its overview chapter,
+[`handbook/01-overview.md`](handbook/01-overview.md). It also builds into a single HTML page, in a full
+edition and a faculty edition (without the review-preparation material). The paper, review report and slides are in
 [`paper/`](paper/README.md).
 
 ## 🧪 Tests

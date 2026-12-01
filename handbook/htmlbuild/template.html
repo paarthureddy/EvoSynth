@@ -1,4 +1,9 @@
-<title>EvoSynth Handbook</title>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EvoSynth — Project Handbook{{#faculty}} (faculty edition){{/faculty}}</title>
+<link rel="icon" type="image/png" href="{{FAVICON}}">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,7 +39,7 @@
 body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: var(--step-0); line-height: 1.65; }
 .shell {
   display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 3rem;
-  max-width: 78rem; margin: 0 auto;
+  max-width: none; margin: 0;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: 2rem 4rem;
 }
@@ -58,13 +63,13 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-body); f
 /* ---- masthead */
 .masthead { border-bottom: 1px solid var(--rule); padding-bottom: 1.75rem; margin-bottom: 1rem; }
 .eyebrow { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.75rem; font-weight: 600; color: var(--accent); margin: 0; }
-.masthead h1 { font-family: var(--font-display); font-size: clamp(1.75rem, 4vw, 2.6rem); line-height: 1.15; letter-spacing: -0.015em; margin: 0.4rem 0 0.75rem; text-wrap: balance; max-width: 26ch; }
-.masthead p { max-width: 68ch; margin: 0.5rem 0; color: var(--muted); }
+.masthead h1 { font-family: var(--font-display); font-size: clamp(1.75rem, 4vw, 2.6rem); line-height: 1.15; letter-spacing: -0.015em; margin: 0.4rem 0 0.75rem; text-wrap: balance; }
+.masthead p { margin: 0.5rem 0; color: var(--muted); }
 .facts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 1.25rem 0 0; padding: 0; list-style: none; font-size: var(--step--1); }
 .facts li { display: grid; }
 .facts b { font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--fg); }
 .facts span { color: var(--muted); }
-.note { margin-top: 1.25rem; padding: 0.85rem 1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: 0.9rem; max-width: 72ch; }
+.note { margin-top: 1.25rem; padding: 0.85rem 1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: 0.9rem; }
 .note b { color: var(--fg); }
 
 /* ---- chapters */
@@ -77,12 +82,13 @@ main { min-width: 0; }
 .chapter h2 { font-size: var(--step-2); margin: 2.25rem 0 0.75rem; }
 .chapter h3 { font-size: var(--step-1); margin: 1.75rem 0 0.5rem; }
 .chapter h4 { font-size: var(--step-0); margin: 1.5rem 0 0.4rem; }
-.chapter p, .chapter li, .chapter blockquote { max-width: 72ch; }
+body { margin: 0; }
 .chapter ul, .chapter ol { padding-left: 1.35rem; }
 .chapter li + li { margin-top: 0.2rem; }
 .chapter a { color: var(--accent); text-underline-offset: 2px; }
 .chapter hr { border: 0; border-top: 1px dashed var(--rule); margin: 2rem 0; }
-.chapter blockquote { margin: 1rem 0; padding: 0.25rem 1rem; border-left: 3px solid var(--rule); color: var(--muted); }
+.chapter blockquote { margin: 1.1rem 0; padding: 0.75rem 1.1rem; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--surface); color: var(--fg); }
+.chapter blockquote p { margin: 0.35rem 0; }
 .chapter :not(pre) > code { font-family: var(--font-mono); font-size: 0.86em; background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
 .code, .table-wrap, .diagram { overflow-x: auto; margin: 1rem 0; max-width: 100%; }
 .code pre { margin: 0; padding: 0.9rem 1rem; background: var(--code-bg); border-radius: 8px; font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.55; }
@@ -90,6 +96,7 @@ main { min-width: 0; }
 .diagram pre { margin: 0; }
 table { border-collapse: collapse; font-size: 0.875rem; min-width: 60%; }
 th, td { text-align: left; vertical-align: top; padding: 0.45rem 0.75rem; border-bottom: 1px solid var(--rule); }
+td .sd { font-size: 0.78em; color: var(--muted); white-space: nowrap; }
 th { font-weight: 600; background: var(--surface); border-bottom-color: var(--fg); }
 td { font-variant-numeric: tabular-nums; }
 math { font-size: 1.05em; }
@@ -98,11 +105,56 @@ math[display="block"] { margin: 0.75rem 0; overflow-x: auto; }
 
 /* ---- phone / narrow */
 @media (max-width: 920px) {
-  .shell { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-block: 1rem 3rem; }
-  .rail { position: static; max-height: none; overflow: visible; border-bottom: 1px solid var(--rule); padding-bottom: 1rem; }
-  .toc summary { display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem; padding: 0.55rem 0.75rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-weight: 600; }
-  .toc summary::after { content: "+"; font-family: var(--font-mono); color: var(--muted); }
-  .toc[open] summary::after { content: "−"; }
+  /* a sticky top bar (brand + Contents button); the contents open as a scrollable dropdown */
+  .shell { display: block; padding: 0 max(14px, env(safe-area-inset-right, 0px)) 3rem max(14px, env(safe-area-inset-left, 0px)); }
+  .rail { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    margin: 0 calc(-1 * max(14px, env(safe-area-inset-left, 0px))) 1.25rem; padding: calc(env(safe-area-inset-top, 0px) + 0.55rem) 14px 0.55rem;
+    max-height: none; overflow: visible; background: var(--bg); border-bottom: 1px solid var(--rule); }
+  .brand { font-size: var(--step-1); }
+  .brand small, .rail-handle { display: none; }
+  .toc summary { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.75rem; background: var(--surface);
+    border: 1px solid var(--rule); border-radius: 8px; font-weight: 600; font-size: var(--step--1); }
+  .toc summary::before { content: "☰"; color: var(--muted); }
+  .toc[open] summary { color: var(--accent); }
+  .toc-panel { position: absolute; top: 100%; left: 0; right: 0; max-height: min(75vh, 40rem); overflow-y: auto;
+    padding: 0.25rem 14px 1rem; background: var(--surface); border-bottom: 1px solid var(--rule); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.25); }
+  .toc a { padding: 0.45rem 0.5rem; grid-template-columns: 2.4rem 1fr; }          /* larger tap targets */
+  .masthead { padding-top: 0.5rem; }
+  .chapter { padding-top: 1.75rem; margin-top: 1.75rem; scroll-margin-top: 4rem; }
+  .chapter h1, .chapter h2, .chapter h3, .chapter h4 { scroll-margin-top: 4rem; }
+  .chapter ul, .chapter ol { padding-left: 1.1rem; }
+  .code pre { font-size: 0.75rem; }
+  table { font-size: 0.8125rem; }
+  th, td { padding: 0.4rem 0.55rem; }
+  table:has(th:nth-child(4)) { min-width: 40rem; }      /* wide tables keep readable columns and scroll sideways */
+  main details { padding: 0.35rem 0.6rem; }
+}
+
+/* ---- wide screens: the rail collapses to a centred strip of chapter numbers and opens on hover or
+   keyboard focus, over the text (no reflow of the page); the reading column uses the full width */
+@media (min-width: 921px) {
+  /* the open rail is compact (one line per chapter) so it fits a laptop screen without scrolling;
+     on a short window it scrolls on its own and never scrolls the page behind it */
+  :root { --rail-closed: 3.75rem; --rail-open: 25rem; }
+  .shell { display: block; padding: 1.75rem 2.5rem 4rem calc(var(--rail-closed) + 2.25rem); }
+  .rail { position: fixed; top: 0; left: 0; bottom: 0; align-self: stretch; width: var(--rail-closed); max-height: none; z-index: 30;
+    overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 0.75rem 0.35rem 1rem;
+    line-height: 1.45; background: var(--bg); border-right: 1px solid var(--rule); transition: box-shadow 0.15s ease; }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail-handle { text-align: center; font-size: 1.25rem; line-height: 1.6; color: var(--muted); margin-bottom: 0.35rem; }
+  /* collapsed: numbers only, centred; group labels become thin dividers */
+  .rail .brand, .toc a .n + span { display: none; }
+  .rail .group-label { height: 0; margin: 0.5rem 0.5rem; overflow: hidden; border-top: 1px solid var(--rule); }
+  .toc ol { gap: 0; }
+  .toc a { grid-template-columns: 1fr; justify-items: center; padding: 0.25rem 0; }
+  /* open */
+  .rail:hover, .rail:focus-within { width: var(--rail-open); padding-inline: 0.75rem; box-shadow: 10px 0 28px rgba(0, 0, 0, 0.3); }
+  .rail:hover .rail-handle, .rail:focus-within .rail-handle { display: none; }
+  .rail:hover .brand, .rail:focus-within .brand { display: block; font-size: var(--step-1); }
+  .rail:hover .brand small, .rail:focus-within .brand small { margin-top: 0.1rem; }
+  .rail:hover .toc a .n + span, .rail:focus-within .toc a .n + span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rail:hover .group-label, .rail:focus-within .group-label { height: auto; margin: 0.9rem 0 0.2rem; border-top: 0; }
+  .rail:hover .toc a, .rail:focus-within .toc a { grid-template-columns: 2.4rem minmax(0, 1fr); justify-items: stretch; padding: 0.2rem 0.5rem; }
 }
 main figure.fig { margin: 1.2rem 0; }
 main figure.fig img { display: block; max-width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--rule); }
@@ -110,37 +162,90 @@ main details { border: 1px solid var(--rule); border-radius: 8px; padding: 0.35r
 main details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 main details[open] { background: var(--surface); }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* ---- sections of the expanded chapter in the contents (one chapter at a time) */
+.toc .sub { display: none; list-style: none; margin: 0.1rem 0 0.4rem; padding: 0 0 0 2.65rem; gap: 0; }
+.toc li.expanded > .sub { display: grid; }
+.rail .toc .sub a { display: block; padding: 0.2rem 0.5rem 0.2rem 0.65rem; font-size: 0.75rem; line-height: 1.35; color: var(--muted);
+  border-left: 1px solid var(--rule); border-radius: 0 6px 6px 0; white-space: normal; }
+.rail .toc .sub a:hover { color: var(--fg); background: var(--accent-soft); }
+.rail .toc .sub a.active { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+/* ---- logo: brand mark in the contents, the collapsed strip, the phone top bar and the masthead */
+.brand { display: flex; align-items: center; gap: 0.6rem; }
+.brand .logo { width: 2.25rem; height: 2.25rem; flex: none; }
+.rail-handle img { display: block; width: 2.25rem; height: 2.25rem; margin: 0 auto; }
+/* masthead: the logo to the left of the label and title, centred on them */
+.mast-title { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 0.9rem; }
+.mast-title > div { min-width: 0; }
+.mast-title h1 { margin-bottom: 0; }
+.mast-logo { display: block; flex: none; width: 6rem; height: 6rem; }
+@media (min-width: 921px) { .rail:hover .brand, .rail:focus-within .brand { display: flex; } }
+@media (max-width: 920px) {
+  .brand .logo { width: 1.9rem; height: 1.9rem; }
+  .mast-title { gap: 0.8rem; align-items: flex-start; }
+  .masthead h1 { font-size: 1.5rem; }
+  .mast-logo { width: 3.25rem; height: 3.25rem; margin-top: 0.2rem; }
+}
+
+/* a chapter with sections shows a disclosure arrow: › folded, rotated when its sections are open */
+.toc li:has(> .sub) > a::after { content: "›"; justify-self: end; align-self: center; color: var(--muted);
+  font-size: 1rem; line-height: 1; transition: transform 0.15s ease; }
+.toc li.expanded:has(> .sub) > a::after { transform: rotate(90deg); color: var(--accent); }
+@media (min-width: 921px) {
+  .rail:not(:hover):not(:focus-within) .toc .sub,
+  .rail:not(:hover):not(:focus-within) .toc a::after { display: none; }   /* the collapsed strip shows numbers only */
+  .rail:hover, .rail:focus-within { scrollbar-width: thin; }
+  .rail:hover .toc li:has(> .sub) > a, .rail:focus-within .toc li:has(> .sub) > a { grid-template-columns: 2.4rem minmax(0, 1fr) 1rem; }
+}
+@media (max-width: 920px) {
+  .rail .toc .sub a { padding-block: 0.4rem; font-size: 0.8125rem; }      /* tap targets */
+  .toc li:has(> .sub) > a { grid-template-columns: 2.4rem minmax(0, 1fr) 1.25rem; }
+  .toc-panel { overscroll-behavior: contain; }                            /* scrolling the menu never scrolls the page */
+}
 </style>
 
 <div class="shell">
-  <aside class="rail">
-    <div class="brand">EvoSynth<small>Project handbook · Group G002</small></div>
+  <aside class="rail" aria-label="Chapters">
+    <div class="rail-handle" aria-hidden="true"><img src="{{LOGO}}" alt="" width="36" height="36"></div>
+    <div class="brand"><img class="logo" src="{{LOGO}}" alt="EvoSynth logo" width="36" height="36"><span>EvoSynth<small>Project handbook · Group G002</small></span></div>
     <details class="toc" id="toc" open>
       <summary>Contents</summary>
+      <div class="toc-panel">
       <p class="group-label">Start here</p>
+      <ol>
+{{NAV_START}}
+      </ol>
+      <p class="group-label">Background (new to the field?)</p>
       <ol>
 {{NAV_PREREQ}}
       </ol>
-      <p class="group-label">Handbook</p>
+      <p class="group-label">The project</p>
       <ol>
 {{NAV_HANDBOOK}}
       </ol>
-      <p class="group-label">Panel defence</p>
+{{#team}}      <p class="group-label">Review preparation</p>
       <ol>
 {{NAV_DEFENCE}}
       </ol>
+{{/team}}
       <p class="group-label">Interactive</p>
       <ol>
 <li><a href="run-walkthrough.html" target="_blank" rel="noopener"><span class="n">▶</span><span>One run, step by step</span></a></li>
       </ol>
+      </div>
     </details>
   </aside>
 
   <main>
     <header class="masthead">
-      <p class="eyebrow">Internal reference · not part of the official documentation site</p>
-      <h1>Dynamic Multi-Armed Bandit Meta-Optimizer for Model Selection and Hyperparameter Tuning</h1>
-      <p>Everything about the project in one place: the idea, the code, the experiments, the results, the paper, and the material prepared for the Panel Review.</p>
+      <div class="mast-title">
+        <img class="mast-logo" src="{{LOGO}}" alt="EvoSynth logo" width="96" height="96">
+        <div>
+          <p class="eyebrow">EvoSynth project handbook · Group G002 · Department of CSE{{#team}} · full edition{{/team}}</p>
+          <h1>Dynamic Multi-Armed Bandit Meta-Optimizer for Model Selection and Hyperparameter Tuning</h1>
+        </div>
+      </div>
+      <p>Everything about EvoSynth in one place: the problem it addresses, how it works, the code, the experiments and the results{{#team}}, and the material prepared for project reviews{{/team}}.</p>
       <ul class="facts" aria-label="Engine defaults">
         <li><b>GA · PSO · DE · CMA-ES</b><span>one shared evaluation budget</span></li>
         <li><b>40 / 60</b><span>Tier 1 / Tier 2 split</span></li>
@@ -148,7 +253,7 @@ main details[open] { background: var(--surface); }
         <li><b>0.30 · 0.25 · 0.15 · 0.15 · 0.15</b><span>composite weights</span></li>
         <li><b>[0, 1]<sup>8</sup></b><span>tabular latent space</span></li>
       </ul>
-      <div class="note"><b>Status.</b> New to the field? Start with the three <b>prerequisite</b> chapters. Chapters 00a–07, 12 and Commands describe the code after the fix plan (Phases 0–5) and end with a quiz; an interactive <a href="run-walkthrough.html" target="_blank" rel="noopener">step-by-step run walkthrough</a> shows one run end to end. Chapters 08–10 report the Phase 5 smoke run (Covertype and Adult, seed 42) with charts; chapter 11 explains every paper the project cites; chapter 13 holds all the panel-defence material.</div>
+      <div class="note"><b>How to read this.</b> Start with <a href="#ch-01">chapter 01</a>: it states the problem, explains how EvoSynth works and summarises the results. The latest results, with every table and how they were produced, are in <a href="#ch-08b">chapter 08b</a>. Chapters 00a–00c give the machine-learning and evolutionary-computing background for readers new to the field; chapters 02–07 explain the design and the code; 08–09 report and compare the results; 10–11 cover the paper and the literature; 12 and Commands explain how to run everything. An interactive <a href="run-walkthrough.html" target="_blank" rel="noopener">walkthrough of one run</a> shows a run step by step.{{#team}} Chapters end with a short quiz, and <a href="#ch-13">chapter 13</a> holds the review preparation (the full edition only).{{/team}}</div>
     </header>
 
 {{SECTIONS}}
@@ -164,21 +269,74 @@ main details[open] { background: var(--surface); }
   function syncToc() { toc.open = !narrow.matches; }
   syncToc();
   if (narrow.addEventListener) narrow.addEventListener("change", syncToc);
-  toc.addEventListener("click", function (e) { if (narrow.matches && e.target.closest("a")) toc.open = false; });
+  var rail = document.querySelector(".rail");
+  var panel = toc.querySelector(".toc-panel");
+  var chapters = toc.querySelectorAll("li[data-chapter]");
 
-  var links = {};
+  // one chapter's sections open at a time: the chapter clicked, or the chapter being read
+  function expand(id) {
+    chapters.forEach(function (li) { li.classList.toggle("expanded", li.dataset.chapter === id); });
+  }
+  // scroll the contents (not the page) so the current chapter is in view
+  function reveal(box) {
+    var a = toc.querySelector("a[data-target].active") || toc.querySelector("li.expanded > a");
+    if (!a) return;
+    var r = box.getBoundingClientRect(), b = a.getBoundingClientRect();
+    if (b.top < r.top + 40 || b.bottom > r.bottom - 120) box.scrollTop += b.top - r.top - 90;
+  }
+  var folded = null;                                             // chapter whose sections the reader folded
+  toc.addEventListener("click", function (e) {
+    var a = e.target.closest("a");
+    if (!a) return;
+    if (a.dataset.target) {
+      var li = a.parentElement;
+      if (li.classList.contains("expanded") && li.querySelector(".sub")) {
+        e.preventDefault();                                      // second click on an open chapter: fold it, stay put
+        li.classList.remove("expanded");
+        folded = a.dataset.target;
+        return;
+      }
+      folded = null;
+      expand(a.dataset.target);                                  // phones: the menu stays open to pick a section
+    } else if (narrow.matches) toc.open = false;                 // a section or another link: close the menu
+  });
+  rail.addEventListener("mouseenter", function () { if (!narrow.matches) reveal(rail); });
+  // the sidebar scrolls on its own: the wheel over it never scrolls the page, even at its top or bottom
+  rail.addEventListener("wheel", function (e) {
+    if (narrow.matches) return;
+    var max = rail.scrollHeight - rail.clientHeight;
+    if ((e.deltaY < 0 && rail.scrollTop <= 0) || (e.deltaY > 0 && rail.scrollTop >= max - 1)) e.preventDefault();
+  }, { passive: false });
+  toc.addEventListener("toggle", function () { if (toc.open && narrow.matches) reveal(panel); });
+
+  var links = {}, subLinks = {};
   document.querySelectorAll(".toc a[data-target]").forEach(function (a) { links["sec-" + a.dataset.target] = a; });
+  document.querySelectorAll(".toc a[data-sub]").forEach(function (a) { subLinks[a.dataset.sub] = a; });
   if (!("IntersectionObserver" in window)) return;
-  var current = null;
+  var current = null, currentSub = null;
+  var opts = { rootMargin: "-10% 0px -80% 0px" };
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (en) {
       if (en.isIntersecting) {
         if (current) current.classList.remove("active");
         current = links[en.target.id];
-        if (current) current.classList.add("active");
+        if (current) {
+          current.classList.add("active");
+          if (current.dataset.target !== folded) { folded = null; expand(current.dataset.target); }
+        }
       }
     });
-  }, { rootMargin: "-10% 0px -80% 0px" });
+  }, opts);
   document.querySelectorAll(".chapter").forEach(function (s) { io.observe(s); });
+  var subIo = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting && subLinks[en.target.id]) {
+        if (currentSub) currentSub.classList.remove("active");
+        currentSub = subLinks[en.target.id];
+        currentSub.classList.add("active");
+      }
+    });
+  }, opts);
+  Object.keys(subLinks).forEach(function (id) { var h = document.getElementById(id); if (h) subIo.observe(h); });
 })();
 </script>

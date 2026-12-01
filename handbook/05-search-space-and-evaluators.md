@@ -107,7 +107,7 @@ The evaluator is generic over the datasets registered in `settings/datasets.toml
 Binary datasets use ROC AUC because several are imbalanced (Adult is 76/24), where accuracy rewards predicting the majority class.
 
 - **Loading** (`datasets/loaders.py`): downloaded once into `.data/` and stored as `.data/<name>/<name>.npz`. Labels are re-coded to `0..K−1`; categorical columns become integer codes (missing values get their own code); missing numbers are replaced by the column median.
-- **Splits** (`datasets.partition`, `run.data_seed`): the **test rows** (20,000; 12,000 for Adult) are split off first, stratified, and are never seen by any search. The **search rows** (20,000) and the **train rows** for the refit (60,000; 36,000 for Adult) are stratified samples of the rest. `subsample_size` (CLI `--subsample`) takes a stratified subset of the search rows; the Phase 5 runs use 10,000. The exact row indices are published in the EvoSynth-Bench dataset (Zenodo 10.5281/zenodo.23645119).
+- **Splits** (`datasets.partition`, `run.data_seed`): the **test rows** (20,000; 12,000 for Adult) are split off first, stratified, and are never seen by any search. The **search rows** (20,000) and the **train rows** for the refit (60,000; 36,000 for Adult) are stratified samples of the rest. `subsample_size` (CLI `--subsample`) takes a stratified subset of the search rows; the v2 and v3 real-data runs use 10,000. The exact row indices are published in the EvoSynth-Bench dataset (Zenodo 10.5281/zenodo.23645119).
 - **Protocol:** `StratifiedKFold(evaluation.cv_folds = 2, shuffle=True, random_state=data_seed)`. In each fold the feature engineer is **fit on the training fold and applied to the validation fold**. For XGBoost and LightGBM, 15% of the training fold (`early_stopping_fraction`) is held back as the early-stopping set; the validation fold is used only for the score.
 - **Models by `model_type`:**
 
@@ -175,10 +175,10 @@ On Covertype, the 10 cartographic columns are continuous:
 
 ## 5. Early stopping and acceleration
 
-- **Boosted models:** XGBoost and LightGBM stop after 10 rounds without improvement on an early-stopping slice of the training fold (never on the fold that is scored, Phase 3). Poor configurations are cut short. (Early stopping on the same fold that is then scored makes those scores slightly optimistic. The same protocol is used for every candidate.)
+- **Boosted models:** XGBoost and LightGBM stop after 10 rounds without improvement on an early-stopping slice of the training fold (never on the fold that is scored; a v2 correction). Poor configurations are cut short. (Early stopping on the same fold that is then scored makes those scores slightly optimistic. The same protocol is used for every candidate.)
 - **Bagging models:** RF and ET are capped at 150 trees during search, which keeps evaluation cost bounded.
 - **Thread-pool parallelism:** see [02-architecture.md](02-architecture.md) §5.
-- **Cheap search, full refit:** the search uses 20,000 rows (10,000 in the Phase 5 runs) with 2-fold CV. After confirm-before-select, the selected configuration is refit on the train rows (60,000 for most datasets) with the same early-stopping rule and scored once on the held-out test rows ([07-experiments.md](07-experiments.md)).
+- **Cheap search, full refit:** the search uses 20,000 rows (10,000 in the v2 and v3 real-data runs) with 2-fold CV. After confirm-before-select, the selected configuration is refit on the train rows (60,000 for most datasets) with the same early-stopping rule and scored once on the held-out test rows ([07-experiments.md](07-experiments.md)).
 
 ---
 

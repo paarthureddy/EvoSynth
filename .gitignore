@@ -75,5 +75,6 @@ results_v3/**
 !handbook/run-walkthrough.html
 !handbook/htmlbuild/template.html
 handbook/evosynth-handbook.html
+handbook/evosynth-handbook-faculty.html
 handbook/htmlbuild/node_modules/
 !paper/figures/*.pdf

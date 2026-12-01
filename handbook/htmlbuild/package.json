@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Builds the single-page HTML handbook from handbook/*.md",
   "scripts": {
-    "build": "node build.mjs .. ../evosynth-handbook.html local"
+    "build": "node build.mjs .. ../evosynth-handbook.html local team && node build.mjs .. ../evosynth-handbook-faculty.html local faculty"
   },
   "dependencies": {
     "katex": "^0.19.1",

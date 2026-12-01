@@ -107,7 +107,7 @@ evosynth speedup               # parallel threads and early stopping, measured o
 ### 3.6 Experiment plans and summary tables
 
 ```bash
-py -3.14 tools/run_experiments.py smoke              # the Phase 5 plan; restartable
+py -3.14 tools/run_experiments.py smoke              # the v2 run plan; restartable
 py -3.14 tools/run_experiments.py core --dry-run     # list a larger plan's jobs
 evosynth summary                                     # results/summary/: tables over seeds, convergence curves
 ```
@@ -165,7 +165,7 @@ npm install
 npm run docs:dev        # local preview (VitePress)
 ```
 
-Pushing changes under `docs/` to `main` or `PostReview2` triggers `.github/workflows/deploy-docs.yml`, which builds and publishes to GitHub Pages. The handbook and the panel-defense guide are not part of the site; they live in the top-level `handbook/` folder.
+Pushing changes under `docs/` to `main` or `PostReview2` triggers `.github/workflows/deploy-docs.yml`, which builds and publishes to GitHub Pages. The handbook is not part of the site; they live in the top-level `handbook/` folder.
 
 ## 7. Using EvoSynth as a library
 

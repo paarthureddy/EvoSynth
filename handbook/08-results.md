@@ -1,6 +1,6 @@
 # 08 — Results
 
-This chapter reports the **Phase 5 smoke run**: the first run of the fixed code (Phases 0–4) through the whole experiment harness. Every number comes from a file under `results/`, and each section names it. The tables in `results/summary/` are built by `evosynth summary`; the charts are drawn from the same files by `handbook/figures/make_results_figures.py`.
+This chapter reports the **v2 run**: the first full run of the corrected system (v2, [01](01-overview.md) § 5) through the whole experiment harness, on Covertype and Adult with one seed. The later and much larger v3 evaluation is in [08b](08b-results-v3.md). Every number comes from a file under `results/`, and each section names it. The tables in `results/summary/` are built by `evosynth summary`; the charts are drawn from the same files by `handbook/figures/make_results_figures.py`.
 
 To reproduce everything in this chapter (about 4 hours on a 12-thread CPU):
 
@@ -8,7 +8,7 @@ To reproduce everything in this chapter (about 4 hours on a 12-thread CPU):
 py -3.14 tools/run_experiments.py smoke
 ```
 
-> **Read this first: one seed.** Every result here is from a single seed (42). Differences of a few tenths of a point between tuned methods are within run-to-run noise, so no claim in this chapter says one tuned method beats another. The `lean` plan (3 seeds, 4 datasets) is the run that can support such claims.
+> **Read this first: one seed.** Every result here is from a single seed (42). Differences of a few tenths of a point between tuned methods are within run-to-run noise, so no claim in this chapter says one tuned method beats another. The v3 evaluation ([08b](08b-results-v3.md)), with 12 benchmark tasks × 5 seeds, is the one that can support such claims.
 
 ---
 
@@ -155,7 +155,7 @@ The winning family differs between the two runs (CMA-ES on Covertype, PSO on Adu
 | **Parallel (12 threads), early stopping** | **41.9 s** | **6.10×** | 76.53 |
 
 - **The measured speed-up is 6.1×**, almost all of it from parallel evaluation. Early stopping adds 17% on its own and 4% on top of parallelism, at a cost of 0.37 points in mean CV score.
-- The **11.5× claim in the v1 paper is not reproduced**: it had no measurement code. The 3.8× of the Phase 4 check was measured on a smaller sample. The correct figure for the paper is "about 6× on 12 threads, mostly from parallel evaluation".
+- The **11.5× claim in the v1 paper is not reproduced**: it had no measurement code. An earlier check during the v2 corrections measured 3.8× on a smaller sample. The correct figure for the paper is "about 6× on 12 threads, mostly from parallel evaluation".
 - Parallel evaluation is an engineering feature that any tuner can use (Optuna can run trials in parallel too). It explains EvoSynth's shorter wall time in §2; it is not an advantage of the search method.
 
 ---
@@ -203,7 +203,7 @@ The v1 material claimed "about 2 ms per prediction and about 150 MB" for the win
 | Speed-up 11.5× | 6.1× | Now measured by `evosynth speedup` |
 | 2 ms / 150 MB per model | 12.5 ms / 470 MB (Covertype), 0.26 ms / 0.4 MB (Adult) | Now measured |
 | Ablation diversity and UCB for EvoSynth | Measured | v1 used hard-coded constants for EvoSynth's values |
-| One dataset | Two datasets (eight supported) | Phase 3 |
+| One dataset | Two datasets (eight supported) | Datasets added in v2 |
 
 The v1 files are kept in `results/archive/2026-11-19_covertype_v1/` and the v1 code at git tag `v1-panel-review`.
 
@@ -215,7 +215,7 @@ The v1 files are kept in `results/archive/2026-11-19_covertype_v1/` and the v1 c
 2. **EvoSynth is as accurate as the strong baselines, not more accurate.** On both datasets it ties Random Search and Optuna under an identical protocol, and it matches the best single optimizer in the ablation. With one seed, no ranking among the tuned searches is supported.
 3. **Its practical gains are robustness and wall time.** It reached the top score without knowing in advance which optimizer suits the problem (the best single optimizer changed between v1 and now), and its parallel evaluation made it the fastest on Covertype.
 4. **Model selection and feature engineering matter more than the optimizer.** Picking ExtraTrees with interactions on Covertype and XGBoost on Adult is worth 2–9 points; the choice of optimizer, once a good region is found, is worth hundredths.
-5. **The benchmark needs to be harder to separate optimizers.** The Covertype plateau caps every method at the same model. The `lean` plan (3 seeds; Covertype, HIGGS, Adult and Poker Hand) and the proposals in the To-do page (surrogate benchmarks, an NGOpt baseline) address this.
+5. **The benchmark needs to be harder to separate optimizers.** The Covertype plateau caps every method at the same model. v3 addresses this with surrogate benchmarks over 12 tasks, an NGOpt baseline and a real-data study on four datasets ([08b](08b-results-v3.md)).
 
 ---
 

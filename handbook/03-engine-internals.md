@@ -1,6 +1,6 @@
 # 03 — Engine Internals (`DynamicOptimizer`)
 
-This file walks through `src/evosynth/engine/controller.py` and the modules it uses (`scoring.py`, `bandit.py`, `tiers.py`) exactly as they are implemented after the fix plan (Phases 0–4). Every constant comes from `settings/engine.toml`; the values quoted are the defaults.
+This file walks through `src/evosynth/engine/controller.py` and the modules it uses (`scoring.py`, `bandit.py`, `tiers.py`) exactly as they are implemented in v2, the corrected system ([01](01-overview.md) § 5). Every constant comes from `settings/engine.toml`; the values quoted are the defaults.
 
 ---
 
@@ -22,7 +22,7 @@ This file walks through `src/evosynth/engine/controller.py` and the modules it u
 | `bandit` | `UCB1Bandit()` with `c = bandit.c` (0.1); makes every ranking decision |
 | `rng` | The controller's own generator, `stream("engine")`, derived from `run.seed` |
 
-Every optimizer the controller creates gets its own generator, `stream("engine", "optimizer", algo, n)`, so a run is fully reproducible from `run.seed`, whatever the thread scheduling (Phase 0).
+Every optimizer the controller creates gets its own generator, `stream("engine", "optimizer", algo, n)`, so a run is fully reproducible from `run.seed`, whatever the thread scheduling (a v2 correction).
 
 ---
 
@@ -205,7 +205,7 @@ For GA: fitness (86.2 − 84.6)/1.6 = 1 → 0.300; speed 0.4/1.1 = 0.364 → 0.0
 
 PSO is promoted ahead of GA despite a lower best score, because it is improving fastest and most cheaply. At a later checkpoint, CMAES could SWAP in only if its UCB exceeded the weaker Tier 2 family's by more than 0.10.
 
-**A real table.** Step 4 of the Phase 5 Covertype run (`results/search/covertype/search_full/seed_42/run.log`, after 5 Tier 1 iterations, 120 of 500 evaluations):
+**A real table.** Step 4 of the v2 Covertype run (`results/search/covertype/search_full/seed_42/run.log`, after 5 Tier 1 iterations, 120 of 500 evaluations):
 
 | Family | Best CV | Diversity | Composite | Bonus | UCB | Decision |
 |---|---|---|---|---|---|---|
