@@ -230,6 +230,7 @@ Restart the same command to continue after an interruption; progress is in `<res
 
 ```bash
 py -3.14 tools/export_splits.py OUT_DIR            # export the exact dataset splits (EvoSynth-Bench)
+py -3.14 tools/export_bench_release.py OUT_DIR    # copy results_v3/ into an EvoSynth-Bench release folder
 ```
 
 ---
