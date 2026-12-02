@@ -182,7 +182,7 @@ A configuration is encoded as a vector in $[0,1]^d$, so all four optimizers sear
 \begin{itemize}[noitemsep, topsep=2pt]
     \item \textbf{Hardware:} one 12-thread laptop CPU; no GPU is needed for the tabular and surrogate experiments.
     \item \textbf{Software \& Libraries:} Python 3.14, scikit-learn \cite{pedregosa2011scikit}, XGBoost \cite{chen2016xgboost}, LightGBM \cite{ke2017lightgbm}, PyTorch \cite{paszke2019pytorch}; YAHPO Gym \cite{pfisterer2022yahpo} for the surrogate benchmarks; Optuna, FLAML \cite{wang2021flaml} and Nevergrad as baselines; FastAPI and React for the dashboard.
-    \item \textbf{Source Code Repository:} \url{https://github.com/paarthureddy/EvoSynth} (branch \texttt{todos} for v3), documentation at \url{https://evosynth-2027.github.io/evosynth-docs/}, and the real-data splits and run records as EvoSynth-Bench on Zenodo (DOI: 10.5281/zenodo.23645119; the v3 runs are version 3.0.0, DOI: 10.5281/zenodo.24728489).
+    \item \textbf{Source Code Repository:} \url{https://github.com/paarthureddy/EvoSynth}, documentation at \url{https://evosynth-2027.github.io/evosynth-docs/}, and the real-data splits and run records as EvoSynth-Bench on Zenodo (DOI: 10.5281/zenodo.23645119; the v3 runs are version 3.0.0, DOI: 10.5281/zenodo.24728489).
 \end{itemize}
 
 \subsection{Module-Wise Implementation \& Integration Summary}
@@ -223,7 +223,7 @@ A configuration is encoded as a vector in $[0,1]^d$, so all four optimizers sear
     \item \textbf{Surrogate benchmark:} 12 classification tasks from YAHPO Gym, built on the rbv2 data \cite{binder2020collecting}: six from \texttt{rbv2\_super} (39 dimensions, six learners), three from \texttt{rbv2\_xgboost} (15) and three from \texttt{rbv2\_ranger} (9). The surrogate's prediction is the noise-free test score; methods see it plus Gaussian noise of $\sigma = 0.36$ points, the level we measured on our real datasets. Every method has 500 evaluations and the same confirmation; seeds 0--4.
     \item \textbf{Statistics:} seed means per task; Friedman test and Nemenyi critical difference; two-sided Wilcoxon over the 12 tasks with Holm correction \cite{demsar2006statistical}. Compute is compared task by task: total compute per run, and expected running time (ERT) to an easy and a hard target score \cite{hansen2021coco}.
     \item \textbf{Pre-registered confirmations:} two findings chosen after looking at the data were re-tested on fresh seeds 5--9 with decision rules written down before running.
-    \item \textbf{Real-data case study:} Covertype \cite{blackard1999comparative}, Adult \cite{kohavi1996scaling}, Poker Hand \cite{cattral2007poker} and HIGGS \cite{baldi2014searching}; search space of eight dimensions: model family (XGBoost, LightGBM, random forest \cite{breiman2001random}, extremely randomized trees \cite{geurts2006extremely}), a feature-engineering choice and six hyperparameters; test rows split off first; search on 10,000 rows with 2-fold CV; refit on 60,000 rows (Adult 36,000); 500 evaluations and one evaluation thread per tuner; seed 42.
+    \item \textbf{Real-data case study:} Covertype \cite{blackard1999comparative}, Adult \cite{kohavi1996scaling}, Poker Hand \cite{cattral2002poker} and HIGGS \cite{baldi2014searching}; search space of eight dimensions: model family (XGBoost, LightGBM, random forest \cite{breiman2001random}, extremely randomized trees \cite{geurts2006extremely}), a feature-engineering choice and six hyperparameters; test rows split off first; search on 10,000 rows with 2-fold CV; refit on 60,000 rows (Adult 36,000); 500 evaluations and one evaluation thread per tuner; seed 42.
 \end{itemize}
 
 % --- 5. PRELIMINARY VERIFICATION, RESULTS & DEMONSTRATION ---
@@ -478,7 +478,7 @@ None of 20 one-factor changes of EvoSynth (composite weights, bandit constant, s
 
 \item[] \textbf{Datasets}
 
-\bibitem{cattral2007poker} R. Cattral and F. Oppacher, ``Poker Hand,'' UCI Machine Learning Repository, 2007, doi:10.24432/C5KW38.
+\bibitem{cattral2002poker} R. Cattral and F. Oppacher, ``Poker Hand,'' UCI Machine Learning Repository, 2002, doi:10.24432/C5KW38.
 
 \item[] \textbf{Preprints}
 
